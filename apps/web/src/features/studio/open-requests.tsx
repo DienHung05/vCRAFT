@@ -1,20 +1,23 @@
 'use client';
 
 import { QuotationApiError, type QuotationClient } from '@vcraft/api-client';
-import type { OpenCoordinatedRequestDto } from '@vcraft/contracts';
-import { Button, Card } from '@vcraft/ui';
+import type { CreateDirectQuotationRequest, OpenRequestDto } from '@vcraft/contracts';
+import { Badge, Button, Card } from '@vcraft/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { ErrorState } from '@/components/states/error-state';
 import { ContributionForm, type ContributionFormValues } from '@/features/rfq/contribution-form';
 import { DeadlineCountdown } from '@/features/rfq/deadline-countdown';
+import { DirectQuotationForm } from '@/features/rfq/direct-quotation-form';
+import { Link } from '@/i18n/navigation';
 import { useIdempotentAction } from '@/lib/use-idempotent-action';
 
 /**
- * BR-05a (ADR-0026): coordinated requests an administrator claimed, open to the household without an
- * invitation. Only a redacted summary is shown; sending an offer makes the household invited.
+ * BR-05a (ADR-0029): every request that still takes offers, for the household to choose from. The ones that
+ * fit it carry a "recommended" badge and come first. Only a redacted summary is shown; sending an offer makes
+ * the household invited.
  */
-export function OpenCoordinatedRequests({
+export function OpenRequests({
   client,
   onOffered,
   headingLevel = 2,
@@ -27,14 +30,14 @@ export function OpenCoordinatedRequests({
 }) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
   const t = useTranslations('studio.invitations');
-  const [rows, setRows] = useState<readonly OpenCoordinatedRequestDto[] | null>(null);
+  const [rows, setRows] = useState<readonly OpenRequestDto[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setFailed(false);
     try {
-      setRows(await client.listOpenCoordinatedRequests());
+      setRows(await client.listOpenRequests());
     } catch {
       setFailed(true);
     }
@@ -89,7 +92,7 @@ function OpenRequestRow({
   onOffered,
   onReload,
 }: {
-  row: OpenCoordinatedRequestDto;
+  row: OpenRequestDto;
   client: QuotationClient;
   open: boolean;
   onToggle: () => void;
@@ -100,14 +103,12 @@ function OpenRequestRow({
   const contribution = useTranslations('contribution');
   const categories = useTranslations('catalog.categories');
   const format = useFormatter();
-  const category = categories(row.category);
+  const category = row.category ? categories(row.category) : t('openNoCategory');
   // GH#444: one retained action per open request, so a retry of this offer keeps its key.
   const createOffer = useIdempotentAction();
-  const send = async (values: ContributionFormValues) => {
+  const send = async (create: () => Promise<unknown>) => {
     try {
-      await createOffer([row.id, values], (options) =>
-        client.createContribution(row.id, values, options),
-      );
+      await create();
     } catch (error) {
       throw new Error(
         error instanceof QuotationApiError && error.code === 'RFQ_CAPACITY_EXCEEDED'
@@ -118,16 +119,35 @@ function OpenRequestRow({
     onOffered?.();
     await onReload();
   };
+  const sendContribution = (values: ContributionFormValues) =>
+    send(() =>
+      createOffer([row.id, values], (options) =>
+        client.createContribution(row.id, values, options),
+      ),
+    );
+  const sendQuotation = (values: CreateDirectQuotationRequest) =>
+    send(() =>
+      createOffer([row.id, values], (options) =>
+        client.createDirectQuotation(row.id, values, options),
+      ),
+    );
   return (
     <li>
       <Card className="flex flex-col gap-2 p-4">
-        <h3 className="text-h3 break-words">
-          {t('openRequest', {
-            category,
-            quantity: format.number(row.quantity),
-            unit: row.unit,
-          })}
-        </h3>
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="min-w-0 text-h3 break-words">
+            {t('openRequest', {
+              category,
+              quantity: format.number(row.quantity),
+              unit: row.unit,
+            })}
+          </h3>
+          {row.recommended ? (
+            <Badge tone="clay" className="shrink-0" title={t('openRecommendedHint')}>
+              {t('openRecommended')}
+            </Badge>
+          ) : null}
+        </div>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-ash">
           <span>
             {t('deadline')}:{' '}
@@ -143,25 +163,47 @@ function OpenRequestRow({
             {format.dateTime(new Date(row.requiredBy), 'short')}
           </time>
         </p>
-        <Button
-          type="button"
-          variant="secondary"
-          className="min-h-11 self-start"
-          aria-expanded={open}
-          onClick={onToggle}
-        >
-          {open ? t('openHide') : t('openOffer')}
-        </Button>
-        {open ? (
+        <p className="text-small text-ash">{t(row.coordinated ? 'openByBoard' : 'openByBuyer')}</p>
+        {row.invited ? (
+          <Link
+            href={{ pathname: '/studio/de-xuat-tham-gia/[id]', params: { id: row.id } }}
+            className="min-h-11 self-start py-2 text-small text-clay underline underline-offset-4"
+          >
+            {t('openInvited')}
+          </Link>
+        ) : (
+          <Button
+            type="button"
+            variant="secondary"
+            className="min-h-11 self-start"
+            aria-expanded={open}
+            onClick={onToggle}
+          >
+            {open ? t('openHide') : t(row.coordinated ? 'openOffer' : 'openQuote')}
+          </Button>
+        )}
+        {!open || row.invited ? null : row.coordinated ? (
           <ContributionForm
             rfqCode={category}
             quantity={row.quantity}
             unit={row.unit}
             biddingClosesAt={row.biddingClosesAt}
             requiredBy={row.requiredBy}
-            onSubmit={send}
+            onSubmit={sendContribution}
           />
-        ) : null}
+        ) : (
+          <DirectQuotationForm
+            rfqCode={category}
+            quantity={row.quantity}
+            unit={row.unit}
+            biddingClosesAt={row.biddingClosesAt}
+            requiredBy={row.requiredBy}
+            quotation={null}
+            onSubmit={sendQuotation}
+            // Nothing to withdraw yet: once sent, the quotation is managed from the invitation.
+            onWithdraw={async () => {}}
+          />
+        )}
       </Card>
     </li>
   );

@@ -4,7 +4,7 @@ import { PasswordSignInRequestSchema, PasswordSignUpRequestSchema } from '../src
 const registration = {
   username: 'pottery.buyer',
   email: 'buyer@example.com',
-  privacyPolicyVersion: '2026-11-01',
+  privacyPolicyVersion: '2026-12-24',
 };
 
 describe('password authentication policy', () => {

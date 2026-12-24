@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { QuotationApiError, type QuotationClient } from '@vcraft/api-client';
-import type { OpenCoordinatedRequestDto } from '@vcraft/contracts';
+import type { OpenRequestDto } from '@vcraft/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { StudioOpenRequests } from '@/features/studio/studio-open-requests';
 import { renderVi } from './render';
@@ -10,22 +10,25 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 const ID = '123e4567-e89b-12d3-a456-426614174000';
-const OPEN: OpenCoordinatedRequestDto = {
+const OPEN: OpenRequestDto = {
   id: ID,
   category: 'TABLEWARE',
   quantity: 500,
   unit: 'cup',
   biddingClosesAt: '2099-12-01T00:00:00.000Z',
   requiredBy: '2100-02-01T00:00:00.000Z',
+  coordinated: true,
+  recommended: true,
+  invited: false,
 };
 const asClient = (methods: object) => methods as unknown as QuotationClient;
 
-describe('Open coordinated requests page in Studio (BR-05a, GH#490)', () => {
+describe('Open requests page in Studio (BR-05a, GH#490)', () => {
   it('lists the redacted open requests as the page heading and cards', async () => {
     renderVi(
       <StudioOpenRequests
         client={asClient({
-          listOpenCoordinatedRequests: vi.fn().mockResolvedValue([OPEN]),
+          listOpenRequests: vi.fn().mockResolvedValue([OPEN]),
         })}
       />,
     );
@@ -38,17 +41,80 @@ describe('Open coordinated requests page in Studio (BR-05a, GH#490)', () => {
     expect(within(section).getByRole('button', { name: 'Gửi đề xuất' })).toBeTruthy();
   });
 
-  it('explains BR-05a when no request is open', async () => {
+  it('shows every request and puts the "Đề xuất" badge only on the ones that fit', async () => {
+    const other: OpenRequestDto = {
+      ...OPEN,
+      id: '223e4567-e89b-12d3-a456-426614174000',
+      category: null,
+      quantity: 20,
+      coordinated: false,
+      recommended: false,
+    };
+    renderVi(
+      <StudioOpenRequests
+        client={asClient({ listOpenRequests: vi.fn().mockResolvedValue([OPEN, other]) })}
+      />,
+    );
+    await screen.findByText(/Bát đĩa: cần 500 cup/);
+    const [fits, rest] = within(screen.getByTestId('open-requests'))
+      .getAllByRole('listitem')
+      .map((item) => within(item));
+    expect(fits?.getByText('Đề xuất')).toBeTruthy();
+    expect(rest?.getByText(/Chưa chọn nhóm hàng: cần 20 cup/)).toBeTruthy();
+    expect(rest?.queryByText('Đề xuất')).toBeNull();
+    expect(rest?.getByRole('button', { name: 'Gửi báo giá' })).toBeTruthy();
+  });
+
+  it('sends a direct quotation on a request nobody coordinates', async () => {
+    const createDirectQuotation = vi.fn().mockResolvedValue({});
+    const createContribution = vi.fn();
     renderVi(
       <StudioOpenRequests
         client={asClient({
-          listOpenCoordinatedRequests: vi.fn().mockResolvedValue([]),
+          listOpenRequests: vi.fn().mockResolvedValue([{ ...OPEN, coordinated: false }]),
+          createDirectQuotation,
+          createContribution,
+        })}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Gửi báo giá' }));
+    const card = within(within(screen.getByTestId('open-requests')).getByRole('listitem'));
+    fireEvent.change(card.getByLabelText(/Đơn giá/), { target: { value: '30000' } });
+    fireEvent.change(card.getByLabelText(/Ngày hoàn thành/), { target: { value: '2100-01-01' } });
+    fireEvent.click(card.getByRole('button', { name: 'Gửi báo giá' }));
+    await waitFor(() =>
+      expect(createDirectQuotation).toHaveBeenCalledWith(
+        ID,
+        expect.objectContaining({ unitPriceVnd: 30_000 }),
+        { idempotencyKey: expect.any(String) },
+      ),
+    );
+    expect(createContribution).not.toHaveBeenCalled();
+  });
+
+  it('links to the invitation instead of a form when the household is already on the list', async () => {
+    renderVi(
+      <StudioOpenRequests
+        client={asClient({
+          listOpenRequests: vi.fn().mockResolvedValue([{ ...OPEN, invited: true }]),
+        })}
+      />,
+    );
+    expect(await screen.findByRole('link', { name: /Hộ đã có trong danh sách/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Gửi đề xuất' })).toBeNull();
+  });
+
+  it('explains the list when no request is open', async () => {
+    renderVi(
+      <StudioOpenRequests
+        client={asClient({
+          listOpenRequests: vi.fn().mockResolvedValue([]),
         })}
       />,
     );
     const empty = await screen.findByTestId('open-requests-empty');
-    expect(within(empty).getByText('Hiện chưa có yêu cầu mở nào phù hợp với hộ.')).toBeTruthy();
-    expect(within(empty).getByText(/Ban quản lý đã nhận điều phối/)).toBeTruthy();
+    expect(within(empty).getByText('Hiện chưa có yêu cầu nào đang mở.')).toBeTruthy();
+    expect(within(empty).getByText(/Khi khách gửi yêu cầu mới/)).toBeTruthy();
   });
 
   it('opens the offer form, sends the offer, reloads the list and points to the invitations', async () => {
@@ -57,7 +123,7 @@ describe('Open coordinated requests page in Studio (BR-05a, GH#490)', () => {
     renderVi(
       <StudioOpenRequests
         client={asClient({
-          listOpenCoordinatedRequests: listOpen,
+          listOpenRequests: listOpen,
           createContribution,
         })}
       />,
@@ -82,7 +148,7 @@ describe('Open coordinated requests page in Studio (BR-05a, GH#490)', () => {
     );
     await waitFor(() => expect(listOpen).toHaveBeenCalledTimes(2));
     const notice = await screen.findByTestId('open-requests-offered');
-    expect(within(notice).getByText(/Đã gửi đề xuất/)).toBeTruthy();
+    expect(within(notice).getByText(/Đã gửi\./)).toBeTruthy();
     expect(within(notice).getByRole('link', { name: 'Xem lời mời báo giá' })).toBeTruthy();
   });
 
@@ -94,7 +160,7 @@ describe('Open coordinated requests page in Studio (BR-05a, GH#490)', () => {
     renderVi(
       <StudioOpenRequests
         client={asClient({
-          listOpenCoordinatedRequests: listOpen,
+          listOpenRequests: listOpen,
         })}
       />,
     );
@@ -112,7 +178,7 @@ describe('Open coordinated requests page in Studio (BR-05a, GH#490)', () => {
     renderVi(
       <StudioOpenRequests
         client={asClient({
-          listOpenCoordinatedRequests: vi.fn().mockResolvedValue([OPEN]),
+          listOpenRequests: vi.fn().mockResolvedValue([OPEN]),
           createContribution,
         })}
       />,
@@ -148,7 +214,7 @@ describe('Open coordinated requests page in Studio (BR-05a, GH#490)', () => {
 
   // GH#444: a failed offer for one row must not lose its key when another row is attempted meanwhile.
   it('retains a failed offer key per request while other open requests are attempted', async () => {
-    const other: OpenCoordinatedRequestDto = {
+    const other: OpenRequestDto = {
       ...OPEN,
       id: '223e4567-e89b-12d3-a456-426614174000',
       category: 'TEA',
@@ -161,7 +227,7 @@ describe('Open coordinated requests page in Studio (BR-05a, GH#490)', () => {
     renderVi(
       <StudioOpenRequests
         client={asClient({
-          listOpenCoordinatedRequests: vi.fn().mockResolvedValue([OPEN, other]),
+          listOpenRequests: vi.fn().mockResolvedValue([OPEN, other]),
           createContribution,
         })}
       />,

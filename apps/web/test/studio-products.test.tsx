@@ -360,7 +360,7 @@ describe('ProductEditor', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /Chính sách quyền riêng tư/ }));
     fireEvent.click(add);
     await waitFor(() => expect(api.addArtisan).toHaveBeenCalledWith({ name: 'Lan' }));
-    expect(api.recordConsent).toHaveBeenCalledWith('MAKER_PROFILE', '2026-11-01');
+    expect(api.recordConsent).toHaveBeenCalledWith('MAKER_PROFILE', '2026-12-24');
     expect(vi.mocked(api.recordConsent).mock.invocationCallOrder[0]).toBeLessThan(
       vi.mocked(api.addArtisan).mock.invocationCallOrder[0] ?? 0,
     );

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from './support/test-app.js';
 import { startTestDatabase, type TestDatabase } from './support/test-database.js';
 
-const POLICY = '2026-11-01';
+const POLICY = '2026-12-24';
 const ID = '079203004567';
 
 /**

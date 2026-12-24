@@ -214,17 +214,24 @@ export const ContributionHistoryResponseSchema = z.array(
 );
 
 /**
- * `GET /me/open-coordinated-requests` (BR-05a, ADR-0026): a redacted summary of a coordinated request an
- * administrator claimed and that is still open for offers. It carries no title, description, buyer
- * identity, budget, destination or attachments: those stay behind the invitation check.
+ * `GET /me/open-requests` (BR-05a, ADR-0029): a redacted summary of a request that still takes offers. It
+ * carries no title, description, buyer identity, budget, destination or attachments: those stay behind the
+ * invitation check.
  */
-export const OpenCoordinatedRequestSchema = z.strictObject({
+export const OpenRequestSchema = z.strictObject({
   id: IdSchema,
-  category: z.enum(PRODUCT_CATEGORIES),
+  /** Null when the buyer chose no category. */
+  category: z.enum(PRODUCT_CATEGORIES).nullable(),
   quantity: PositiveQuantitySchema,
   unit: z.string(),
   biddingClosesAt: IsoDateTimeSchema,
   requiredBy: IsoDateTimeSchema,
+  /** True: the household sends a contribution to the administration; false: it quotes the buyer directly. */
+  coordinated: z.boolean(),
+  /** The request fits what the household makes and its free capacity. A hint, not a condition to offer. */
+  recommended: z.boolean(),
+  /** The household was invited or has already offered: it answers from its invitations. */
+  invited: z.boolean(),
 });
-export type OpenCoordinatedRequestDto = z.infer<typeof OpenCoordinatedRequestSchema>;
-export const OpenCoordinatedRequestListSchema = z.array(OpenCoordinatedRequestSchema);
+export type OpenRequestDto = z.infer<typeof OpenRequestSchema>;
+export const OpenRequestListSchema = z.array(OpenRequestSchema);

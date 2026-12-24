@@ -219,17 +219,17 @@ describe('account HTTP client', () => {
         Response.json({
           id: userId,
           purpose: 'ID_DOCUMENT',
-          policyVersion: '2026-11-01',
+          policyVersion: '2026-12-24',
           givenAt: '2026-11-01T00:00:00.000Z',
         }),
       );
-      await expect(api.recordConsent('ID_DOCUMENT', '2026-11-01')).resolves.toMatchObject({
+      await expect(api.recordConsent('ID_DOCUMENT', '2026-12-24')).resolves.toMatchObject({
         purpose: 'ID_DOCUMENT',
       });
       expect(calls[0]?.url).toBe('/api/v1/me/consents');
       expect(calls[0]?.init.method).toBe('POST');
       expect(calls[0]?.init.body).toBe(
-        JSON.stringify({ purpose: 'ID_DOCUMENT', policyVersion: '2026-11-01' }),
+        JSON.stringify({ purpose: 'ID_DOCUMENT', policyVersion: '2026-12-24' }),
       );
     });
 

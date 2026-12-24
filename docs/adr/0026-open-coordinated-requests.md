@@ -1,6 +1,6 @@
 # ADR-0026: Coordinated quotation requests are open to qualifying households
 
-**Status:** Accepted, decided on the maintainer's standing instruction on 2026-11-10
+**Status:** Accepted, decided on the maintainer's standing instruction on 2026-11-10. Which requests are open, and to whom, is superseded by [ADR-0029](0029-open-requests-to-all-households.md)
 **Date:** 2026-11-10
 **Deciders:** Maintainer
 **Tracks:** GH#389

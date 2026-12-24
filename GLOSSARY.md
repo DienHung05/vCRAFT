@@ -85,7 +85,7 @@ _Avoid_: Public news, social feed
 
 
 **Quotation request / Yêu cầu báo giá**:
-A buyer's private request for an offer to supply a specified quantity of work. The buyer sends it to selected households, asks the village administration to coordinate a response, or does both. With neither, the system invites up to ten households that work in the request's category. A request the administration coordinates is also open to qualifying households in its category before the bidding deadline (an _open coordinated request_): they see a redacted summary and may send a contribution offer without an invitation. It is never a public tender: buyer identity and prices stay hidden and offers stay sealed.
+A buyer's private request for an offer to supply a specified quantity of work. The buyer sends it to selected households, asks the village administration to coordinate a response, or does both. With neither, the system invites up to ten households that work in the request's category. Until its bidding deadline a sent request is also an _open request_: every approved household sees a redacted summary, marked "recommended" when it fits the household, and may answer without an invitation. It is never a public tender: buyer identity and prices stay hidden and offers stay sealed.
 _Avoid_: Order, public tender
 
 **Quotation / Báo giá**:
@@ -97,7 +97,7 @@ A quotation the assigned village administrator assembles from several households
 _Avoid_: Separate orders, direct quotation
 
 **Direct quotation / Báo giá trực tiếp**:
-A quotation one invited household sends the buyer for the whole quantity, with its own unit price and completion date, on a request nobody coordinates. The buyer compares the households' direct quotations and accepts one.
+A quotation one household sends the buyer for the whole quantity, with its own unit price and completion date, on a request nobody coordinates. The buyer compares the households' direct quotations and accepts one.
 _Avoid_: Contribution offer, cooperative quotation
 
 **Contribution offer / Đề xuất tham gia**:

@@ -7,7 +7,7 @@
  * Version of the privacy policy text people consent to (an ISO date). Bump it together with the
  * "last updated" line of the policy page whenever the policy changes in a way that needs new consent.
  */
-export const PRIVACY_POLICY_VERSION = '2026-11-01';
+export const PRIVACY_POLICY_VERSION = '2026-12-24';
 
 /**
  * - `SIGN_UP`: creating an account and, for a household, applying to be listed.

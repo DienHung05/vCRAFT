@@ -472,7 +472,8 @@
     "duplicate": {
       "action": "Duplicate as draft",
       "hint": "Bidding and delivery dates are reset. Review the content and attach files again before sending.",
-      "failed": "The request could not be duplicated. Please try again."
+      "failed": "The request could not be duplicated. Please try again.",
+      "consentRequired": "The privacy policy has been updated. Create a new request and agree to the current version; duplicating then works as before."
     },
     "breadcrumb": "Breadcrumb",
     "allRequests": "Quote requests",
@@ -618,7 +619,7 @@
       "customRequirements": "Special requirements (optional)",
       "customRequirementsHint": "For example: logo printing, separate packaging, glaze colour. Up to 1,000 characters.",
       "attachments": "Attachments (optional)",
-      "attachmentsHint": "A logo or a drawing: up to 3 image or PDF files, 15 MB each. Only the invited households can see them.",
+      "attachmentsHint": "A logo or a drawing: up to 3 image or PDF files, 15 MB each. Only households that are invited or have sent an offer can see them.",
       "attachmentsPick": "Add a file",
       "attachmentsUploading": "Uploading…",
       "attachmentsRemove": "Remove file {name}",
@@ -632,7 +633,7 @@
       "suggestedFits": "Has capacity for this quantity",
       "suggestedPartial": "Can do part of it",
       "suggestedProducts": "{count, plural, one {# product in this category} other {# products in this category}}",
-      "householdsMatch": "Leave empty and the system invites up to 10 households that work in the same category as the request: the suggested households at the top of the list.",
+      "householdsMatch": "Leave empty and the system invites up to 10 households that work in the same category as the request: the suggested households at the top of the list. Other households see an anonymous summary and can also make an offer.",
       "send": "Send request",
       "sending": "Sending…",
       "saving": "Saving draft…",
@@ -2899,16 +2900,23 @@
       "directAccepted": "The buyer accepted the quotation",
       "directRejected": "The buyer chose another household",
       "openTitle": "Open requests",
-      "openLead": "Requests the Management Board is coordinating that match your craft. You can offer without an invitation. Buyer details stay hidden.",
+      "openLead": "Every customer request that still takes offers. Pick the ones you want, no invitation needed. Requests marked “Recommended” fit what your household makes and its capacity. Buyer details stay hidden.",
       "openLoading": "Loading open requests…",
       "openFailed": "The open requests could not be loaded.",
-      "openEmpty": "No open requests match your household right now.",
-      "openEmptyHint": "A coordinated request is open to your household when the Management Board has claimed it, its bidding deadline has not passed, and your household is approved and has declared capacity or a published product in its category. Requests you are already invited to are under Quote invitations.",
+      "openEmpty": "No requests are open right now.",
+      "openEmptyHint": "New customer requests appear here until their bidding deadline. Your household must be approved by the Management Board to see them and make offers.",
       "openRequest": "{category}: needs {quantity} {unit}",
+      "openNoCategory": "No category chosen",
+      "openRecommended": "Recommended",
+      "openRecommendedHint": "Fits what your household makes and its capacity",
+      "openByBoard": "Coordinated by the Management Board: you can take part of the quantity.",
+      "openByBuyer": "The customer takes direct quotes for the whole quantity.",
+      "openInvited": "You are already on the bidding list, view details",
+      "openQuote": "Send a quote",
       "openOffer": "Send an offer",
       "openHide": "Hide the form",
-      "openLink": "Browse open requests, no invitation needed",
-      "openOffered": "Offer sent. This request is now under your household's Quote invitations.",
+      "openLink": "Browse all open requests, no invitation needed",
+      "openOffered": "Sent. Follow this request under your household's Quote invitations.",
       "openToInvitations": "View quote invitations"
     },
     "allocations": {
@@ -2972,7 +2980,7 @@
   "privacy": {
     "title": "Privacy policy",
     "lead": "What personal information you give vCraft, what it is used for, who can see it and how you stay in control of it. This page is kept short so it reads well on a phone.",
-    "updated": "Last updated: 1 November 2026",
+    "updated": "Last updated: 24 December 2026",
     "toc": "On this page",
     "backToTop": "Back to top",
     "sections": {
@@ -3003,7 +3011,7 @@
         "title": "Who can see your data",
         "items": {
           "documents": "Identity document photos sit in a private store; only administrators can open them, through a signed link valid for 5 minutes. The ID number is encrypted at field level: you only ever see it masked, an administrator sees the full number only by asking for it while reviewing the application, and every such view is written to the audit log.",
-          "quote": "A quotation request is visible only to the invited households or, if you ask the Management Board to coordinate it, to the Management Board. One household's quote is never shown to another.",
+          "quote": "Every approved household sees an anonymous summary of a quotation request: category, quantity and deadlines. The full request is visible only to invited households, households that have sent an offer and, if you ask for coordination, the Management Board. One household's quote is never shown to another.",
           "hosting": "Infrastructure providers (Supabase for authentication, the database and file storage; an email delivery service) process data on our behalf.",
           "public": "The public information of an approved household (household name, story, products, showroom location) is visible to everyone."
         }
