@@ -59,6 +59,8 @@
 }
 
 .journey-summary {
+  container-type: inline-size;
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
@@ -102,7 +104,8 @@
   opacity: 0;
 }
 
-.journey-summary li:last-child .journey-summary-label {
+/* The last labels open to the left, so none reaches past the row of seven icons. */
+.journey-summary li:nth-last-child(-n + 3) .journey-summary-label {
   right: 0;
   left: auto;
 }
@@ -113,9 +116,22 @@
   opacity: 1;
 }
 
-.journey-summary a[data-tooltip-dismissed] .journey-summary-label {
+.journey-summary a[data-tooltip-dismissed] + .journey-summary-label {
   visibility: hidden;
   opacity: 0;
+}
+
+/* Narrower than one row of icons (332px) the list wraps, and a label that starts at its own icon can stick out
+   and make the whole page scroll sideways, even while hidden. Anchor it to the start of the list instead. */
+@container (max-width: 331px) {
+  .journey-summary li {
+    position: static;
+  }
+
+  .journey-summary li:nth-last-child(-n + 3) .journey-summary-label {
+    right: auto;
+    left: 0;
+  }
 }
 
 .journey-summary-fill {

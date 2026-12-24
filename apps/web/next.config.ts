@@ -19,8 +19,10 @@ const nextConfig: NextConfig = {
   // No `X-Powered-By: Next.js`: it only tells an attacker which framework to probe (OWASP A05).
   poweredByHeader: false,
   // `forbidden()` + `forbidden.tsx` cho trang 403 của khu vực theo vai trò (lib/auth/guard.ts)
-  // `inlineCss`: the ~25 KB of CSS ships inside the HTML instead of three render-blocking stylesheet
-  // requests that delay the first paint on a slow link (GH#481). The CSP already allows inline styles.
+  // `inlineCss`: the CSS (~112 KB, ~16 KB compressed) ships inside the HTML instead of render-blocking
+  // stylesheet requests that delay the first paint on a slow link (GH#481). Next repeats it in the RSC data,
+  // which compression hides (~2 KB). Measured on the home page (Lighthouse mobile, 2026-12-24): first paint
+  // 1.2 s inlined, 1.5 s with stylesheet links. The CSP already allows inline styles.
   experimental: { authInterrupts: true, inlineCss: true },
   // Dùng một AGENTS.md duy nhất ở gốc repo, không để `next dev` sinh thêm bản riêng
   agentRules: false,

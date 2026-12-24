@@ -35,6 +35,9 @@ export class SupabasePasswordIdentityProvider extends PasswordIdentityProvider {
       options: { captchaToken },
     });
     if (error?.code === 'captcha_failed') throw new AppError('CAPTCHA_FAILED');
+    // Neither of these says anything about the password, so they must not read as "wrong password".
+    if (error?.status === 429) throw new AppError('RATE_LIMITED');
+    if (error && (!error.status || error.status >= 500)) throw new AppError('SERVICE_UNAVAILABLE');
     if (error || !data.session) return null;
     return { access_token: data.session.access_token, refresh_token: data.session.refresh_token };
   }
@@ -58,6 +61,7 @@ export class SupabasePasswordIdentityProvider extends PasswordIdentityProvider {
     });
     if (error?.code === 'captcha_failed') throw new AppError('CAPTCHA_FAILED');
     if (error?.status === 429) throw new AppError('RATE_LIMITED');
+    if (error && (!error.status || error.status >= 500)) throw new AppError('SERVICE_UNAVAILABLE');
     if (error) throw new AppError('VALIDATION_FAILED');
     // Supabase deliberately returns an obfuscated identity for an existing confirmed email.
     if (!data.user || data.user.identities?.length === 0) return null;

@@ -34,7 +34,13 @@ export function PriceLineChart({ rows, series, priceOf }: PriceLineChartProps) {
   const format = useFormatter();
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: -12 }}>
+      {/* The parent hides the drawing from screen readers (the table carries the data), so it must not take
+          keyboard focus either. */}
+      <LineChart
+        data={rows}
+        margin={{ top: 8, right: 16, bottom: 0, left: -12 }}
+        accessibilityLayer={false}
+      >
         <CartesianGrid stroke="var(--color-ink)" strokeOpacity={0.08} vertical={false} />
         <XAxis dataKey="month" tick={{ fill: 'var(--color-ash)', fontSize: 12 }} />
         <YAxis

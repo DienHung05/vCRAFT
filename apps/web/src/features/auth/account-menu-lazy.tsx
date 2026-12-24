@@ -4,9 +4,9 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
 function CheckingPlaceholder() {
-  const t = useTranslations('auth');
+  const t = useTranslations('auth.nav');
   // Same box the real menu renders while it checks the session, so the header does not jump.
-  return <span role="status" aria-label={t('nav.checking')} className="block h-9 w-20" />;
+  return <span role="status" aria-label={t('checking')} className="block h-9 w-20" />;
 }
 
 /**

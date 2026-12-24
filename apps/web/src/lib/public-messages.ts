@@ -4,15 +4,19 @@
  * `NextIntlClientProvider` serialises every message it is given into the HTML as RSC data. The whole
  * dictionary is ~120 KB of JSON, most of it the studio, admin and account forms, which delays the
  * streamed page content (and the images in it) on a slow link. The root layout therefore provides only
- * the paths that client components reachable from the public routes read; the layouts of the
- * signed-in areas wrap their pages in `<FullMessagesProvider>` to get the rest.
+ * the paths that client components reachable from the public routes read. The account and trace layouts add
+ * their own few paths with `<ExtraMessages>`; the layouts of the signed-in areas wrap their pages in
+ * `<FullMessagesProvider>` to get the rest.
  *
  * Server components read their own messages with `getTranslations` and do not need an entry here.
  * `test/public-messages.test.ts` fails when a client component of a public route reads a path that is missing.
  */
 export const PUBLIC_MESSAGE_PATHS: readonly string[] = [
   'assistant',
-  'auth',
+  'auth.areas',
+  'auth.nav',
+  'auth.roles',
+  'auth.serviceDown',
   'catalog',
   'common',
   'errors.generic',
@@ -33,9 +37,14 @@ export const PUBLIC_MESSAGE_PATHS: readonly string[] = [
   'product',
   'rating',
   'stages',
-  'trace',
   'villageMap',
 ];
+
+/** What the trace page's client components read on top of the public subset; its layout adds it. */
+export const TRACE_MESSAGE_PATHS: readonly string[] = ['trace'];
+
+/** What the sign-in, registration and password pages read on top of the public subset. */
+export const AUTH_MESSAGE_PATHS: readonly string[] = ['auth', 'privacy.consent'];
 
 type MessageTree = { [key: string]: unknown };
 

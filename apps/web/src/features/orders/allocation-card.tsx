@@ -4,7 +4,7 @@ import type { QuotationClient } from '@vcraft/api-client';
 import type { AllocationDto } from '@vcraft/contracts';
 import { Button, Card } from '@vcraft/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { PhotoPicker } from '@/components/photo-picker';
 import { prepareImage, sendMedia } from '@/features/media/prepare-image';
@@ -47,8 +47,8 @@ export function AllocationCard({
   allocation: AllocationDto;
   client: QuotationClient;
   busy: boolean;
-  /** Runs an action, refreshes the data, and toasts `success` once it went through. */
-  run: (action: () => Promise<unknown>, success?: string) => Promise<void>;
+  /** Runs an action, refreshes the data, and toasts `success`. Resolves to whether it went through. */
+  run: (action: () => Promise<unknown>, success?: string) => Promise<boolean>;
   uploadPhoto?: (client: QuotationClient, file: File) => Promise<string>;
   /** Order details shown above the numbers. */
   children?: ReactNode;
@@ -61,6 +61,8 @@ export function AllocationCard({
   const [photo, setPhoto] = useState<File | null>(null);
   const [problem, setProblem] = useState<'invalidQty' | 'photoFailed' | null>(null);
   const [uploading, setUploading] = useState(false);
+  /** The photo already on the server, so sending the report again does not upload it twice. */
+  const uploaded = useRef<{ file: File; mediaId: string } | null>(null);
   const [declining, setDeclining] = useState(false);
 
   const report = async () => {
@@ -71,10 +73,13 @@ export function AllocationCard({
     }
     setProblem(null);
     let photoMediaId: string | undefined;
-    if (photo) {
+    if (photo && uploaded.current?.file === photo) {
+      photoMediaId = uploaded.current.mediaId;
+    } else if (photo) {
       setUploading(true);
       try {
         photoMediaId = await uploadPhoto(client, photo);
+        uploaded.current = { file: photo, mediaId: photoMediaId };
       } catch {
         setProblem('photoFailed');
         return;
@@ -82,7 +87,7 @@ export function AllocationCard({
         setUploading(false);
       }
     }
-    await run(
+    const saved = await run(
       () =>
         client.reportProgress(allocation.id, allocation.version, {
           completedQty,
@@ -91,6 +96,7 @@ export function AllocationCard({
         }),
       t('reportedToast'),
     );
+    if (!saved) return;
     setNote('');
     setPhoto(null);
     setAmount('');

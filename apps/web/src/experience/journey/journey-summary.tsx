@@ -53,10 +53,10 @@ export function JourneySummary({
           >
             {step.recorded ? <span aria-hidden="true" className="journey-summary-fill" /> : null}
             <StageIcon stage={step.stage} className="relative size-5" />
-            <span aria-hidden="true" className="journey-summary-label">
-              {step.name}
-            </span>
           </a>
+          <span aria-hidden="true" className="journey-summary-label">
+            {step.name}
+          </span>
         </li>
       ))}
     </ol>

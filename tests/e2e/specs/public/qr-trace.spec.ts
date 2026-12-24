@@ -53,6 +53,21 @@ for (const L of LOCALES) {
       await expect(page.locator('[data-state="broken"]')).toHaveCount(0);
     });
 
+    test('trên điện thoại, chữ của hai nút cuối trang nằm trọn trong nút', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 800 });
+      await page.goto(L.trace);
+      const links = page.locator('.trace-actions a');
+      await expect(links).toHaveCount(2);
+      const spill = await links.evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const text = document.createRange();
+          text.selectNodeContents(node);
+          return Math.ceil(text.getBoundingClientRect().width - node.getBoundingClientRect().width);
+        }),
+      );
+      expect(Math.max(...spill)).toBeLessThanOrEqual(0);
+    });
+
     test('redirect 308 từ /q/<code> không đi qua tên miền khác', async ({ request }) => {
       const res = await request.get(`/q/${CODE}`, {
         maxRedirects: 0,

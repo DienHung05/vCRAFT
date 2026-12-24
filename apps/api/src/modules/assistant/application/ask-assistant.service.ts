@@ -36,6 +36,7 @@ import {
   sanitizeInput,
   screenHistory,
 } from './guardrails';
+import { offlineAnswer, offlineList } from './offline-answer';
 import { chatMessages, classifierPrompt } from './prompt';
 import { siteHelpQuery } from './site-help';
 import { getCurrentDatetime, getWeather, TOOL_TIMEOUT_MS, weatherFallback } from './tools';
@@ -62,6 +63,8 @@ const RETRIEVAL_LIMIT = 4;
 const MIN_SIMILARITY = 0.3;
 // The model has this long to start answering before the visitor gets a friendly timeout.
 const ANSWER_TIMEOUT_MS = 30_000;
+// Classification is one short call; past this the visitor gets the offline answer instead of waiting.
+const CLASSIFY_TIMEOUT_MS = 12_000;
 
 // A message the heuristic scanner rates at or above this is not answered speculatively.
 const SPECULATE_BELOW_SUSPICION = 0.3;
@@ -188,6 +191,26 @@ export class AskAssistantService {
       yield { type: 'done', messageId } satisfies AssistantEvent;
     };
 
+    // The model is unreachable: point to the right page instead of showing an error. The turn is still logged
+    // as failed, so the admin statistics keep showing the outage.
+    const offline = async function* (
+      this: AskAssistantService,
+      failed: 'UPSTREAM' | 'TIMEOUT',
+      intent: string,
+      tokens: number,
+    ): AsyncGenerator<AssistantEvent> {
+      if (suspicion >= SPECULATE_BELOW_SUSPICION) {
+        yield* blocked('INJECTION', intent);
+        return;
+      }
+      const { text, citations } = await this.offlineReply(message, input.locale);
+      const firstTokenMs = Date.now() - started;
+      yield { type: 'delta', text };
+      if (citations.length) yield { type: 'citations', citations };
+      const messageId = await log({ intent, failed, answered: false, firstTokenMs, tokens });
+      yield { type: 'done', messageId };
+    }.bind(this);
+
     if (!this.config.enabled) return yield* blocked('DISABLED', 'disabled');
 
     const ctx = { message, suspicion, ipHash, conversationId: input.conversationId };
@@ -245,6 +268,7 @@ export class AskAssistantService {
     // the generic context, so its first token does not wait for classification (NFR-PERF-08). Its output
     // is held back: only after the classification passes, and only when the final prompt is the same, is
     // it released through the output filter; otherwise it is aborted and discarded unseen.
+    const classifyTimeout = AbortSignal.timeout(CLASSIFY_TIMEOUT_MS);
     const classifying = llm
       .classify(
         [
@@ -252,7 +276,7 @@ export class AskAssistantService {
           ...safeInput.history.slice(-4).map((t) => ({ role: t.role, content: t.content })),
           { role: 'user', content: message },
         ],
-        signal,
+        signal ? AbortSignal.any([signal, classifyTimeout]) : classifyTimeout,
       )
       .catch((error: unknown) => {
         this.logger.warn(`assistant classification failed: ${String(error)}`);
@@ -279,15 +303,8 @@ export class AskAssistantService {
     const [classified, matches, page] = await Promise.all([classifying, retrieving, pageNote]);
     if (!classified) {
       discardSpeculation();
-      yield { type: 'error', code: 'UPSTREAM' };
-      await log({
-        intent: 'unknown',
-        failed: 'UPSTREAM',
-        answered: false,
-        firstTokenMs: null,
-        tokens: 0,
-      });
-      return;
+      if (signal?.aborted) return;
+      return yield* offline(classifyTimeout.aborted ? 'TIMEOUT' : 'UPSTREAM', 'unknown', 0);
     }
     await this.budget.record(classified.tokens);
     const { intent } = classified;
@@ -304,7 +321,11 @@ export class AskAssistantService {
 
     const toolResults: ToolResult[] = [];
     if (intent === 'catalog') {
-      const found = await this.tools.searchCatalog(classified.query || message, input.locale);
+      const found = await this.tools.searchCatalog(
+        classified.query || message,
+        input.locale,
+        message,
+      );
       if (found) toolResults.push(found);
     }
     if (intent === 'open_workshops') {
@@ -361,6 +382,8 @@ export class AskAssistantService {
       if (signal?.aborted) return;
       this.logger.warn(`assistant answer failed: ${String(error)}`);
       const failed = timeout.aborted ? 'TIMEOUT' : 'UPSTREAM';
+      // Nothing shown yet: the offline answer can still stand in. A half-written answer ends in an error.
+      if (firstTokenMs === null) return yield* offline(failed, intent, classified.tokens + tokens);
       yield { type: 'error', code: failed };
       await log({
         intent,
@@ -389,6 +412,21 @@ export class AskAssistantService {
       tokens: classified.tokens + tokens,
     });
     yield { type: 'done', messageId };
+  }
+
+  /** The model-free reply; a failed lookup falls back to the plain page link. */
+  private async offlineReply(
+    message: string,
+    locale: 'vi' | 'en',
+  ): Promise<{ text: string; citations: CitationDto[] }> {
+    const plan = offlineAnswer(message, locale);
+    if (plan.kind === 'text') return { text: plan.text, citations: [] };
+    const lookup =
+      plan.kind === 'catalog'
+        ? this.tools.searchCatalog(plan.query, locale, message)
+        : this.tools.openWorkshops(new Date(), locale);
+    const citations = (await lookup.catch(() => null))?.citations.slice(0, 3) ?? [];
+    return { text: offlineList(plan.kind, citations, locale), citations };
   }
 
   async feedback(messageId: string, { rating }: AssistantFeedbackRequest): Promise<void> {

@@ -61,3 +61,30 @@ test.describe('artisan page on a 360 px phone (GH#149)', () => {
     expect(overflow).toBe(0);
   });
 });
+
+test.describe('product page on a phone', () => {
+  for (const width of [360, 412]) {
+    test(`the journey stage labels do not scroll the page sideways at ${width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/vi/san-pham/chen-tong-men-lam-cumjfvdf');
+      const overflow = () =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+      const stages = page.locator('.journey-summary a');
+      await expect(stages.first()).toBeVisible();
+      expect(await overflow()).toBe(0);
+      // Each label must also fit the screen while it is shown.
+      for (const stage of await stages.all()) {
+        await stage.focus();
+        const label = page.locator('.journey-summary li:focus-within .journey-summary-label');
+        await expect(label).toBeVisible();
+        const box = await label.boundingBox();
+        expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+        expect((box?.x ?? 0) + (box?.width ?? width + 1)).toBeLessThanOrEqual(width);
+      }
+    });
+  }
+});

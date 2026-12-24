@@ -19,11 +19,15 @@ import { DEMO, demoSkipReason, loginContext } from './support/demo-session';
  */
 const skipReason = demoSkipReason();
 
-/** The step that the request journey stepper (`rfq.stepperLabel`) currently marks as `aria-current="step"`. */
+/**
+ * The step that the request journey stepper (`rfq.stepperLabel`) currently marks as `aria-current="step"`.
+ * The stepper renders a compact line for phones and the full list for wider screens; CSS shows only one.
+ */
 const currentJourneyStep = (page: Page) =>
   page
     .getByRole('navigation', { name: 'Tiến trình của yêu cầu báo giá' })
-    .locator('[aria-current="step"]');
+    .locator('[aria-current="step"]')
+    .filter({ visible: true });
 test.skip(skipReason !== undefined, skipReason ?? '');
 
 test.describe.configure({ mode: 'serial' });
@@ -117,7 +121,15 @@ test.describe('Demo: QR → biên nhận', () => {
     ).toBeVisible();
     const items = buyerPage.getByRole('list', { name: 'Danh sách tin tức' }).getByRole('listitem');
     await expect(items.first()).toBeVisible();
-    expect(await items.count()).toBeGreaterThanOrEqual(15);
+    // The feed is paginated, so the stories are counted over the first two pages.
+    const firstPage = await items.count();
+    await buyerPage
+      .getByRole('navigation', { name: 'Phân trang tin tức' })
+      .getByRole('link', { name: 'Trang 2', exact: true })
+      .click();
+    await expect(buyerPage).toHaveURL(/page=2/);
+    await expect(items.first()).toBeVisible();
+    expect(firstPage + (await items.count())).toBeGreaterThanOrEqual(15);
   });
 
   test('6. Buyer xem các chào giá rồi chốt (UI)', async () => {
@@ -173,13 +185,12 @@ test.describe('Demo: QR → biên nhận', () => {
   test('10. Hộ báo cáo tiến độ đến hết số lượng (UI)', async () => {
     await phonePage.goto(`/vi/studio/de-xuat-tham-gia/${DEMO.requests.inProduction}`);
     const card = phonePage.getByTestId('allocation-card');
-    // Exact text: the history list repeats "<date> · 500 / 500" in a separate paragraph.
-    await expect(card.getByText('350 / 500', { exact: true })).toBeVisible();
+    // Exact text: the history list repeats "<date> · 500/500" in a separate paragraph.
+    await expect(card.getByText('350/500', { exact: true })).toBeVisible();
     await card.getByLabel('Số lượng đã xong').fill('500');
     await card.getByRole('button', { name: 'Báo cáo', exact: true }).click();
-    await expect(card.getByText('500 / 500', { exact: true })).toBeVisible();
-    // Exact text: the "Số lượng đã xong" label also contains "đã xong".
-    await expect(card.getByText('Đã xong', { exact: true })).toBeVisible();
+    await expect(card.getByText('500/500', { exact: true })).toBeVisible();
+    await expect(card.getByText('Xong', { exact: true })).toBeVisible();
   });
 
   test('11. Buyer xác nhận đã nhận hàng → biên nhận (UI)', async () => {

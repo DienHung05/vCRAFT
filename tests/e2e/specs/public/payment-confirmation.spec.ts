@@ -54,11 +54,7 @@ for (const locale of ['vi', 'en'] as const) {
         locale === 'vi' ? 'Đã xác nhận.' : 'Confirmed.',
       );
       await expect(card).not.toContainText(/thử|demo|mẫu|test mode|sample/i);
-      await expect(
-        card.getByRole('link', {
-          name: locale === 'vi' ? 'Xem kết quả thanh toán' : 'View the payment result',
-        }),
-      ).toBeVisible();
+      await expect(card.getByRole('link')).toHaveCount(0);
       const paidScreenshot = testInfo.outputPath('payment-paid.png');
       await page.screenshot({ path: paidScreenshot, fullPage: true });
       await testInfo.attach('Payment confirmed', {

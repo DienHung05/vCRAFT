@@ -16,6 +16,7 @@ import { ErrorState } from '@/components/states/error-state';
 import { DashboardSkeleton } from '@/components/states/skeletons';
 import { HouseholdRatings } from '@/features/rfq/household-ratings';
 import { Link } from '@/i18n/navigation';
+import { isTransientFailure } from '@/lib/api/is-transient-failure';
 import { useLiveEvents } from '@/lib/api/live-events';
 import { useQuotationClient } from '@/lib/api/use-quotation-client';
 import { notify } from '@/lib/notify';
@@ -130,14 +131,18 @@ function CoordinationWorkspace({ rfqId, client }: { rfqId: string; client: Quota
           });
       } catch (error) {
         if (!active || current !== sequence) return;
-        setState({
-          kind:
-            error instanceof QuotationApiError && error.status === 401
-              ? 'unauthenticated'
-              : error instanceof QuotationApiError && error.status === 404
-                ? 'notFound'
-                : 'error',
-        });
+        setState((shown) =>
+          (shown.kind === 'ready' || shown.kind === 'claimable') && isTransientFailure(error)
+            ? shown
+            : {
+                kind:
+                  error instanceof QuotationApiError && error.status === 401
+                    ? 'unauthenticated'
+                    : error instanceof QuotationApiError && error.status === 404
+                      ? 'notFound'
+                      : 'error',
+              },
+        );
       }
     }
     void load();

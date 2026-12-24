@@ -69,13 +69,14 @@ export function RegisterForm({ intent = 'buyer', wizardPath }: RegisterFormProps
     async ({ username, email, password }) => {
       kiln.fire();
       setError(null);
-      if (captcha.missing) return failWith('captcha');
+      const check = await captcha.solve();
+      if (!check) return failWith('captcha');
       try {
         await signUp({
           username,
           email,
           password,
-          ...captcha.options,
+          ...check,
           locale,
           privacyPolicyVersion: PRIVACY_POLICY_VERSION,
           ...(household ? { householdIntent: true } : {}),

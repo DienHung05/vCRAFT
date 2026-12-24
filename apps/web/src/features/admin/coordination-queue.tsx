@@ -70,7 +70,7 @@ export function CoordinationQueue({ client: provided }: { client?: AdminClient }
         </Link>
       </header>
       {claimFailed ? <p role="alert">{t('claimFailed')}</p> : null}
-      {failed ? (
+      {failed && rows === null ? (
         <ErrorState message={t('failed')} onRetry={() => void load()} />
       ) : rows === null ? (
         <ListSkeleton label={t('loading')} className="" rows={3} withHeader={false} />
