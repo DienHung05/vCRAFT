@@ -34,7 +34,7 @@ import { startTestDatabase, type TestDatabase } from './support/test-database.js
 
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n');
 const PHOTO_SHA = 'b'.repeat(64);
-const POLICY = '2026-11-01';
+const POLICY = '2026-12-24';
 const DAY = 86_400_000;
 
 /**

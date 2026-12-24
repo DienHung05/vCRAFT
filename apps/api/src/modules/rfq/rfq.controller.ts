@@ -189,7 +189,7 @@ export class RfqController {
     return this.rfqs.listContributions(actor, id);
   }
 
-  /** FR-RFQ-04: an invited household quotes the whole request itself (requests without coordination). */
+  /** FR-RFQ-04, BR-05a: a household quotes the whole open request itself (requests without coordination). */
   @Post(':id/direct-quotations')
   @Idempotent()
   @Roles('HOUSEHOLD')
@@ -318,10 +318,10 @@ export class MyQuotationWorkController {
     return this.rfqs.listInvitations(actor);
   }
 
-  @Get('open-coordinated-requests')
+  @Get('open-requests')
   @Header('Cache-Control', 'private, no-store')
-  openCoordinatedRequests(@CurrentActor() actor: Actor) {
-    return this.rfqs.listOpenCoordinatedRequests(actor);
+  openRequests(@CurrentActor() actor: Actor) {
+    return this.rfqs.listOpenRequests(actor);
   }
 
   @Get('allocations')

@@ -234,7 +234,7 @@ describe('RfqForm', () => {
     await waitFor(() => expect(createRequest).toHaveBeenCalledTimes(1), { timeout: 2000 });
     // Consent is recorded server-side once, before the first save of the address.
     expect(recordConsent).toHaveBeenCalledTimes(1);
-    expect(recordConsent).toHaveBeenCalledWith('RFQ_CONTACT', '2026-11-01');
+    expect(recordConsent).toHaveBeenCalledWith('RFQ_CONTACT', '2026-12-24');
     expect(recordConsent.mock.invocationCallOrder[0]).toBeLessThan(
       createRequest.mock.invocationCallOrder[0] ?? 0,
     );
@@ -342,6 +342,15 @@ describe('DuplicateRequestButton', () => {
     const first = duplicateRequest.mock.calls[0]?.[1]?.idempotencyKey;
     expect(first).toEqual(expect.any(String));
     expect(duplicateRequest.mock.calls[1]?.[1]?.idempotencyKey).toBe(first);
+  });
+
+  it('says what to do when the buyer has not agreed to the current privacy policy', async () => {
+    const duplicateRequest = vi
+      .fn()
+      .mockRejectedValue(new QuotationApiError('CONSENT_REQUIRED', 403));
+    renderVi(<DuplicateRequestButton requestId={ID} client={client({ duplicateRequest })} />);
+    fireEvent.click(screen.getByRole('button'));
+    expect((await screen.findByRole('alert')).textContent).toContain('Chính sách riêng tư đã được');
   });
 });
 

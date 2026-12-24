@@ -21,7 +21,7 @@ const EMAIL = 'ban@vidu.vn';
 const EXPORT = {
   schemaVersion: 1,
   exportedAt: '2026-11-01T08:00:00.000Z',
-  policyVersion: '2026-11-01',
+  policyVersion: '2026-12-24',
   account: {},
 };
 
