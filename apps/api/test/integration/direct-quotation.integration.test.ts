@@ -307,9 +307,8 @@ describe('direct household quotations', () => {
     expect(free.status).toBe(422);
   });
 
-  it('refuses households that were not invited, other roles, and coordinated requests', async () => {
+  it('hides quotations from uninvited households, and refuses other roles and coordinated requests', async () => {
     const rfq = await send([repA.householdId]);
-    expect((await quote(rfq.id, repC.auth)).status).toBe(404);
     expect((await quote(rfq.id, buyer.auth)).status).toBe(403);
     expect((await quote(rfq.id, admin.auth)).status).toBe(403);
     expect(

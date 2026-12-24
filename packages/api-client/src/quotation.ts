@@ -29,7 +29,7 @@ import {
   MediaReadUrlResponseSchema,
   MyAllocationListSchema,
   MyInvitationListSchema,
-  OpenCoordinatedRequestListSchema,
+  OpenRequestListSchema,
   PriceHintResponseSchema,
   QuotationNoticeResponseSchema,
   type RateHouseholdRequest,
@@ -169,8 +169,8 @@ export function createQuotationClient(options: QuotationClientOptions) {
       return request('/me/invitations', MyInvitationListSchema);
     },
     /** BR-05a: redacted summaries of open coordinated requests the household may offer on. */
-    listOpenCoordinatedRequests() {
-      return request('/me/open-coordinated-requests', OpenCoordinatedRequestListSchema);
+    listOpenRequests() {
+      return request('/me/open-requests', OpenRequestListSchema);
     },
     declineInvitation(id: string) {
       return request(`/rfqs/${IdSchema.parse(id)}/decline`, RfqResponseSchema, 'POST');
@@ -264,7 +264,7 @@ export function createQuotationClient(options: QuotationClientOptions) {
         version,
       );
     },
-    /** FR-RFQ-04: an invited household quotes the whole request itself (no coordination). */
+    /** FR-RFQ-04: a household quotes the whole request itself (no coordination). */
     createDirectQuotation(
       id: string,
       input: CreateDirectQuotationRequest,

@@ -19,7 +19,7 @@ vi.mock('@/lib/auth/supabase-browser', () => ({
 const row = (purpose: ConsentDto['purpose'], withdrawnAt: string | null = null): ConsentDto => ({
   id: crypto.randomUUID(),
   purpose,
-  policyVersion: '2026-11-01',
+  policyVersion: '2026-12-24',
   givenAt: '2026-11-01T08:00:00.000Z',
   withdrawnAt,
 });
@@ -27,9 +27,9 @@ const ALL = [row('SIGN_UP'), row('ID_DOCUMENT'), row('RFQ_CONTACT'), row('MAKER_
 
 function api(overrides: Partial<AccountClient> = {}): AccountClient {
   return {
-    listConsents: vi.fn(async () => ({ currentPolicyVersion: '2026-11-01', data: ALL })),
+    listConsents: vi.fn(async () => ({ currentPolicyVersion: '2026-12-24', data: ALL })),
     withdrawConsent: vi.fn(async () => ({
-      currentPolicyVersion: '2026-11-01',
+      currentPolicyVersion: '2026-12-24',
       data: ALL.map((c) =>
         c.purpose === 'ID_DOCUMENT' ? { ...c, withdrawnAt: '2026-11-10T08:00:00.000Z' } : c,
       ),
@@ -76,7 +76,7 @@ describe('ConsentWithdrawalCard', () => {
   it('says there is nothing to withdraw when no consent stands', async () => {
     const client = api({
       listConsents: vi.fn(async () => ({
-        currentPolicyVersion: '2026-11-01',
+        currentPolicyVersion: '2026-12-24',
         data: [row('SIGN_UP')],
       })),
     });

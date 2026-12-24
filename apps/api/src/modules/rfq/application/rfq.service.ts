@@ -16,7 +16,7 @@ import type {
   ListRfqsQuery,
   MyAllocationDto,
   MyInvitationDto,
-  OpenCoordinatedRequestDto,
+  OpenRequestDto,
   PriceHintDto,
   RateHouseholdRequest,
   ReportProgressRequest,
@@ -52,9 +52,8 @@ import {
   hasAcceptedQuotation,
   hasAcceptWindowElapsed,
   isCompletionDateValid,
-  isEligibleForOpenRequest,
-  isOpenCoordinatedRequest,
   isRatingEditable,
+  isRecommendedRequest,
   liveShares,
   type MatchCandidate,
   type ProductCategory,
@@ -86,6 +85,9 @@ import {
   assertCoordinatorOrBoard,
   assertEligibleHouseholds,
 } from './request-access';
+
+/** The most open requests a household's list returns, nearest deadline first. */
+const OPEN_REQUEST_LIMIT = 200;
 
 /** All plan/input writes lock the request first, so changes cannot race with composition. */
 @Injectable()
@@ -360,52 +362,51 @@ export class RfqService {
   }
 
   /**
-   * BR-05a: coordinated requests an administrator claimed that still take offers and that match the
-   * household's craft categories, as redacted summaries. Requests the household is already invited to
-   * are left out (they are in its invitations). Never carries buyer identity, budget or free text.
+   * BR-05a: every request that still takes offers, as redacted summaries, so an approved household can pick
+   * its own work. The ones that fit the household are marked and come first; the rest follow by deadline.
+   * Never carries buyer identity, budget or free text.
    */
-  async listOpenCoordinatedRequests(actor: Actor): Promise<OpenCoordinatedRequestDto[]> {
+  async listOpenRequests(actor: Actor): Promise<OpenRequestDto[]> {
     const em = this.orm.em.fork();
     const household = await this.ownHousehold(em, actor, false);
     if (household.status !== 'APPROVED' || actor.locked) return [];
-    const published = await this.publishedByCategory(em, household.id);
-    const categories = new Set<ProductCategory>(published.keys());
-    for (const [category, capacity] of Object.entries(household.capacityByCategory ?? {}))
-      if ((capacity ?? 0) > 0) categories.add(category as ProductCategory);
-    if (categories.size === 0) return [];
-    const now = new Date();
     const requests = await em.find(
       QuotationRequest,
       {
-        coordinationOptIn: true,
-        coordinatorId: { $ne: null },
         status: { $in: ['SENT', 'BIDDING'] },
-        biddingClosesAt: { $gt: now },
-        category: { $in: [...categories] },
+        biddingClosesAt: { $gt: new Date() },
+        buyer: { $ne: actor.id },
       },
-      { orderBy: { biddingClosesAt: 'asc' } },
+      { orderBy: { biddingClosesAt: 'asc', id: 'asc' }, limit: OPEN_REQUEST_LIMIT },
     );
+    const published = await this.publishedByCategory(em, household.id);
+    const committed = new Map<string, number>();
+    for (const category of new Set(requests.flatMap((request) => request.category ?? [])))
+      committed.set(
+        category,
+        (await committedByHousehold(em, [household.id], category)).get(household.id) ?? 0,
+      );
     return requests
-      .filter(
-        (request) =>
-          isOpenCoordinatedRequest(request, now) &&
-          !request.invitedHouseholdIds.includes(household.id) &&
-          isEligibleForOpenRequest({
-            householdStatus: household.status,
-            representativeLocked: false,
-            requestCategory: request.category,
-            declaredCapacity: declaredCapacity(household, request.category),
-            publishedProducts: published.get(request.category as ProductCategory) ?? 0,
+      .map((request): OpenRequestDto => {
+        const category = (request.category ?? null) as ProductCategory | null;
+        return {
+          id: request.id,
+          category,
+          quantity: request.quantity,
+          unit: request.unit,
+          biddingClosesAt: request.biddingClosesAt.toISOString(),
+          requiredBy: request.requiredBy.toISOString(),
+          coordinated: request.coordinationOptIn,
+          recommended: isRecommendedRequest({
+            requestCategory: category,
+            declaredCapacity: declaredCapacity(household, category),
+            committed: category ? committed.get(category) : 0,
+            publishedProducts: category ? (published.get(category) ?? 0) : 0,
           }),
-      )
-      .map((request) => ({
-        id: request.id,
-        category: request.category as ProductCategory,
-        quantity: request.quantity,
-        unit: request.unit,
-        biddingClosesAt: request.biddingClosesAt.toISOString(),
-        requiredBy: request.requiredBy.toISOString(),
-      }));
+          invited: request.invitedHouseholdIds.includes(household.id),
+        };
+      })
+      .sort((a, b) => Number(b.recommended) - Number(a.recommended));
   }
 
   /** An invited household says no (FR-RFQ-04). It can still send an offer before the deadline. */
@@ -591,22 +592,7 @@ export class RfqService {
       const request = await this.request(em, requestId, true);
       this.open(request);
       const household = await this.ownHousehold(em, actor);
-      if (!request.invitedHouseholdIds.includes(household.id)) {
-        // BR-05a: without an invitation the request stays invisible unless it is an open coordinated one.
-        if (!isOpenCoordinatedRequest(request)) throw notFound();
-        const published = await this.publishedByCategory(em, household.id);
-        if (
-          !isEligibleForOpenRequest({
-            householdStatus: household.status,
-            representativeLocked: actor.locked,
-            requestCategory: request.category,
-            declaredCapacity: declaredCapacity(household, request.category),
-            publishedProducts: published.get(request.category as ProductCategory) ?? 0,
-          })
-        )
-          throw new AppError('RFQ_ARTISAN_NOT_ELIGIBLE');
-        request.invitedHouseholdIds = [...request.invitedHouseholdIds, household.id];
-      }
+      this.joinOpenRequest(actor, request, household);
       if (household.status !== 'APPROVED') throw new AppError('HOUSEHOLD_NOT_APPROVED');
       this.completion(input.completionDate, request);
       const committed = await committedByHousehold(
@@ -827,7 +813,9 @@ export class RfqService {
     return this.orm.em.fork().transactional(async (em) => {
       const request = await this.request(em, requestId, true);
       this.open(request);
-      const household = await this.directQuotingHousehold(em, actor, request);
+      const household = await this.ownHousehold(em, actor);
+      if (request.coordinationOptIn) throw new AppError('RFQ_DIRECT_QUOTATION_NOT_ALLOWED');
+      this.joinOpenRequest(actor, request, household);
       if (household.status !== 'APPROVED') throw new AppError('HOUSEHOLD_NOT_APPROVED');
       const existing = await this.activeDirectQuotation(em, request, household.id);
       if (existing) throw new AppError('RFQ_BID_ALREADY_EXISTS');
@@ -1930,14 +1918,20 @@ export class RfqService {
       .then((rows) => rows.find((row) => ownsDirectQuotation(row, householdId)) ?? null);
   }
 
-  /** The household checks an invited, non-coordinated request before it quotes. */
-  private async directQuotingHousehold(
-    em: EntityManager,
-    actor: Actor,
-    request: QuotationRequest,
-    writing = true,
-  ) {
-    const household = await this.ownHousehold(em, actor, writing);
+  /**
+   * BR-05a: offering on an open request makes the household one of its invited ones, so notices, the sealed
+   * rules (FR-RFQ-06), editing and withdrawing work the same. The caller has checked that it still takes offers.
+   */
+  private joinOpenRequest(actor: Actor, request: QuotationRequest, household: Household) {
+    if (request.invitedHouseholdIds.includes(household.id)) return;
+    if (request.buyer.id === actor.id || household.status !== 'APPROVED')
+      throw new AppError('RFQ_ARTISAN_NOT_ELIGIBLE');
+    request.invitedHouseholdIds = [...request.invitedHouseholdIds, household.id];
+  }
+
+  /** The household checks an invited, non-coordinated request before it changes its quotation. */
+  private async directQuotingHousehold(em: EntityManager, actor: Actor, request: QuotationRequest) {
+    const household = await this.ownHousehold(em, actor);
     if (!request.invitedHouseholdIds.includes(household.id)) throw notFound();
     if (request.coordinationOptIn) throw new AppError('RFQ_DIRECT_QUOTATION_NOT_ALLOWED');
     return household;

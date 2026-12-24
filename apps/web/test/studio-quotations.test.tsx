@@ -138,12 +138,12 @@ describe('QuotationInvitations', () => {
       <QuotationInvitations
         client={asClient({
           listInvitations: vi.fn().mockResolvedValue([]),
-          listOpenCoordinatedRequests: listOpen,
+          listOpenRequests: listOpen,
         })}
       />,
     );
     expect(
-      await screen.findByRole('link', { name: 'Xem yêu cầu đang mở, không cần lời mời' }),
+      await screen.findByRole('link', { name: 'Xem tất cả yêu cầu đang mở, không cần lời mời' }),
     ).toBeTruthy();
     expect(screen.queryByTestId('open-requests')).toBeNull();
     expect(listOpen).not.toHaveBeenCalled();

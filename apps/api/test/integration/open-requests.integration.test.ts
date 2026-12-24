@@ -3,8 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from './support/test-app.js';
 import { startTestDatabase, type TestDatabase } from './support/test-database.js';
 
-/** BR-05a, ADR-0026: coordinated requests an administrator claimed are open to qualifying households. */
-describe('open coordinated requests', () => {
+/** BR-05a, ADR-0029: every request that takes offers is open to approved households; fitting ones are marked. */
+describe('open requests', () => {
   let db: TestDatabase;
   let t: TestApp;
   let buyer: { auth: string };
@@ -50,9 +50,10 @@ describe('open coordinated requests', () => {
     return { auth: rep.auth, householdId: applied.body.id as string };
   };
 
-  /** A coordinated request in `category`; `claim` makes an administrator claim it. */
+  /** A sent request, coordinated and claimed by an administrator unless the options say otherwise. */
   const send = async (options: {
-    category?: string;
+    category?: string | null;
+    coordinated?: boolean;
     invited?: string[];
     claim?: boolean;
     closesInDays?: number;
@@ -63,7 +64,7 @@ describe('open coordinated requests', () => {
       auth: buyer.auth,
       body: {
         title: SECRET_TITLE,
-        category: options.category ?? 'TABLEWARE',
+        ...(options.category === null ? {} : { category: options.category ?? 'TABLEWARE' }),
         design: 'Private design notes for the buyer',
         budgetMinVnd: 1_000_000,
         budgetMaxVnd: 2_000_000,
@@ -73,7 +74,7 @@ describe('open coordinated requests', () => {
         requiredBy: new Date(Date.now() + 20 * day).toISOString(),
         biddingClosesAt: new Date(Date.now() + (options.closesInDays ?? 5) * day).toISOString(),
         invitedHouseholdIds: options.invited ?? [],
-        coordinationOptIn: true,
+        coordinationOptIn: options.coordinated !== false,
       },
     });
     expect(created.status).toBe(201);
@@ -85,7 +86,7 @@ describe('open coordinated requests', () => {
     });
     expect(sent.status).toBe(200);
     let body = sent.body as { id: string; version: number };
-    if (options.claim !== false) {
+    if (options.claim !== false && options.coordinated !== false) {
       const claimed = await t.request({
         method: 'POST',
         url: `/rfqs/${body.id}/coordinate`,
@@ -98,8 +99,7 @@ describe('open coordinated requests', () => {
     return body;
   };
 
-  const open = (rep: Rep) =>
-    t.request({ method: 'GET', url: '/me/open-coordinated-requests', auth: rep.auth });
+  const open = (rep: Rep) => t.request({ method: 'GET', url: '/me/open-requests', auth: rep.auth });
   const ids = (res: { body: Array<{ id: string }> }) => res.body.map((row) => row.id);
   const offer = (requestId: string, rep: Rep, maxQuantity = 100) =>
     t.request({
@@ -108,6 +108,15 @@ describe('open coordinated requests', () => {
       auth: rep.auth,
       body: { maxQuantity, unitPriceVnd: 30_000, completionDate },
     });
+  const quote = (requestId: string, rep: Rep) =>
+    t.request({
+      method: 'POST',
+      url: `/rfqs/${requestId}/direct-quotations`,
+      auth: rep.auth,
+      body: { unitPriceVnd: 30_000, completionDate },
+    });
+  const rowOf = (res: { body: Array<{ id: string }> }, id: string) =>
+    res.body.find((entry) => entry.id === id);
   const expire = (id: string) =>
     db.orm.em
       .fork()
@@ -145,68 +154,119 @@ describe('open coordinated requests', () => {
     await db?.stop();
   });
 
-  it('lists a claimed coordinated request redacted for households that work in the category', async () => {
-    const request = await send({});
-    for (const rep of [capable, seller]) {
+  it('lists every open request to every approved household and marks the ones that fit', async () => {
+    const coordinated = await send({});
+    const unclaimed = await send({ claim: false });
+    const direct = await send({ coordinated: false, invited: [seller.householdId] });
+    const noCategory = await send({ category: null });
+    const all = [coordinated.id, unclaimed.id, direct.id, noCategory.id];
+    for (const [rep, fits] of [
+      [capable, true],
+      [seller, true],
+      [otherCraft, false],
+      [noCapacity, false],
+    ] as const) {
       const res = await open(rep);
       expect(res.status).toBe(200);
-      expect(ids(res)).toContain(request.id);
-      const row = res.body.find((entry: { id: string }) => entry.id === request.id);
-      expect(Object.keys(row).sort()).toEqual([
-        'biddingClosesAt',
-        'category',
-        'id',
-        'quantity',
-        'requiredBy',
-        'unit',
-      ]);
-      expect(row).toMatchObject({ category: 'TABLEWARE', quantity: 500, unit: 'cup' });
+      expect(ids(res)).toEqual(expect.arrayContaining(all));
+      expect(rowOf(res, coordinated.id)).toMatchObject({ recommended: fits, coordinated: true });
+      expect(rowOf(res, unclaimed.id)).toMatchObject({ recommended: fits });
+      expect(rowOf(res, direct.id)).toMatchObject({ recommended: fits, coordinated: false });
+      expect(rowOf(res, noCategory.id)).toMatchObject({ category: null, recommended: false });
+      const flags = res.body.map((row: { recommended: boolean }) => row.recommended);
+      expect(flags).toEqual([...flags].sort((a, b) => Number(b) - Number(a)));
     }
-    const text = JSON.stringify((await open(capable)).body);
-    expect(text).not.toContain(SECRET_TITLE);
-    expect(text).not.toContain('Private design');
-    expect(text).not.toContain('Hanoi');
-    expect(text).not.toContain('1000000');
-    expect(text).not.toContain('2000000');
   });
 
-  it('leaves out requests of another category, without capacity, or of a suspended household', async () => {
+  it('shows only a redacted summary', async () => {
     const request = await send({});
-    expect(ids(await open(otherCraft))).not.toContain(request.id);
-    expect(ids(await open(noCapacity))).not.toContain(request.id);
+    const res = await open(otherCraft);
+    const row = rowOf(res, request.id) as object;
+    expect(Object.keys(row).sort()).toEqual([
+      'biddingClosesAt',
+      'category',
+      'coordinated',
+      'id',
+      'invited',
+      'quantity',
+      'recommended',
+      'requiredBy',
+      'unit',
+    ]);
+    expect(row).toMatchObject({ category: 'TABLEWARE', quantity: 500, unit: 'cup' });
+    const text = JSON.stringify(res.body);
+    for (const secret of [SECRET_TITLE, 'Private design', 'Hanoi', '1000000', '2000000'])
+      expect(text).not.toContain(secret);
+    // The full request stays closed until the household is invited or sends an offer.
+    const full = await t.request({
+      method: 'GET',
+      url: `/rfqs/${request.id}`,
+      auth: otherCraft.auth,
+    });
+    expect(full.status).toBe(404);
+  });
+
+  it('shows nothing to a suspended household and refuses its offers', async () => {
+    const request = await send({});
+    const direct = await send({ coordinated: false, invited: [capable.householdId] });
     await db.orm.em
       .fork()
       .nativeUpdate(Household, { id: suspended.householdId }, { status: 'SUSPENDED' });
     expect((await open(suspended)).body).toEqual([]);
-    const refused = await offer(request.id, suspended);
-    expect(refused.status).toBe(403);
-    expect(refused.body.code).toBe('RFQ_ARTISAN_NOT_ELIGIBLE');
+    for (const refused of [await offer(request.id, suspended), await quote(direct.id, suspended)]) {
+      expect(refused.status).toBe(403);
+      expect(refused.body.code).toBe('RFQ_ARTISAN_NOT_ELIGIBLE');
+    }
   });
 
-  it('leaves out unclaimed requests, past deadlines and requests the household is invited to', async () => {
-    const unclaimed = await send({ claim: false });
+  it('leaves out past deadlines and marks requests the household is invited to', async () => {
     const expired = await send({});
     await expire(expired.id);
     const invited = await send({ invited: [capable.householdId] });
     const res = await open(capable);
-    expect(ids(res)).not.toContain(unclaimed.id);
     expect(ids(res)).not.toContain(expired.id);
-    expect(ids(res)).not.toContain(invited.id);
-    // The invited request is in the household's invitations instead.
-    const mine = await t.request({ method: 'GET', url: '/me/invitations', auth: capable.auth });
-    expect(mine.body.map((row: { request: { id: string } }) => row.request.id)).toContain(
-      invited.id,
-    );
+    expect(rowOf(res, invited.id)).toMatchObject({ invited: true });
+    expect(rowOf(await open(seller), invited.id)).toMatchObject({ invited: false });
   });
 
-  it('lets an eligible household offer without an invitation and then treats it as invited', async () => {
+  it('never offers a household its own request', async () => {
+    const own = await send({});
+    const rep = await db.orm.em
+      .fork()
+      .findOneOrFail(Household, capable.householdId, { populate: ['representative'] });
+    await db.orm.em
+      .fork()
+      .nativeUpdate(QuotationRequest, { id: own.id }, { buyer: rep.representative });
+    expect(ids(await open(capable))).not.toContain(own.id);
+    expect((await offer(own.id, capable)).status).toBe(403);
+  });
+
+  it('lets any approved household quote an uncoordinated request directly', async () => {
+    const request = await send({ coordinated: false, invited: [seller.householdId] });
+    expect((await quote(request.id, otherCraft)).status).toBe(201);
+    const stored = await db.orm.em.fork().findOneOrFail(QuotationRequest, request.id);
+    expect(stored.invitedHouseholdIds).toEqual([seller.householdId, otherCraft.householdId]);
+    expect(stored.status).toBe('BIDDING');
+    expect(rowOf(await open(otherCraft), request.id)).toMatchObject({ invited: true });
+    expect((await quote(request.id, otherCraft)).status).toBe(409);
+    // The buyer compares it like any other quotation.
+    const quotations = await t.request({
+      method: 'GET',
+      url: `/rfqs/${request.id}/quotations`,
+      auth: buyer.auth,
+    });
+    expect(quotations.status).toBe(200);
+    expect(quotations.body).toHaveLength(1);
+  });
+
+  it('lets a household offer without an invitation and then treats it as invited', async () => {
     const request = await send({});
     const first = await offer(request.id, capable, 200);
     expect(first.status).toBe(201);
     const stored = await db.orm.em.fork().findOneOrFail(QuotationRequest, request.id);
     expect(stored.invitedHouseholdIds).toEqual([capable.householdId]);
-    // It left the open list and is among the invitations now, with its offer.
-    expect(ids(await open(capable))).not.toContain(request.id);
+    // It is among the invitations now, with its offer.
+    expect(rowOf(await open(capable), request.id)).toMatchObject({ invited: true });
     const mine = await t.request({ method: 'GET', url: '/me/invitations', auth: capable.auth });
     const row = mine.body.find(
       (entry: { request: { id: string } }) => entry.request.id === request.id,
@@ -247,17 +307,11 @@ describe('open coordinated requests', () => {
     expect(stored.invitedHouseholdIds).toEqual([seller.householdId]);
   });
 
-  it('refuses an offer from an ineligible household and keeps invite-only requests hidden', async () => {
-    const request = await send({});
-    const wrongCraft = await offer(request.id, otherCraft);
-    expect(wrongCraft.status).toBe(403);
-    expect(wrongCraft.body.code).toBe('RFQ_ARTISAN_NOT_ELIGIBLE');
-    expect((await offer(request.id, noCapacity)).status).toBe(403);
-    const stored = await db.orm.em.fork().findOneOrFail(QuotationRequest, request.id);
-    expect(stored.invitedHouseholdIds).toEqual([]);
-
+  it('takes offers from outside the craft and before anyone claimed, but not after the deadline', async () => {
     const unclaimed = await send({ claim: false });
-    expect((await offer(unclaimed.id, capable)).status).toBe(404);
+    expect((await offer(unclaimed.id, otherCraft)).status).toBe(201);
+    const stored = await db.orm.em.fork().findOneOrFail(QuotationRequest, unclaimed.id);
+    expect(stored.invitedHouseholdIds).toEqual([otherCraft.householdId]);
 
     const expired = await send({});
     await expire(expired.id);

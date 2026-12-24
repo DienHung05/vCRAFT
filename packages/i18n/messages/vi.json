@@ -472,7 +472,8 @@
     "duplicate": {
       "action": "Nhân bản thành bản nháp",
       "hint": "Ngày chào giá và ngày giao được đặt lại. Hãy kiểm tra nội dung và đính kèm lại tệp trước khi gửi.",
-      "failed": "Chưa nhân bản được yêu cầu. Hãy thử lại."
+      "failed": "Chưa nhân bản được yêu cầu. Hãy thử lại.",
+      "consentRequired": "Chính sách riêng tư đã được cập nhật. Hãy tạo yêu cầu mới và đồng ý với bản hiện tại, sau đó bạn nhân bản được như trước."
     },
     "breadcrumb": "Đường dẫn trang",
     "allRequests": "Yêu cầu báo giá",
@@ -618,7 +619,7 @@
       "customRequirements": "Yêu cầu riêng (không bắt buộc)",
       "customRequirementsHint": "Ví dụ: in logo, đóng gói riêng, màu men. Tối đa 1.000 ký tự.",
       "attachments": "Tệp đính kèm (không bắt buộc)",
-      "attachmentsHint": "Logo hoặc bản vẽ: tối đa 3 tệp ảnh hoặc PDF, mỗi tệp không quá 15 MB. Chỉ các hộ được mời xem được.",
+      "attachmentsHint": "Logo hoặc bản vẽ: tối đa 3 tệp ảnh hoặc PDF, mỗi tệp không quá 15 MB. Chỉ hộ được mời hoặc đã gửi chào giá xem được.",
       "attachmentsPick": "Thêm tệp",
       "attachmentsUploading": "Đang tải lên…",
       "attachmentsRemove": "Bỏ tệp {name}",
@@ -632,7 +633,7 @@
       "suggestedFits": "Đủ năng lực cho số lượng này",
       "suggestedPartial": "Có thể làm một phần",
       "suggestedProducts": "{count} sản phẩm cùng loại",
-      "householdsMatch": "Để trống, hệ thống sẽ tự mời tối đa 10 hộ đang làm cùng danh mục với yêu cầu, chính là các hộ phù hợp ở đầu danh sách.",
+      "householdsMatch": "Để trống, hệ thống sẽ tự mời tối đa 10 hộ đang làm cùng danh mục với yêu cầu, chính là các hộ phù hợp ở đầu danh sách. Các hộ khác thấy bản tóm tắt ẩn danh và cũng có thể chào giá.",
       "send": "Gửi yêu cầu",
       "sending": "Đang gửi…",
       "saving": "Đang lưu nháp…",
@@ -1544,7 +1545,7 @@
     "privacyNote": "Mức tối đa, đơn giá và ngày hoàn thành là thông tin riêng giữa hộ và Ban quản lý; bên mua chỉ thấy hộ, phần chia và ngày hoàn thành.",
     "loading": "Đang tải yêu cầu…",
     "signIn": "Bạn cần đăng nhập bằng tài khoản đại diện hộ để đề xuất tham gia.",
-    "notFound": "Không tìm thấy yêu cầu này, hoặc hộ của bạn không được mời.",
+    "notFound": "Không tìm thấy yêu cầu này, hoặc hộ của bạn chưa được mời và chưa chào giá.",
     "loadFailed": "Tải không thành công.",
     "closed": "Đã hết hạn chào giá, không còn sửa hoặc gửi đề xuất được.",
     "decline": "Từ chối lời mời",
@@ -2899,16 +2900,23 @@
       "directAccepted": "Bên mua đã chốt báo giá của hộ",
       "directRejected": "Bên mua đã chọn hộ khác",
       "openTitle": "Yêu cầu đang mở",
-      "openLead": "Các yêu cầu Ban quản lý đang điều phối và phù hợp nghề của hộ. Hộ có thể gửi đề xuất mà không cần lời mời. Thông tin bên mua được ẩn.",
+      "openLead": "Tất cả yêu cầu của khách còn nhận chào giá. Hộ chọn yêu cầu mình muốn làm, không cần lời mời. Yêu cầu có nhãn “Đề xuất” hợp với nhóm hàng và năng lực của hộ. Thông tin bên mua được ẩn.",
       "openLoading": "Đang tải yêu cầu mở…",
       "openFailed": "Không tải được các yêu cầu mở.",
-      "openEmpty": "Hiện chưa có yêu cầu mở nào phù hợp với hộ.",
-      "openEmptyHint": "Một yêu cầu điều phối mở cho hộ khi Ban quản lý đã nhận điều phối, chưa quá hạn chào giá, và hộ đã được duyệt, có khai năng lực hoặc có sản phẩm đã đăng trong nhóm đó. Các yêu cầu hộ đã được mời nằm ở mục Lời mời báo giá.",
+      "openEmpty": "Hiện chưa có yêu cầu nào đang mở.",
+      "openEmptyHint": "Khi khách gửi yêu cầu mới, yêu cầu sẽ hiện ở đây cho đến hạn chào giá. Hộ cần được Ban quản lý duyệt để xem và chào giá.",
       "openRequest": "{category}: cần {quantity} {unit}",
+      "openNoCategory": "Chưa chọn nhóm hàng",
+      "openRecommended": "Đề xuất",
+      "openRecommendedHint": "Hợp với nhóm hàng và năng lực của hộ",
+      "openByBoard": "Ban quản lý điều phối: hộ có thể nhận một phần số lượng.",
+      "openByBuyer": "Khách nhận báo giá trực tiếp cho toàn bộ số lượng.",
+      "openInvited": "Hộ đã có trong danh sách chào giá, xem chi tiết",
+      "openQuote": "Gửi báo giá",
       "openOffer": "Gửi đề xuất",
       "openHide": "Ẩn biểu mẫu",
-      "openLink": "Xem yêu cầu đang mở, không cần lời mời",
-      "openOffered": "Đã gửi đề xuất. Yêu cầu này nay nằm trong mục Lời mời báo giá của hộ.",
+      "openLink": "Xem tất cả yêu cầu đang mở, không cần lời mời",
+      "openOffered": "Đã gửi. Hộ theo dõi yêu cầu này trong mục Lời mời báo giá.",
       "openToInvitations": "Xem lời mời báo giá"
     },
     "allocations": {
@@ -2972,7 +2980,7 @@
   "privacy": {
     "title": "Chính sách quyền riêng tư",
     "lead": "Bạn giao cho vCraft những thông tin cá nhân nào, để làm gì, ai nhìn thấy chúng và bạn làm chủ chúng ra sao. Trang này viết ngắn gọn để đọc được trên điện thoại.",
-    "updated": "Cập nhật lần cuối: 01/11/2026",
+    "updated": "Cập nhật lần cuối: 24/12/2026",
     "toc": "Nội dung trang",
     "backToTop": "Về đầu trang",
     "sections": {
@@ -3003,7 +3011,7 @@
         "title": "Ai nhìn thấy dữ liệu của bạn",
         "items": {
           "documents": "Ảnh giấy tờ xác minh nằm trong kho riêng tư; chỉ quản trị viên xem được, qua liên kết ký có hạn 5 phút. Số CCCD được mã hóa ở mức trường: bạn chỉ thấy dạng che, quản trị viên chỉ xem số đầy đủ khi bấm xem trong lúc duyệt hồ sơ, và mỗi lần xem đều được ghi vào nhật ký kiểm toán.",
-          "quote": "Yêu cầu báo giá chỉ hiện với các hộ được mời hoặc, khi bạn nhờ Ban quản lý điều phối, với Ban quản lý. Giá chào của một hộ không hiện cho hộ khác.",
+          "quote": "Mọi hộ đã được duyệt thấy bản tóm tắt ẩn danh của yêu cầu báo giá: nhóm hàng, số lượng và các thời hạn. Nội dung đầy đủ chỉ hiện với hộ được mời, hộ đã gửi chào giá và, khi bạn nhờ điều phối, Ban quản lý. Giá chào của một hộ không hiện cho hộ khác.",
           "hosting": "Nhà cung cấp hạ tầng (Supabase cho xác thực, cơ sở dữ liệu và lưu trữ tệp; dịch vụ gửi email) xử lý dữ liệu thay mặt chúng tôi.",
           "public": "Thông tin công khai của hộ đã được duyệt (tên hộ, câu chuyện, sản phẩm, vị trí phòng trưng bày) hiển thị cho mọi người."
         }

@@ -6,11 +6,11 @@ import { useState } from 'react';
 import { ListSkeleton } from '@/components/states/skeletons';
 import { Link } from '@/i18n/navigation';
 import { useQuotationClient } from '@/lib/api/use-quotation-client';
-import { OpenCoordinatedRequests } from './open-coordinated-requests';
+import { OpenRequests } from './open-requests';
 
 /**
- * Page of the open coordinated requests a household can offer on without an invitation (BR-05a,
- * ADR-0026). It is the destination of the household's header tab; `/studio/bao-gia` stays the place
+ * Page of every request that still takes offers; a household picks one without an invitation (BR-05a,
+ * ADR-0029). It is the destination of the household's header tab; `/studio/bao-gia` stays the place
  * where invitations are answered (GH#490).
  */
 export function StudioOpenRequests({ client: provided }: { client?: QuotationClient }) {
@@ -44,11 +44,7 @@ export function StudioOpenRequests({ client: provided }: { client?: QuotationCli
           </Link>
         </p>
       ) : null}
-      <OpenCoordinatedRequests
-        client={client}
-        headingLevel={1}
-        onOffered={() => setOffered(true)}
-      />
+      <OpenRequests client={client} headingLevel={1} onOffered={() => setOffered(true)} />
     </div>
   );
 }

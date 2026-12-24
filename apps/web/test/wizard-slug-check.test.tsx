@@ -26,13 +26,13 @@ beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   for (const fn of Object.values(account)) fn.mockReset();
   account.listConsents.mockResolvedValue({
-    currentPolicyVersion: '2026-11-01',
+    currentPolicyVersion: '2026-12-24',
     data: [
-      { id: 'x', purpose: 'SIGN_UP', policyVersion: '2026-11-01', givenAt: '2026-11-01T00:00:00Z' },
+      { id: 'x', purpose: 'SIGN_UP', policyVersion: '2026-12-24', givenAt: '2026-11-01T00:00:00Z' },
       {
         id: 'y',
         purpose: 'ID_DOCUMENT',
-        policyVersion: '2026-11-01',
+        policyVersion: '2026-12-24',
         givenAt: '2026-11-01T00:00:00Z',
       },
     ],
