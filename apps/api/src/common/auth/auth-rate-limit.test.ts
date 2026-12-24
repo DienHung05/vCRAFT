@@ -37,7 +37,7 @@ describe('Password authentication limits', () => {
   it('limits one IP even when the submitted username changes', async () => {
     vi.stubEnv('REDIS_URL', '');
     const limits = new AuthRateLimit();
-    for (let attempt = 0; attempt < 60; attempt++)
+    for (let attempt = 0; attempt < 300; attempt++)
       await limits.check('192.0.2.1', 'sign-in', `user${attempt}`);
     await expect(limits.check('192.0.2.1', 'sign-in', 'another')).rejects.toMatchObject({
       code: 'RATE_LIMITED',

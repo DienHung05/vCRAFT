@@ -77,8 +77,10 @@ export function useCaptcha(): Captcha {
         onSuccess={settle}
         // The widget shows its checkbox: only the person can go on from here.
         onBeforeInteractive={() => settle(null)}
-        onError={() => settle(null)}
-        // Turnstile fetches the next token by itself, so a submit in the meantime waits for it.
+        // Turnstile retries and renews by itself, so a submit in the meantime waits for the next token.
+        onError={() => {
+          token.current = null;
+        }}
         onExpire={() => {
           token.current = null;
         }}

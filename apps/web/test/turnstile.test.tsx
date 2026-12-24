@@ -19,7 +19,12 @@ vi.mock('@marsidev/react-turnstile', async () => {
       {
         onSuccess,
         onBeforeInteractive,
-      }: { onSuccess: (token: string) => void; onBeforeInteractive: () => void },
+        onError,
+      }: {
+        onSuccess: (token: string) => void;
+        onBeforeInteractive: () => void;
+        onError: () => void;
+      },
       ref,
     ) {
       useImperativeHandle(ref, () => ({ reset: () => undefined }));
@@ -30,6 +35,9 @@ vi.mock('@marsidev/react-turnstile', async () => {
           </button>
           <button type="button" onClick={onBeforeInteractive}>
             fake-checkbox
+          </button>
+          <button type="button" onClick={onError}>
+            fake-error
           </button>
         </>
       );
@@ -101,6 +109,18 @@ describe('Turnstile on auth forms (GH#84)', () => {
         captchaToken: 'turnstile-token',
       }),
     );
+  });
+
+  it('waits for the automatic retry after a widget error', async () => {
+    signInWithPassword.mockResolvedValue({ error: null });
+    renderVi(<SignInForm next="/vi" />);
+    fillSignIn();
+    fireEvent.click(screen.getByRole('button', { name: 'fake-error' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    expect(await screen.findByRole('button', { name: 'Đang đăng nhập…' })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'fake-turnstile' }));
+    await waitFor(() => expect(signInWithPassword).toHaveBeenCalledTimes(1));
   });
 
   it('explains a token Supabase rejected', async () => {

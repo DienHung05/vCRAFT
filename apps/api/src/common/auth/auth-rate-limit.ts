@@ -10,12 +10,13 @@ type Operation = 'sign-in' | 'sign-up' | 'availability';
 
 /**
  * Attempts per window. An account (or email) keeps a strict limit, which is what stops password guessing. The
- * limit per IP is wider because a whole room behind one router (a class, an exhibition hall) shares one address.
+ * limit per IP only stops a flood: in production these calls arrive through the web's rewrite, so the address is
+ * one of a few Vercel egress addresses shared by every visitor, not the visitor's own.
  */
 const LIMITS: Record<Operation, { ttl: number; perIp: number; perAccount: number }> = {
-  'sign-in': { ttl: 60, perIp: 60, perAccount: 15 },
-  'sign-up': { ttl: 300, perIp: 30, perAccount: 5 },
-  availability: { ttl: 60, perIp: 240, perAccount: 60 },
+  'sign-in': { ttl: 60, perIp: 300, perAccount: 15 },
+  'sign-up': { ttl: 300, perIp: 150, perAccount: 5 },
+  availability: { ttl: 60, perIp: 1_200, perAccount: 60 },
 };
 
 /** How long one request waits for Redis to come back before it is refused. */
