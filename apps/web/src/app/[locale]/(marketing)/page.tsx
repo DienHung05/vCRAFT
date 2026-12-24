@@ -1,13 +1,9 @@
 import { buttonVariants, WaveDivider } from '@vcraft/ui';
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { ImageSlot } from '@/components/image-slot';
-import { InlineScript } from '@/components/inline-script';
-import { HERO_3D_FLAG_SCRIPT } from '@/experience/hero-vase/capability';
-import { HeroVase } from '@/experience/hero-vase/hero-vase';
-import { TurningVase } from '@/experience/hero-vase/turning-vase';
+import { HeroFilm } from '@/experience/hero-vase/hero-film';
 import { DayStory } from '@/experience/motion/day-story';
 import { HandUnderline } from '@/experience/motion/hand-underline';
 import { InkCursor } from '@/experience/motion/ink-cursor';
@@ -20,7 +16,6 @@ import { HomeNews } from '@/features/home/home-news';
 import { HeroTraceCta, HeroTraceSeal } from '@/features/home/home-showcase';
 import { VillageStats } from '@/features/home/home-stats';
 import { Link } from '@/i18n/navigation';
-import { NONCE_HEADER } from '@/lib/csp';
 import type { LogStage } from '@/lib/demo/data';
 import { dayPhoto } from '@/lib/demo/stage-photos';
 import { resolveLocale } from '@/lib/locale';
@@ -56,13 +51,11 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const locale = await resolveLocale(params);
   const [t, stages] = await Promise.all([getTranslations('home'), getTranslations('stages')]);
-  // The CSP nonce from proxy.ts (NFR-SEC-04), read the same way as in the locale layout.
-  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
 
   return (
     <>
       <InkCursor />
-      {/* Hero: the forming, turning 3D vase (BRAND §6.3 #1, experience/hero-vase) over the hand-drawn vase. */}
+      {/* Hero: the film of a vase being made (BRAND §6.3 #1, experience/hero-vase/hero-film). */}
       <section
         id="home-hero"
         className="mx-auto grid max-w-editorial items-center gap-10 px-gutter pt-12 pb-10 md:grid-cols-12 md:pt-20"
@@ -88,20 +81,11 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           </div>
         </div>
         <div className="relative md:col-span-5">
-          <ImageSlot
+          <HeroFilm
             alt={t('hero.vaseAlt')}
-            tint="#d9c6a6"
-            ratio="4/5"
-            className="grid place-items-center"
-          >
-            {/* GH#316: no photo and never the flat figure. The shaded, CSS-turning vase is in the first
-                HTML and is the fallback for devices that cannot run 3D. GH#527: on capable desktops this
-                script sets data-hero-3d before the SVG is parsed, which hides it, so the WebGL vase
-                (GH#94) is the only story: it fades in over the tinted box after its first frame. */}
-            <InlineScript code={HERO_3D_FLAG_SCRIPT} nonce={nonce} />
-            <TurningVase className="absolute inset-0 size-full" />
-            <HeroVase sectionId="home-hero" />
-          </ImageSlot>
+            playLabel={t('hero.filmPlay')}
+            pauseLabel={t('hero.filmPause')}
+          />
           <Suspense fallback={null}>
             <HeroTraceSeal />
           </Suspense>

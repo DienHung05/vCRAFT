@@ -173,7 +173,9 @@
       "lead": "vCraft takes you into the workshops of the craft village's households. Watch them work, scan the seal under a piece to see every step it went through, then order straight from the maker.",
       "ctaExplore": "Explore products",
       "ctaTrace": "See one piece's journey",
-      "vaseAlt": "A garlic-shaped vase in blue glaze",
+      "vaseAlt": "A blue and white vase painted with lotus, from a lump of clay on the wheel to the open kiln",
+      "filmPause": "Pause the film",
+      "filmPlay": "Play the film",
       "sealAlt": "vCraft trace seal"
     },
     "day": {
@@ -365,7 +367,7 @@
     "inProgress": "In progress · not yet recorded: {stages}",
     "recordedBy": "Recorded by {household}",
     "storyTrack": "Stages of this piece",
-    "pieceNote": "A drawing of the stages, not a photo of this piece.",
+    "pieceNote": "A film of the stages, not of this piece.",
     "withdrawnTitle": "This piece is no longer on display",
     "withdrawnText": "The household withdrew it from the exhibition, so its journal is no longer public.",
     "lockedTitle": "We cannot verify this piece",

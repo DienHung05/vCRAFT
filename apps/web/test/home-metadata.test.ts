@@ -5,9 +5,6 @@ vi.mock('next-intl/server', () => ({
 }));
 vi.mock('@/i18n/navigation', () => ({ Link: () => null }));
 vi.mock('@/lib/locale', () => ({ resolveLocale: async () => 'en' }));
-// The page module pulls in client-only experience code that is irrelevant to its metadata.
-vi.mock('@/experience/hero-vase/hero-vase', () => ({ HeroVase: () => null }));
-vi.mock('@/experience/hero-vase/turning-vase', () => ({ TurningVase: () => null }));
 
 describe('home metadata (GH#341)', () => {
   it('has a canonical URL, hreflang alternates and an absolute title', async () => {
