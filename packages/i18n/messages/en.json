@@ -1752,7 +1752,6 @@
       "ended": "This payment has ended ({status}). Create a new QR code on the payment page.",
       "confirmed": "Confirmed. Go back to your computer or the order page to see the result.",
       "declined": "The payment was cancelled.",
-      "viewResult": "View the payment result",
       "error": "The confirmation could not be sent. Please try again.",
       "retry": "Try again"
     }
@@ -1807,7 +1806,8 @@
     "loading": "Loading allocations…",
     "signIn": "Sign in with a household representative account to view allocations.",
     "loadFailed": "Allocations could not be loaded.",
-    "stale": "Someone else updated the allocation. Reload and try again.",
+    "actionFailed": "That did not go through. What you entered is still here, so try again.",
+    "stale": "The allocation was just updated. Check the numbers, then send again.",
     "confirm": "Confirm",
     "decline": "Decline",
     "report": "Report",
@@ -1983,7 +1983,7 @@
     "listTitle": "{count, plural, one {# workshop} other {# workshops}}",
     "showAll": "Show all",
     "showOnMap": "Show on map",
-    "showOnMapNamed": "Show {name} on the map",
+    "showOnMapNamed": "Show on map: {name}",
     "mapLabel": "Village map",
     "mapKeyboardHint": "Use the arrow keys to pan the map and + or - to zoom. To choose a workshop, use the workshop list.",
     "mapPlaceholder": "The map opens on its own in a moment. The workshop list is already usable.",

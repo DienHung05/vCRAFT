@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { ListSkeleton } from '@/components/states/skeletons';
 import { Link } from '@/i18n/navigation';
+import { isTransientFailure } from '@/lib/api/is-transient-failure';
 import { useQuotationClient } from '@/lib/api/use-quotation-client';
 import { notify } from '@/lib/notify';
 import { AllocationCard } from './allocation-card';
@@ -16,7 +17,7 @@ import { AllocationCard } from './allocation-card';
 type State =
   | { kind: 'loading' }
   | { kind: 'unauthenticated' }
-  | { kind: 'error'; message?: string | undefined }
+  | { kind: 'error' }
   | { kind: 'ready'; allocations: AllocationDto[] };
 
 /** GH#11: hộ CONFIRM/DECLINE phân bổ, báo cáo tiến độ 0..quantity. */
@@ -41,6 +42,7 @@ function AllocationWorkspace({ rfqId, client }: { rfqId: string; client: Quotati
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [refresh, setRefresh] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [actionFailed, setActionFailed] = useState<'stale' | 'actionFailed' | null>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: refresh explicitly reloads the allocations after confirm, decline and progress reports.
   useEffect(() => {
@@ -53,10 +55,11 @@ function AllocationWorkspace({ rfqId, client }: { rfqId: string; client: Quotati
         if (!active) return;
         if (error instanceof QuotationApiError && error.status === 401) {
           setState({ kind: 'unauthenticated' });
-        } else if (error instanceof QuotationApiError) {
-          setState({ kind: 'error', message: error.code });
         } else {
-          setState({ kind: 'error' });
+          // A failed background refresh keeps the list, and what the household is typing, on screen.
+          setState((current) =>
+            current.kind === 'ready' && isTransientFailure(error) ? current : { kind: 'error' },
+          );
         }
       }
     }
@@ -76,7 +79,7 @@ function AllocationWorkspace({ rfqId, client }: { rfqId: string; client: Quotati
   if (state.kind === 'error')
     return (
       <ErrorState
-        message={state.message === 'STALE_VERSION' ? t('stale') : t('loadFailed')}
+        message={t('loadFailed')}
         onRetry={() => {
           setState({ kind: 'loading' });
           setRefresh((value) => value + 1);
@@ -86,16 +89,20 @@ function AllocationWorkspace({ rfqId, client }: { rfqId: string; client: Quotati
 
   const run = async (action: () => Promise<unknown>, success?: string) => {
     setBusy(true);
+    setActionFailed(null);
     try {
       await action();
-      setRefresh((value) => value + 1);
       if (success) notify.success(success);
+      return true;
     } catch (error) {
-      setState({
-        kind: 'error',
-        message: error instanceof QuotationApiError ? error.code : undefined,
-      });
+      setActionFailed(
+        error instanceof QuotationApiError && error.code === 'STALE_VERSION'
+          ? 'stale'
+          : 'actionFailed',
+      );
+      return false;
     } finally {
+      setRefresh((value) => value + 1);
       setBusy(false);
     }
   };
@@ -105,6 +112,11 @@ function AllocationWorkspace({ rfqId, client }: { rfqId: string; client: Quotati
       <h1 id={titleId} className="text-h2">
         {t('title')}
       </h1>
+      {actionFailed ? (
+        <p role="alert" className="text-seal">
+          {t(actionFailed)}
+        </p>
+      ) : null}
       {state.allocations.length === 0 ? (
         <EmptyState
           illustration="scroll"

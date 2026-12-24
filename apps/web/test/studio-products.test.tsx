@@ -442,6 +442,34 @@ describe('ProductEditor', () => {
 });
 
 describe('JournalEditor', () => {
+  it('cannot be saved while the picked photo is still being prepared', async () => {
+    media.sendMedia.mockResolvedValue({ id: READY_PHOTO.id });
+    let finish: (value: { file: File; capturedAt: null }) => void = () => {};
+    media.prepareImage.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const append = vi.fn<StudioClient['appendJournalEntry']>().mockResolvedValue(JOURNAL);
+    renderVi(
+      <JournalEditor productId={`${ID}1`} client={client({ appendJournalEntry: append })} />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Thêm mốc' }));
+    const form = screen.getByTestId('journal-form');
+    fireEvent.change(within(form).getByLabelText('Ghi chú'), { target: { value: 'Vuốt xong' } });
+    const file = new File(['x'], 'p.jpg', { type: 'image/jpeg' });
+    const input = form.querySelector<HTMLInputElement>('input[type="file"]');
+    fireEvent.change(input as HTMLInputElement, { target: { files: [file] } });
+    const save = within(form).getByRole<HTMLButtonElement>('button', { name: 'Lưu mốc' });
+    await waitFor(() => expect(save.disabled).toBe(true));
+    expect(within(form).getByRole('status').textContent).toBe('Đang chờ xử lý ảnh…');
+    finish({ file, capturedAt: null });
+    await waitFor(() => expect(save.disabled).toBe(false));
+    fireEvent.click(save);
+    await waitFor(() => expect(append).toHaveBeenCalledTimes(1));
+  });
+
   it('reuses the journal submission key after a client timeout', async () => {
     const append = vi
       .fn<StudioClient['appendJournalEntry']>()

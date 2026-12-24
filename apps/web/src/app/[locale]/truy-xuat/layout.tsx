@@ -1,14 +1,19 @@
+import type { AbstractIntlMessages } from 'next-intl';
+import { getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { ExtraMessages } from '@/components/extra-messages';
 import { LazyAssistantWidget } from '@/features/assistant/assistant-widget-lazy';
+import { pickMessages, TRACE_MESSAGE_PATHS } from '@/lib/public-messages';
 
 /**
  * The QR trace page draws its own header and footer-less landing, so it does not use `PublicShell`;
- * this layout only adds the floating Fox launcher (FR-AST-01) and leaves the page's chrome untouched.
+ * this layout only adds the floating Fox launcher (FR-AST-01) and the texts no other public page needs.
  */
-export default function TraceLayout({ children }: { children: ReactNode }) {
+export default async function TraceLayout({ children }: { children: ReactNode }) {
+  const extra = pickMessages(await getMessages(), TRACE_MESSAGE_PATHS) as AbstractIntlMessages;
   return (
     <>
-      {children}
+      <ExtraMessages messages={extra}>{children}</ExtraMessages>
       <LazyAssistantWidget />
     </>
   );

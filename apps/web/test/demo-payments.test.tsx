@@ -206,7 +206,7 @@ describe('demo confirm page', () => {
     ...over,
   });
 
-  it('confirms: amount first, then the success state with a link to the result', async () => {
+  it('confirms: amount first, then the success state and no link into the signed-in area', async () => {
     const client = asDemo({
       view: vi.fn().mockResolvedValue(view()),
       confirm: vi.fn().mockResolvedValue(view({ status: 'PAID' })),
@@ -225,7 +225,8 @@ describe('demo confirm page', () => {
       token: 'secret-token',
       outcome: 'PAID',
     });
-    expect(screen.getByRole('link', { name: 'Xem kết quả thanh toán' })).toBeTruthy();
+    // The phone that scanned the QR has no session: any link to the order would end on the sign-in form.
+    expect(screen.queryByRole('link')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Xác nhận thanh toán' })).toBeNull();
   });
 

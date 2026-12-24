@@ -50,12 +50,10 @@ export function ForgotPasswordForm() {
       setError(null);
       const supabase = browserSupabase();
       if (!supabase) return failWith('unconfigured');
-      if (captcha.missing) return failWith('captcha');
+      const check = await captcha.solve();
+      if (!check) return failWith('captcha');
       try {
-        const { error: failure } = await supabase.auth.resetPasswordForEmail(
-          email,
-          captcha.options,
-        );
+        const { error: failure } = await supabase.auth.resetPasswordForEmail(email, check);
         if (failure) throw failure;
       } catch (failure) {
         captcha.reset();

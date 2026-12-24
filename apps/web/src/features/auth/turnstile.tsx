@@ -2,7 +2,7 @@
 
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { useLocale } from 'next-intl';
-import { type ReactNode, useCallback, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useRef } from 'react';
 
 /**
  * Cloudflare Turnstile site key (FR-AUTH-07). Empty turns the CAPTCHA off, as in local development, unit
@@ -12,13 +12,20 @@ export function turnstileSiteKey(): string {
   return process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? '';
 }
 
+/** The part of the auth call's `options` the check adds; empty when Turnstile is off. */
+export type CaptchaOptions = { captchaToken?: string };
+
+/** How long a submit waits for a check that is still running before it asks the person to look at it. */
+export const CAPTCHA_WAIT_MS = 10_000;
+
 export interface Captcha {
   /** The widget to place above the submit button, or `null` when Turnstile is off. */
   widget: ReactNode;
-  /** True while Turnstile is on and has not produced a token yet. */
-  missing: boolean;
-  /** Spread into the Supabase call's `options`: `{ captchaToken }`, or nothing when Turnstile is off. */
-  options: { captchaToken?: string };
+  /**
+   * The options to spread into the auth call. Waits for a check that is still running, so a password filled in
+   * by the browser and submitted at once works on a slow phone. `null` when the person has to act on the widget.
+   */
+  solve: () => Promise<CaptchaOptions | null>;
   /** A token is single-use: call after every attempt so the next one gets a fresh token. */
   reset: () => void;
 }
@@ -30,28 +37,55 @@ export interface Captcha {
 export function useCaptcha(): Captcha {
   const locale = useLocale();
   const ref = useRef<TurnstileInstance>(undefined);
-  const [token, setToken] = useState<string | null>(null);
+  const token = useRef<string | null>(null);
+  const needsPerson = useRef(false);
+  const waiting = useRef(new Set<(options: CaptchaOptions | null) => void>());
   const siteKey = turnstileSiteKey();
+
+  const settle = useCallback((next: string | null) => {
+    token.current = next;
+    needsPerson.current = next === null;
+    for (const resolve of waiting.current) resolve(next ? { captchaToken: next } : null);
+    waiting.current.clear();
+  }, []);
   const reset = useCallback(() => {
-    setToken(null);
+    token.current = null;
+    needsPerson.current = false;
     ref.current?.reset();
   }, []);
+  const solve = useCallback(async (): Promise<CaptchaOptions | null> => {
+    if (!siteKey) return {};
+    if (token.current) return { captchaToken: token.current };
+    if (needsPerson.current) return null;
+    return new Promise((resolve) => {
+      const done = (options: CaptchaOptions | null) => {
+        clearTimeout(timer);
+        waiting.current.delete(done);
+        resolve(options);
+      };
+      const timer = setTimeout(() => done(null), CAPTCHA_WAIT_MS);
+      waiting.current.add(done);
+    });
+  }, [siteKey]);
 
-  if (!siteKey) return { widget: null, missing: false, options: {}, reset };
   return {
-    widget: (
+    widget: siteKey ? (
       <Turnstile
         ref={ref}
         siteKey={siteKey}
         options={{ language: locale, theme: 'auto', size: 'flexible' }}
-        onSuccess={setToken}
-        onExpire={() => setToken(null)}
-        onError={() => setToken(null)}
+        onSuccess={settle}
+        // The widget shows its checkbox: only the person can go on from here.
+        onBeforeInteractive={() => settle(null)}
+        onError={() => settle(null)}
+        // Turnstile fetches the next token by itself, so a submit in the meantime waits for it.
+        onExpire={() => {
+          token.current = null;
+        }}
         className="min-h-[65px]"
       />
-    ),
-    missing: token === null,
-    options: token ? { captchaToken: token } : {},
+    ) : null,
+    solve,
     reset,
   };
 }

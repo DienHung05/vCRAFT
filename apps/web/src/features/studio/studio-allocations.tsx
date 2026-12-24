@@ -50,7 +50,7 @@ function Allocations({
   const [rows, setRows] = useState<readonly MyAllocationDto[] | null>(null);
   const [state, setState] = useState<'ok' | 'failed' | 'signed-out'>('ok');
   const [busy, setBusy] = useState(false);
-  const [actionFailed, setActionFailed] = useState<'stale' | 'loadFailed' | null>(null);
+  const [actionFailed, setActionFailed] = useState<'stale' | 'actionFailed' | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -73,12 +73,14 @@ function Allocations({
     try {
       await action();
       if (success) notify.success(success);
+      return true;
     } catch (error) {
       setActionFailed(
         error instanceof QuotationApiError && error.code === 'STALE_VERSION'
           ? 'stale'
-          : 'loadFailed',
+          : 'actionFailed',
       );
+      return false;
     } finally {
       await load();
       setBusy(false);
@@ -98,7 +100,7 @@ function Allocations({
       ) : null}
       {state === 'signed-out' ? (
         <p>{t('signIn')}</p>
-      ) : state === 'failed' ? (
+      ) : state === 'failed' && rows === null ? (
         <ErrorState message={t('failed')} onRetry={() => void load()} />
       ) : rows === null ? (
         <ListSkeleton label={t('loading')} className="" rows={3} withHeader={false} />
@@ -116,7 +118,7 @@ function Allocations({
       ) : (
         <ul className="flex flex-col gap-3" data-testid="studio-allocations">
           {rows.map((row) => (
-            <li key={`${row.id}-${row.version}`}>
+            <li key={row.id}>
               <AllocationCard
                 allocation={row}
                 client={client}

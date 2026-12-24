@@ -42,12 +42,13 @@ export function ChangePasswordForm({ email }: { email: string }) {
     setError(null);
     const supabase = browserSupabase();
     if (!supabase) return setError('unconfigured');
-    if (captcha.missing) return setError('captcha');
+    const check = await captcha.solve();
+    if (!check) return setError('captcha');
     try {
       const verified = await supabase.auth.signInWithPassword({
         email,
         password: current,
-        options: captcha.options,
+        options: check,
       });
       captcha.reset();
       if (verified.error) {

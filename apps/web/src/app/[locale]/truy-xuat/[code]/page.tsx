@@ -2,6 +2,7 @@ import {
   Badge,
   buttonVariants,
   Crackle,
+  cn,
   Logo,
   ProductFigure,
   TraceSealFrame,
@@ -63,7 +64,7 @@ export async function generateMetadata({
  * kèm danh sách) → chứng nhận → tem QR, kèm liên kết về trang chủ.
  */
 /** Lets the sticky call-to-action buttons shrink and wrap instead of pushing the page sideways. */
-const CTA_FIT = 'h-auto min-h-13 min-w-0 flex-1 shrink whitespace-normal py-2 text-center';
+const CTA_FIT = 'h-auto min-h-13 min-w-0 flex-1 shrink whitespace-normal px-3 py-2 text-center';
 
 export default async function TracePage({ params }: PageProps<'/[locale]/truy-xuat/[code]'>) {
   const locale = await resolveLocale(params);
@@ -362,7 +363,7 @@ export default async function TracePage({ params }: PageProps<'/[locale]/truy-xu
                     .filter((c) => c.verified)
                     .map((c) => (
                       <li key={c.name}>
-                        <Badge tone="lacquer">
+                        <Badge tone="lacquer" className="whitespace-normal">
                           {c.name} · {c.year}
                         </Badge>
                       </li>
@@ -399,7 +400,7 @@ export default async function TracePage({ params }: PageProps<'/[locale]/truy-xu
               className="trace-actions sticky bottom-0 z-30 mt-12 flex gap-3 border-ink/10 border-t bg-paper/90 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md"
             >
               {/* Both labels share the row and wrap when the English text is long (GH#257). */}
-              <a href="#workshop" className={`${buttonVariants({ size: 'lg' })} ${CTA_FIT}`}>
+              <a href="#workshop" className={cn(buttonVariants({ size: 'lg' }), CTA_FIT)}>
                 {t('ctaVisit')}
               </a>
               {/* A sold piece cannot start a new quotation request. */}
@@ -409,7 +410,7 @@ export default async function TracePage({ params }: PageProps<'/[locale]/truy-xu
                     pathname: '/yeu-cau-bao-gia/moi',
                     query: { product: visible.product.traceCode },
                   }}
-                  className={`${buttonVariants({ variant: 'secondary', size: 'lg' })} ${CTA_FIT}`}
+                  className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), CTA_FIT)}
                 >
                   {t('ctaRfq')}
                 </Link>

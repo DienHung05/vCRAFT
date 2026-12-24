@@ -1752,7 +1752,6 @@
       "ended": "Giao dịch này đã kết thúc ({status}). Hãy tạo mã QR mới trên trang thanh toán.",
       "confirmed": "Đã xác nhận. Quay lại máy tính hoặc trang đơn hàng để xem kết quả.",
       "declined": "Đã hủy giao dịch.",
-      "viewResult": "Xem kết quả thanh toán",
       "error": "Chưa gửi được xác nhận. Hãy thử lại.",
       "retry": "Thử lại"
     }
@@ -1807,7 +1806,8 @@
     "loading": "Đang tải phân bổ…",
     "signIn": "Bạn cần đăng nhập bằng tài khoản đại diện hộ để xem phân bổ.",
     "loadFailed": "Không tải được phân bổ.",
-    "stale": "Phân bổ đã có người khác cập nhật. Tải lại rồi thử lại.",
+    "actionFailed": "Chưa gửi được. Thông tin bạn nhập vẫn còn, hãy thử lại.",
+    "stale": "Phân bổ vừa được cập nhật. Kiểm tra lại số liệu rồi gửi lại.",
     "confirm": "Xác nhận",
     "decline": "Từ chối",
     "report": "Báo cáo",
@@ -1983,7 +1983,7 @@
     "listTitle": "{count, plural, other {# xưởng}}",
     "showAll": "Hiện tất cả",
     "showOnMap": "Xem trên bản đồ",
-    "showOnMapNamed": "Xem {name} trên bản đồ",
+    "showOnMapNamed": "Xem trên bản đồ: {name}",
     "mapLabel": "Bản đồ làng",
     "mapKeyboardHint": "Dùng phím mũi tên để di chuyển bản đồ, phím + và - để thu phóng. Để chọn một xưởng, hãy dùng danh sách xưởng.",
     "mapPlaceholder": "Bản đồ sẽ tự mở sau giây lát. Danh sách xưởng bên cạnh đã dùng được.",

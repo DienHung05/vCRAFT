@@ -16,14 +16,22 @@ vi.mock('@marsidev/react-turnstile', async () => {
   const { forwardRef, useImperativeHandle } = await import('react');
   return {
     Turnstile: forwardRef(function FakeTurnstile(
-      { onSuccess }: { onSuccess: (token: string) => void },
+      {
+        onSuccess,
+        onBeforeInteractive,
+      }: { onSuccess: (token: string) => void; onBeforeInteractive: () => void },
       ref,
     ) {
       useImperativeHandle(ref, () => ({ reset: () => undefined }));
       return (
-        <button type="button" onClick={() => onSuccess('turnstile-token')}>
-          fake-turnstile
-        </button>
+        <>
+          <button type="button" onClick={() => onSuccess('turnstile-token')}>
+            fake-turnstile
+          </button>
+          <button type="button" onClick={onBeforeInteractive}>
+            fake-checkbox
+          </button>
+        </>
       );
     }),
   };
@@ -59,10 +67,27 @@ const fillSignIn = () => {
 };
 
 describe('Turnstile on auth forms (GH#84)', () => {
-  it('asks for the check before signing in, then sends the token to Supabase', async () => {
+  it('waits for a check that is still running, then signs in without a second click', async () => {
     signInWithPassword.mockResolvedValue({ error: null });
     renderVi(<SignInForm next="/vi" />);
     fillSignIn();
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    expect(await screen.findByRole('button', { name: 'Đang đăng nhập…' })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(signInWithPassword).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'fake-turnstile' }));
+    await waitFor(() =>
+      expect(signInWithPassword).toHaveBeenCalledWith(
+        expect.objectContaining({ captchaToken: 'turnstile-token' }),
+      ),
+    );
+  });
+
+  it('asks for the check when the person has to act, then sends the token to Supabase', async () => {
+    signInWithPassword.mockResolvedValue({ error: null });
+    renderVi(<SignInForm next="/vi" />);
+    fillSignIn();
+    fireEvent.click(screen.getByRole('button', { name: 'fake-checkbox' }));
     fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Tôi không phải robot');
     expect(signInWithPassword).not.toHaveBeenCalled();
