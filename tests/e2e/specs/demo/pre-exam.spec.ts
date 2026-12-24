@@ -19,6 +19,7 @@ const PAGES = [
   '/vi/nghe-nhan',
   `/vi/nghe-nhan/${DEMO.householdSlug}`,
   '/vi/san-pham',
+  '/vi/san-pham/chen-tong-men-lam-cumjfvdf',
   `/vi/truy-xuat/${DEMO.qrTraceCode}`,
   // GH#38: the rest of the public pages and the auth screens.
   '/en',
@@ -39,6 +40,8 @@ test.use({ locale: 'vi-VN' });
 for (const path of PAGES) {
   test.describe(path, () => {
     test('WCAG AA: axe không báo vi phạm', async ({ page }) => {
+      // Measure the settled page: text that is still fading in has a lower contrast for a moment.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
