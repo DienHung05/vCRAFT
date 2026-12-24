@@ -1,9 +1,9 @@
-import { MikroORM } from '@mikro-orm/core';
+import { type FilterQuery, MikroORM } from '@mikro-orm/core';
 import { Injectable } from '@nestjs/common';
 import type { CitationDto } from '@vcraft/contracts';
 import { Household, Product, Workshop } from '@vcraft/database';
 import { isVisitable, openState, workshopOpenState } from '@vcraft/domain';
-import { searchTerms } from '@vcraft/utils';
+import { parseCatalogQuery } from './catalog-query';
 import { withTimeout } from './tools';
 
 export interface ToolResult {
@@ -14,6 +14,8 @@ export interface ToolResult {
 }
 
 const LIMIT = 5;
+// Rows ranked by matching words when no product has them all.
+const WIDE_LIMIT = 200;
 
 // Public paths are localized (`@vcraft/i18n` pathnames): /vi/san-pham/x is /en/products/x.
 const PATHS = {
@@ -53,21 +55,52 @@ const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim().slice(0, 160)
 export class CatalogToolsService {
   constructor(private readonly orm: MikroORM) {}
 
-  /** `search_catalog`: up to five published products matching the words of `query`. */
-  async searchCatalog(query: string, locale: 'vi' | 'en'): Promise<ToolResult | null> {
-    const terms = searchTerms(query);
-    if (terms.length === 0) return null;
+  /**
+   * `search_catalog`: up to five published products for `query`, inside the price range named in `message`.
+   * With no exact match it widens in steps (closest words, then any price) and says so in the result, so the
+   * model never reports "nothing" when something close exists.
+   */
+  async searchCatalog(
+    query: string,
+    locale: 'vi' | 'en',
+    message = query,
+  ): Promise<ToolResult | null> {
+    const { terms, minPrice, maxPrice } = parseCatalogQuery(query, message);
+    const priced = minPrice !== undefined || maxPrice !== undefined;
+    if (terms.length === 0 && !priced) return null;
     return withTimeout(async () => {
-      const products = await this.orm.em.fork().find(
-        Product,
-        {
-          $and: [
-            { status: 'PUBLISHED', household: { status: 'APPROVED' } },
-            ...terms.map((term) => ({ searchText: { $like: `%${term}%` } })),
-          ],
-        },
-        { populate: ['household'], orderBy: { publishedAt: 'desc' }, limit: LIMIT },
-      );
+      const em = this.orm.em.fork();
+      const find = (matching: FilterQuery<Product>[], limit: number, inRange = priced) =>
+        em.find(
+          Product,
+          {
+            $and: [
+              { status: 'PUBLISHED', household: { status: 'APPROVED' } },
+              // A price of 0 means "on request", so it is never inside a range.
+              ...(inRange
+                ? [{ priceVnd: { $gte: minPrice ?? 1, ...(maxPrice && { $lte: maxPrice }) } }]
+                : []),
+              ...matching,
+            ],
+          },
+          { populate: ['household'], orderBy: { publishedAt: 'desc' }, limit },
+        );
+      const like = terms.map((term) => ({ searchText: { $like: `%${term}%` } }));
+
+      let note = '';
+      let products = await find(like, LIMIT);
+      if (products.length === 0 && terms.length > 1) {
+        const partial = await find([{ $or: like }], WIDE_LIMIT);
+        const score = (p: Product) => terms.filter((t) => p.searchText?.includes(t)).length;
+        const best = Math.max(0, ...partial.map(score));
+        products = partial.filter((p) => score(p) === best).slice(0, LIMIT);
+        note = `No product matches every word of "${query}". Closest matches:\n`;
+      }
+      if (products.length === 0 && priced && terms.length > 0) {
+        products = await find(like, LIMIT, false);
+        note =
+          'No matching product in the requested price range. The same products at other prices:\n';
+      }
       const citations = products.map((p) => ({
         title: p.name,
         url: `${PATHS[locale].product}/${p.slug}`,
@@ -80,7 +113,7 @@ export class CatalogToolsService {
       return {
         name: 'search_catalog',
         result: lines.length
-          ? lines.join('\n')
+          ? note + lines.join('\n')
           : `No published product matches "${query}". Suggest ${PATHS[locale].catalog} or a quote request.`,
         citations,
       };

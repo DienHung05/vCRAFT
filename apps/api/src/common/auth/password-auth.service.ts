@@ -14,6 +14,17 @@ import { PasswordIdentityProvider } from './password-identity-provider';
 
 class ExistingEmail extends Error {}
 
+const FAILURE_SLOT_MS = 1_500;
+
+/**
+ * How long a failed sign-in still waits. Failures are released only on whole slots, far apart compared with a
+ * password hash (under 0.1 s), so the response time does not tell an existing account from a missing one,
+ * and a visitor who mistypes gets the message after about 1.5 s. A slower provider moves to the next slot.
+ */
+export function failureDelay(elapsedMs: number): number {
+  return Math.max(1, Math.ceil(elapsedMs / FAILURE_SLOT_MS)) * FAILURE_SLOT_MS - elapsedMs;
+}
+
 @Injectable()
 export class PasswordAuthService {
   constructor(
@@ -43,9 +54,7 @@ export class PasswordAuthService {
         throw new AppError('AUTH_INVALID_CREDENTIALS');
       return session;
     } catch (error) {
-      // The provider aborts after 10 seconds. Every failure is released after that bound, so a slow
-      // upstream password hash cannot distinguish an existing username from a missing one.
-      await delay(Math.max(0, 11_000 + randomInt(100) - (performance.now() - started)));
+      await delay(failureDelay(performance.now() - started) + randomInt(100));
       throw error;
     }
   }

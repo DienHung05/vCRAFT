@@ -9,6 +9,13 @@ import {
 const ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 const CLASSIFY_MAX_TOKENS = 800;
 
+/** Status plus OpenAI's error code (`insufficient_quota`, `invalid_api_key`…), so the log names the cause. */
+async function failure(res: Response): Promise<string> {
+  const body = (await res.json().catch(() => null)) as { error?: { code?: unknown } } | null;
+  const code = body?.error?.code;
+  return typeof code === 'string' ? `${res.status} ${code}` : String(res.status);
+}
+
 /**
  * OpenAI Chat Completions over HTTPS with no SDK (ADR-19, `OPENAI_CHAT_MODEL`). Classification uses a
  * strict JSON schema; answers stream as Server-Sent Events with the usage in the last chunk.
@@ -57,7 +64,7 @@ export class OpenAiLlmClient implements LlmClient {
       },
       signal,
     );
-    if (!res.ok) throw new Error(`classification failed: ${res.status}`);
+    if (!res.ok) throw new Error(`classification failed: ${await failure(res)}`);
     const body = (await res.json()) as {
       choices: { message: { content: string } }[];
       usage?: { total_tokens?: number };
@@ -90,7 +97,7 @@ export class OpenAiLlmClient implements LlmClient {
       },
       options.signal,
     );
-    if (!res.ok || !res.body) throw new Error(`completion failed: ${res.status}`);
+    if (!res.ok || !res.body) throw new Error(`completion failed: ${await failure(res)}`);
     const decoder = new TextDecoder();
     let buffer = '';
     for await (const bytes of res.body as unknown as AsyncIterable<Uint8Array>) {

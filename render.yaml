@@ -104,10 +104,12 @@ services:
         value: gpt-6-luna
       # Assistant usage limits are on by default (set a var to 0 to turn that limit off):
       # messages per minute and per day, per IP and per conversation, and a daily token ceiling for all visitors.
+      # Tính theo IP: cả hội trường dùng chung một wifi là một IP, nên cao hơn mặc định (10 và 100).
+      # Chi phí vẫn bị chặn bởi ASSISTANT_DAILY_TOKENS.
       - key: ASSISTANT_RATE_LIMIT_PER_MINUTE
-        value: "10"
+        value: "40"
       - key: ASSISTANT_RATE_LIMIT_PER_DAY
-        value: "100"
+        value: "600"
       - key: ASSISTANT_DAILY_TOKENS
         value: "2000000"
       # Redis nội bộ (Key Value bên dưới). API chưa dùng nhưng khai sẵn cho cache/hàng đợi.

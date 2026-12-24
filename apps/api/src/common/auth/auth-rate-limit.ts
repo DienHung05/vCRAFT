@@ -6,6 +6,21 @@ import { AppError } from '../errors/app-error';
 const INCREMENT =
   "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]); end; return n";
 
+type Operation = 'sign-in' | 'sign-up' | 'availability';
+
+/**
+ * Attempts per window. An account (or email) keeps a strict limit, which is what stops password guessing. The
+ * limit per IP is wider because a whole room behind one router (a class, an exhibition hall) shares one address.
+ */
+const LIMITS: Record<Operation, { ttl: number; perIp: number; perAccount: number }> = {
+  'sign-in': { ttl: 60, perIp: 60, perAccount: 15 },
+  'sign-up': { ttl: 300, perIp: 30, perAccount: 5 },
+  availability: { ttl: 60, perIp: 240, perAccount: 60 },
+};
+
+/** How long one request waits for Redis to come back before it is refused. */
+const READY_TIMEOUT_MS = 2_000;
+
 /** Shared limits in production. Redis failure closes the endpoint instead of disabling protection. */
 @Injectable()
 export class AuthRateLimit implements OnModuleDestroy {
@@ -17,21 +32,44 @@ export class AuthRateLimit implements OnModuleDestroy {
       })
     : null;
   private readonly local = new Map<string, { count: number; expires: number }>();
-  private connecting: Promise<void> | undefined;
 
-  async check(ip: string, operation: 'sign-in' | 'sign-up' | 'availability', identifier?: string) {
-    const limit = operation === 'availability' ? 60 : operation === 'sign-up' ? 5 : 15;
-    const ttl = operation === 'sign-up' ? 300 : 60;
-    const subjects = [`ip:${ip}`];
-    if (identifier) subjects.push(`account:${identifier.trim().toLowerCase()}`);
-    for (const subject of subjects) {
+  /**
+   * Resolves once Redis accepts commands. The outcome of an earlier attempt is never reused: ioredis keeps
+   * reconnecting by itself, so a request made after Redis came back must work without restarting the API.
+   */
+  private async ready(redis: Redis): Promise<void> {
+    if (redis.status === 'ready') return;
+    if (redis.status === 'wait') redis.connect().catch(() => undefined);
+    await new Promise<void>((resolve, reject) => {
+      const settle = (done: () => void) => {
+        clearTimeout(timer);
+        redis.off('ready', onReady);
+        done();
+      };
+      const onReady = () => settle(resolve);
+      const timer = setTimeout(
+        () => settle(() => reject(new Error('Redis is not ready'))),
+        READY_TIMEOUT_MS,
+      );
+      redis.once('ready', onReady);
+    });
+  }
+
+  async check(ip: string, operation: Operation, identifier?: string) {
+    const { ttl, perIp, perAccount } = LIMITS[operation];
+    const subjects = [{ subject: `ip:${ip}`, limit: perIp }];
+    if (identifier)
+      subjects.push({
+        subject: `account:${identifier.trim().toLowerCase()}`,
+        limit: perAccount,
+      });
+    for (const { subject, limit } of subjects) {
       const hash = createHash('sha256').update(subject).digest('hex');
       const key = `auth:rate:${operation}:${hash}`;
       let count: number;
       try {
         if (this.redis) {
-          if (this.redis.status === 'wait') this.connecting ??= this.redis.connect();
-          await this.connecting;
+          await this.ready(this.redis);
           count = Number(await this.redis.eval(INCREMENT, 1, key, ttl));
         } else {
           if (process.env.NODE_ENV === 'production') throw new Error('Redis required');

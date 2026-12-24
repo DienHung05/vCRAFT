@@ -68,3 +68,51 @@ describe('CatalogToolsService.pageContext (GH#233)', () => {
     expect(queries).toHaveLength(1);
   });
 });
+
+describe('CatalogToolsService.searchCatalog', () => {
+  const item = (name: string, priceVnd: number, searchText: string) => ({
+    name,
+    slug: searchText.replaceAll(' ', '-'),
+    priceVnd,
+    searchText,
+    household,
+  });
+
+  /** Answers each `find` in turn and records its filter. */
+  function searching(...answers: ReturnType<typeof item>[][]) {
+    const filters: string[] = [];
+    const em = {
+      find: async (_: unknown, where: unknown) => {
+        filters.push(JSON.stringify(where));
+        return answers.shift() ?? [];
+      },
+    };
+    const orm = { em: { fork: () => em } } as unknown as MikroORM;
+    return { filters, tools: new CatalogToolsService(orm) };
+  }
+
+  it('filters by the price in the message instead of matching it as words', async () => {
+    const { tools, filters } = searching([item('Bình hoa', 400_000, 'binh hoa')]);
+    const found = await tools.searchCatalog('bình hoa', 'vi', 'Có bình hoa nào dưới 500k không?');
+    expect(found?.result).toContain('- Bình hoa (Gốm Bích Hợp), 400.000 ₫');
+    expect(filters).toHaveLength(1);
+    expect(filters[0]).toContain('"priceVnd":{"$gte":1,"$lte":500000}');
+    expect(filters[0]).not.toContain('500k');
+  });
+
+  it('offers the closest words when nothing matches them all', async () => {
+    const { tools } = searching(
+      [],
+      [item('Cốc', 1, 'coc xanh'), item('Bình', 1, 'binh hoa'), item('Đĩa', 1, 'dia hoa')],
+    );
+    const found = await tools.searchCatalog('bình hoa tím', 'vi');
+    expect(found?.result).toMatch(/^No product matches every word/);
+    expect(found?.citations.map((c) => c.title)).toEqual(['Bình']);
+  });
+
+  it('says so when the piece exists only outside the price range', async () => {
+    const { tools } = searching([], [item('Bình', 900_000, 'binh')]);
+    const found = await tools.searchCatalog('bình dưới 100k', 'vi');
+    expect(found?.result).toMatch(/^No matching product in the requested price range/);
+  });
+});

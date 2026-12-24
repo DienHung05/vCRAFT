@@ -84,7 +84,7 @@ describe('Username authentication over HTTP', () => {
       expect(response.body.code).toBe('AUTH_INVALID_CREDENTIALS');
       expect(JSON.stringify(response.body)).not.toContain('buyer@example.com');
     }
-    expect(durations.every((duration) => duration >= 11_000)).toBe(true);
+    expect(durations.every((duration) => duration >= 1_500)).toBe(true);
     expect(Math.abs((durations[0] ?? 0) - (durations[1] ?? 0))).toBeLessThan(500);
   }, 30_000);
 
