@@ -1,4 +1,7 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, fireEvent, screen, within } from '@testing-library/react';
+import { JOURNAL_STAGES } from '@vcraft/domain';
 import { messages } from '@vcraft/i18n';
 import { createFormatter, createTranslator } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,7 +11,14 @@ import { trackFireStory } from '@/features/traceability/fire-story-scroll';
 import { FireTimeline } from '@/features/traceability/fire-timeline';
 import { JourneyStoryCard } from '@/features/traceability/journey-story-card';
 import { JourneyStoryProvider } from '@/features/traceability/journey-story-context';
-import { PIECE_KINDS, pieceKindOf, pieceKindOfFigure } from '@/features/traceability/piece-shapes';
+import { stageFilm } from '@/features/traceability/piece-figure';
+import {
+  GLAZE_KINDS,
+  glazeKindOf,
+  PIECE_KINDS,
+  pieceKindOf,
+  pieceKindOfFigure,
+} from '@/features/traceability/piece-shapes';
 import { formats } from '@/i18n/formats';
 import { renderVi } from './render';
 
@@ -62,7 +72,7 @@ async function renderTimeline(width: number) {
     entries: journal,
     household: 'Gốm Minh Hải',
     pieceKind: 'vase',
-    glaze: '#3f5a8a',
+    glaze: 'lam',
   });
   return renderVi(ui);
 }
@@ -98,6 +108,38 @@ describe('the piece shape follows the product (GH#300)', () => {
   });
 });
 
+describe('the glaze and the films follow the product', () => {
+  it('reads the glaze from the product name', () => {
+    expect(glazeKindOf('Bình hút lộc men lam')).toBe('lam');
+    expect(glazeKindOf('Tách trà vẽ sen')).toBe('lam');
+    expect(glazeKindOf('Âu đựng canh men ngọc')).toBe('ngoc');
+    expect(glazeKindOf('Bát chiết yêu men nâu')).toBe('nau');
+    expect(glazeKindOf('Bát chiết yêu men hoa nâu')).toBe('hoanau');
+    expect(glazeKindOf('Bình ngâm rượu men rạn')).toBe('ran');
+    expect(glazeKindOf('Lục bình men trắng ngà')).toBe('trang');
+    expect(glazeKindOf('Món lạ')).toBe('trang');
+  });
+
+  it('shows the glaze only once the kiln is opened', () => {
+    expect(stageFilm('vase', 'lam', 'fire')).toBe(stageFilm('vase', 'nau', 'fire'));
+    expect(stageFilm('vase', 'lam', 'finish')).toBe('pieces/vase-finish-lam');
+  });
+
+  it('has a film in both encodings for every shape, stage and glaze, and a still of each finish', () => {
+    const films = join(process.cwd(), 'public/films');
+    for (const kind of PIECE_KINDS) {
+      for (const stage of JOURNAL_STAGES) {
+        for (const glaze of GLAZE_KINDS) {
+          const film = join(films, stageFilm(kind, glaze, stage));
+          for (const ext of stage === 'finish' ? ['mp4', 'webm', 'webp'] : ['mp4', 'webm']) {
+            expect(existsSync(`${film}.${ext}`), `${film}.${ext}`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+});
+
 describe('story maths', () => {
   it('puts exactly one step in focus, the last one that reached the focus line', () => {
     expect(focusedStep([500, 900, 1300], 300)).toBe(0);
@@ -130,14 +172,16 @@ describe('FireTimeline under reduced motion or on a narrow screen (GH#300)', () 
     expect(screen.getAllByText('Do Gốm Minh Hải ghi lại')).toHaveLength(5);
     expect(container.querySelectorAll('time')).toHaveLength(5);
     expect(screen.getByAltText('Ảnh minh chứng công đoạn Vuốt dáng')).toBeTruthy();
-    // The final illustration, no story: nothing sticky, no focus marks, no chips, no scroll code.
+    // The final illustration, no story: nothing sticky, no focus marks, no scroll code.
     expect(container.querySelector('.fire-figure')?.getAttribute('data-piece-stage')).toBe(
       'finish',
     );
-    expect(container.querySelector('.piece svg')).toBeTruthy();
+    expect(container.querySelector('.piece img')?.getAttribute('src')).toBe(
+      '/films/pieces/vase-finish-lam.webp',
+    );
+    expect(container.querySelector('.piece video')).toBeNull();
     expect(container.querySelector('[data-fire-story="on"]')).toBeNull();
     expect(container.querySelector('[aria-current]')).toBeNull();
-    expect(screen.queryByRole('navigation')).toBeNull();
     await act(async () => {});
     expect(trackFireStory).not.toHaveBeenCalled();
   }
@@ -146,6 +190,7 @@ describe('FireTimeline under reduced motion or on a narrow screen (GH#300)', () 
     reduced = true;
     const { container } = await renderTimeline(1440);
     await expectStaticFallback(container);
+    expect(screen.queryByRole('navigation')).toBeNull();
     // The journal has no `finish` entry, so it reads as still being made; no stage is flagged as missing.
     expect(screen.getByText(/Đang làm · chưa ghi: Tráng men, Ra lò/)).toBeTruthy();
     expect(screen.queryByText(/Chưa ghi nhận/)).toBeNull();
@@ -154,6 +199,19 @@ describe('FireTimeline under reduced motion or on a narrow screen (GH#300)', () 
   it('shows the same under 1024 px even when motion is allowed', async () => {
     const { container } = await renderTimeline(390);
     await expectStaticFallback(container);
+  });
+
+  it('plays a tapped stage in place under 1024 px, without scrolling away from the film', async () => {
+    const { container } = await renderTimeline(390);
+    await act(async () => {});
+    const chip = screen.getByRole('button', { name: 'Vuốt dáng' });
+    fireEvent.click(chip);
+    expect(container.querySelector('.piece video')?.getAttribute('data-film')).toBe(
+      'pieces/vase-throw',
+    );
+    expect(chip.getAttribute('aria-pressed')).toBe('true');
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-fire-story="on"]')).toBeNull();
   });
 });
 
@@ -185,7 +243,13 @@ describe('FireTimeline as a story on a wide screen with motion (GH#300)', () => 
     await act(async () => {});
     const call = vi.mocked(trackFireStory).mock.calls[0]?.[0];
     expect(call?.steps).toHaveLength(5);
+    const film = () =>
+      [...container.querySelectorAll('.piece video')].map((v) => v.getAttribute('data-film'));
+    expect(film()).toEqual(['pieces/vase-clay']);
+    act(() => call?.onFocus(2));
     act(() => call?.onFocus(4));
+    // The film in focus on top of the one it dissolves from, never more.
+    expect(film()).toEqual(['pieces/vase-dry', 'pieces/vase-fire']);
     expect(stepsOf(container)[4]?.getAttribute('aria-current')).toBe('step');
     expect(container.querySelector('.fire-figure')?.getAttribute('data-piece-stage')).toBe('fire');
   });

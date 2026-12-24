@@ -51,7 +51,7 @@ describe('VillageMapExplorer keyboard access (GH#364)', () => {
     fireEvent.pointerDown(document.body);
     await screen.findByTestId('canvas-selected');
     const list = screen.getByTestId('workshop-list');
-    const button = within(list).getByRole('button', { name: 'Xem Ho 3 trên bản đồ' });
+    const button = within(list).getByRole('button', { name: 'Xem trên bản đồ: Ho 3' });
     expect(button.getAttribute('tabindex')).not.toBe('-1');
     expect(button.closest('[aria-hidden="true"]')).toBeNull();
     expect(within(list).getAllByRole('button')).toHaveLength(2);

@@ -5,7 +5,6 @@ import type { ReactElement } from 'react';
 import { Suspense, use } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import TracePage from '@/app/[locale]/truy-xuat/[code]/page';
-import { tintOf } from '@/features/catalog/view-models';
 import { formats } from '@/i18n/formats';
 import { renderVi } from './render';
 
@@ -117,13 +116,13 @@ beforeEach(() => {
 });
 
 describe('the trace page tells the production journey as a story (vCRAFT-42g)', () => {
-  it('gives the timeline the piece of the product, in the glaze of its trace code', async () => {
+  it('gives the timeline the piece of the product, in the glaze its name gives', async () => {
     vi.mocked(fetchTrace).mockResolvedValue(trace('Bát chiết yêu men nâu', 'TABLEWARE'));
     const container = await renderPage();
     expect(container.querySelector('[aria-labelledby="journey-title"] .fire-story')).toBeTruthy();
     const piece = container.querySelector('.fire-figure .piece');
     expect(piece?.getAttribute('data-kind')).toBe('bowl');
-    expect(piece?.getAttribute('data-glaze')).toBe(tintOf(CODE));
+    expect(piece?.getAttribute('data-glaze')).toBe('nau');
     // The steps are still the readable list with their `#log-N` anchors.
     expect(container.querySelectorAll('li[data-fire-step][id^="log-"]')).toHaveLength(5);
   });

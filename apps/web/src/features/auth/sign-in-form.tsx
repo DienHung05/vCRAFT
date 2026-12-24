@@ -68,14 +68,15 @@ export function SignInForm({
     async ({ identifier, password }) => {
       kiln.fire();
       setError(null);
-      if (captcha.missing) return failWith('captcha');
+      const check = await captcha.solve();
+      if (!check) return failWith('captcha');
       try {
         // Before the sign-in writes the session cookies, so they follow the choice.
         setRememberPreference(remember);
         const { error: failure, session } = await signIn({
           identifier,
           password,
-          ...captcha.options,
+          ...check,
         });
         if (failure) {
           captcha.reset();

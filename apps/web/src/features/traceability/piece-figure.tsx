@@ -1,69 +1,78 @@
+'use client';
+
+import type { JournalStage } from '@vcraft/domain';
 import { cn } from '@vcraft/ui';
-import { PIECE_SHAPES, type PieceKind } from './piece-shapes';
+import { useEffect, useState } from 'react';
+import { FilmSources } from '@/experience/hero-vase/hero-film';
+import type { GlazeKind, PieceKind } from './piece-shapes';
 
 /**
- * The piece taking shape (GH#300), drawn as stacked SVG layers. It carries no state: the stage in focus is the
- * `data-piece-stage` attribute of an ancestor (see `.piece` rules in globals.css), which fades, scales and
- * clip-reveals the layers with transform, opacity and clip-path only. Rendered on the server, so the final
- * illustration shows without any script.
+ * The film of one stage. Only the opened kiln depends on the glaze: until the fire has been through it, every
+ * piece is the same clay, the same grey-black brushwork and the same chalky coat.
+ */
+export function stageFilm(kind: PieceKind, glaze: GlazeKind, stage: JournalStage): string {
+  return stage === 'finish' ? `pieces/${kind}-finish-${glaze}` : `pieces/${kind}-${stage}`;
+}
+
+/**
+ * The piece taking shape (GH#300), as short path-traced films (`tooling/pottery-film`). The server renders a still
+ * of the finished piece. While the story runs, `stage` names the stage in focus: its film plays once over the one
+ * before it and holds its last frame, so there is no motion left on screen after a few seconds. A film that cannot
+ * play leaves whatever is under it. Decorative: the stage is named in the text beside it.
  */
 export function PieceFigure({
   kind,
   glaze,
+  stage,
   className,
 }: {
   kind: PieceKind;
-  /** Glaze colour of the finished piece. */
-  glaze: string;
+  glaze: GlazeKind;
+  /** The stage in focus; without it only the still shows. */
+  stage?: JournalStage | undefined;
   className?: string;
 }) {
-  const shape = PIECE_SHAPES[kind];
-  const lumpY = 212 - shape.lump.ry * 0.9;
+  const film = stage && stageFilm(kind, glaze, stage);
+  // The film in focus and the one it dissolves from.
+  const [reel, setReel] = useState<readonly { id: number; film: string }[]>([]);
+  const [ready, setReady] = useState(-1);
+
+  useEffect(() => {
+    if (!film) {
+      setReel([]);
+      return;
+    }
+    setReel((shown) => {
+      const last = shown.at(-1);
+      return last?.film === film ? shown : [...shown.slice(-1), { id: (last?.id ?? 0) + 1, film }];
+    });
+  }, [film]);
+
   return (
-    <div
-      className={cn('piece', className)}
-      style={{ '--piece-glaze': glaze } as React.CSSProperties}
-    >
-      <span
-        aria-hidden="true"
-        className="piece-halo"
-        style={{ top: `${(shape.glowY / 240) * 100}%` }}
+    <div className={cn('piece', className)} aria-hidden="true">
+      {/* biome-ignore lint/performance/noImgElement: a small still, already encoded at the size it is shown */}
+      <img
+        src={`/films/${stageFilm(kind, glaze, 'finish')}.webp`}
+        alt=""
+        width={480}
+        height={600}
+        decoding="async"
       />
-      <svg
-        viewBox="0 0 200 240"
-        aria-hidden="true"
-        focusable="false"
-        className="piece-svg"
-        width="200"
-        height="240"
-      >
-        <ellipse className="piece-ground" cx="100" cy="218" rx="78" ry="8" />
-        <g className="piece-layer piece-lump">
-          <ellipse cx="100" cy={lumpY} rx={shape.lump.rx} ry={shape.lump.ry} />
-        </g>
-        <g className="piece-layer piece-wet">
-          <path d={shape.body} />
-          {shape.handle ? <path className="piece-handle" d={shape.handle} /> : null}
-        </g>
-        <g className="piece-layer piece-dry">
-          <path d={shape.body} />
-          {shape.handle ? <path className="piece-handle" d={shape.handle} /> : null}
-        </g>
-        <g className="piece-layer piece-glaze">
-          <path d={shape.body} />
-          {shape.handle ? <path className="piece-handle" d={shape.handle} /> : null}
-        </g>
-        <g className="piece-layer piece-wave">
-          <path d={shape.wave} />
-        </g>
-        <g className="piece-layer piece-glow">
-          <path d={shape.body} />
-          {shape.handle ? <path className="piece-handle" d={shape.handle} /> : null}
-        </g>
-        <g className="piece-layer piece-sheen">
-          <path d={shape.sheen} />
-        </g>
-      </svg>
+      {reel.map(({ id, film: name }) => (
+        <video
+          key={id}
+          data-film={name}
+          data-ready={id <= ready || undefined}
+          muted
+          autoPlay
+          playsInline
+          preload="auto"
+          tabIndex={-1}
+          onLoadedData={() => setReady((seen) => Math.max(seen, id))}
+        >
+          <FilmSources name={name} />
+        </video>
+      ))}
     </div>
   );
 }

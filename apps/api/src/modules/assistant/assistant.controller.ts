@@ -58,7 +58,7 @@ interface StreamRequest extends HttpRequest {
   readonly raw: { once(event: 'close', listener: () => void): unknown };
 }
 
-// Resolved when the module loads, so a production API without `ASSISTANT_IP_SALT` fails at startup.
+// Resolved once when the module loads; without `ASSISTANT_IP_SALT` it falls back and logs a warning.
 const IP_SALT = resolveIpSalt(process.env, (message) =>
   new Logger('AssistantController').warn(message),
 );

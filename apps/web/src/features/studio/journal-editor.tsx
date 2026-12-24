@@ -24,6 +24,7 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { TableSkeleton } from '@/components/states/skeletons';
 import { prepareImage, sendMedia } from '@/features/media/prepare-image';
+import type { PreparedImage } from '@/features/media/upload-queue';
 import { useMediaWatch } from '@/features/media/use-media-watch';
 import { Link } from '@/i18n/navigation';
 import { browserAccessToken } from '@/lib/api/live-session';
@@ -118,6 +119,7 @@ function EntryForm({
   const [note, setNote] = useState('');
   const [skipReason, setSkipReason] = useState('');
   const [photo, setPhoto] = useState<File | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const [exif, setExif] = useState<'none' | 'filled' | 'old'>('none');
   const [status, setStatus] = useState<
     'idle' | 'photo' | 'saving' | 'photo-missing' | 'photo-failed' | 'failed'
@@ -139,7 +141,19 @@ function EntryForm({
       setExif('none');
       return;
     }
-    const prepared = await prepareImage(file, new AbortController().signal);
+    // Saving waits for this: a click in between used to report a missing photo and then save nothing.
+    setPreparing(true);
+    let prepared: PreparedImage;
+    try {
+      prepared = await prepareImage(file, new AbortController().signal);
+    } catch {
+      setPhoto(null);
+      setExif('none');
+      setStatus('photo-failed');
+      return;
+    } finally {
+      setPreparing(false);
+    }
     setPhoto(prepared.file);
     setStatus('idle');
     setExif('none');
@@ -282,7 +296,7 @@ function EntryForm({
             />
           </label>
         ) : null}
-        {status === 'photo' ? (
+        {preparing || status === 'photo' ? (
           <p role="status" className="text-small text-ash">
             {t('waitingPhoto')}
           </p>
@@ -305,7 +319,7 @@ function EntryForm({
         <div className="flex flex-wrap gap-3">
           <Button
             type="button"
-            disabled={!note.trim() || status === 'photo' || status === 'saving'}
+            disabled={!note.trim() || preparing || status === 'photo' || status === 'saving'}
             onClick={() => requestSave()}
           >
             {t('save')}

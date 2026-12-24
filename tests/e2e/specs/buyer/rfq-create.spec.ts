@@ -25,7 +25,8 @@ const vietnamDay = (offset: number) =>
 const currentJourneyStep = (page: Page) =>
   page
     .getByRole('navigation', { name: 'Tiến trình của yêu cầu báo giá' })
-    .locator('[aria-current="step"]');
+    .locator('[aria-current="step"]')
+    .filter({ visible: true });
 
 test('buyer creates and submits a quotation request, then sees it as sent', async ({
   page,
@@ -40,7 +41,7 @@ test('buyer creates and submits a quotation request, then sees it as sent', asyn
 
   await page.getByLabel('Tiêu đề', { exact: true }).fill(title);
   // The first real option; the placeholder option has an empty value.
-  await page.getByLabel('Danh mục', { exact: true }).selectOption({ index: 1 });
+  await page.getByRole('combobox', { name: 'Danh mục', exact: true }).selectOption({ index: 1 });
   await page
     .getByLabel('Mô tả', { exact: true })
     .fill('Bộ ấm chén men lam cho quán trà, kiểm thử E2E.');

@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { QuotationApiError, type QuotationClient } from '@vcraft/api-client';
-import type { CoordinationDto, RfqResponse } from '@vcraft/contracts';
+import type { AllocationDto, CoordinationDto, RfqResponse } from '@vcraft/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { LiveCoordination } from '@/features/admin/live-coordination';
 import { LiveAllocationWorkspace } from '@/features/orders/live-allocation-workspace';
@@ -455,6 +455,58 @@ describe('live quotation workspaces', () => {
     renderVi(<LiveAllocationWorkspace rfqId={id} client={client} />);
     expect(await screen.findByText('Chưa có phân bổ nào cho đơn này.')).toBeTruthy();
     expect(screen.queryByText('Không tải được phân bổ.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull();
+  });
+
+  const share: AllocationDto = {
+    id,
+    version: 3,
+    householdId: id,
+    householdName: 'Gốm Minh Hải',
+    quantity: 100,
+    completedQty: 20,
+    status: 'IN_PROGRESS',
+    progressLog: [],
+  } as unknown as AllocationDto;
+
+  it.each([
+    ['a newer version', new QuotationApiError('STALE_VERSION', 409), /Phân bổ vừa được cập nhật/],
+    ['a lost connection', new TypeError('Failed to fetch'), /Thông tin bạn nhập vẫn còn/],
+  ])('keeps the typed progress report after %s', async (_name, failure, message) => {
+    const reportProgress = vi.fn().mockRejectedValue(failure);
+    const client = {
+      listAllocations: vi.fn().mockResolvedValue([share]),
+      reportProgress,
+    } as unknown as QuotationClient;
+    renderVi(<LiveAllocationWorkspace rfqId={id} client={client} />);
+    const quantity = await screen.findByLabelText<HTMLInputElement>(/số lượng đã xong/i);
+    const note = screen.getByLabelText<HTMLTextAreaElement>('Ghi chú (không bắt buộc)');
+    fireEvent.change(quantity, { target: { value: '70' } });
+    fireEvent.change(note, { target: { value: 'Mẻ nung thứ hai' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Báo cáo' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(message);
+    expect(reportProgress).toHaveBeenCalledTimes(1);
+    expect(quantity.isConnected).toBe(true);
+    expect(quantity.value).toBe('70');
+    expect(note.value).toBe('Mẻ nung thứ hai');
+  });
+
+  it('keeps a half-typed offer when one background refresh fails', async () => {
+    const getRequest = vi
+      .fn()
+      .mockResolvedValueOnce(request)
+      .mockRejectedValue(new TypeError('Failed to fetch'));
+    const client = {
+      getRequest,
+      listOwnContributions: vi.fn().mockResolvedValue([]),
+      priceHint: vi.fn().mockResolvedValue({ hint: null }),
+    } as unknown as QuotationClient;
+    renderVi(<LiveContributionWorkspace rfqId={id} client={client} />);
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Logo cups' });
+    fireEvent(document, new Event('visibilitychange'));
+    await waitFor(() => expect(getRequest).toHaveBeenCalledTimes(2));
+    await Promise.resolve();
+    expect(heading.isConnected).toBe(true);
     expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull();
   });
 });

@@ -115,7 +115,7 @@ Thang chữ (fluid, `clamp`): `display 3.5–7rem` · `h1 2.5–4rem` · `h2 2�
 
 | # | Khoảnh khắc | Mô tả | Công nghệ | Màn hình |
 |---|---|---|---|---|
-| 1 | **Bình gốm thành hình** | Hero 3D: khối đất xoay trên bàn xoay; cuộn trang ⇒ đất được "vuốt" thành bình (profile `LatheGeometry` nội suy qua 4 dáng) ⇒ phơi (bề mặt khô, nhạt) ⇒ vẽ hoa lam (texture vẽ dần) ⇒ nung (ánh lửa, bloom) ⇒ ra lò bóng men. Năm chặng khớp chính xác các công đoạn của nhật ký sản xuất. | R3F + shader + GSAP ScrollTrigger | Trang chủ |
+| 1 | **Bình gốm thành hình** | Phim render path-tracing theo đúng nghề: khối đất định tâm trên bàn xoay ⇒ mở lòng, vuốt từ chân lên miệng (thành mỏng dần, thể tích đất giữ nguyên) ⇒ phơi (miệng khô trước) ⇒ vẽ hoa lam từng nét (cobalt sống xám đen) ⇒ phun men sống trắng đục che hoa văn ⇒ nung tới vàng rơm ⇒ ra lò mới hiện màu, rồi bình xoay chậm. Có nút dừng; giảm chuyển động thì chỉ hiện ảnh bình đã ra lò. | Blender Cycles (`tooling/pottery-film`) + `<video>` tải sau khi trang nạp xong | Trang chủ; trang truy xuất chiếu từng công đoạn theo dáng và men của món đồ |
 | 2 | **Đóng ấn** | Ấn son giáng xuống (scale 1.4→1, `ease.press`), mực loang ra (SVG turbulence animate), rung nhẹ khung. | Motion + SVG filter | Duyệt hộ, chốt giá, xác thực truy xuất, xuất bản sản phẩm |
 | 3 | **Dòng thời gian lửa** | Đường nối các mốc nhật ký "cháy" dần từ màu đất sang màu lửa theo vị trí cuộn; mỗi mốc hiện như mảnh gốm ghép. | GSAP ScrollTrigger + DrawSVG | Landing truy xuất, trang sản phẩm |
 | 4 | **Mực thấm ảnh** | Ảnh lộ ra qua mặt nạ vệt bút lông (clip-path/mask SVG) khi vào khung. | GSAP + CSS mask | Hồ sơ hộ, câu chuyện |
@@ -129,7 +129,7 @@ Thang chữ (fluid, `clamp`): `display 3.5–7rem` · `h1 2.5–4rem` · `h2 2�
 Vi tương tác bổ sung: nút từ tính (desktop), con trỏ chấm mực đổi hình theo ngữ cảnh (desktop), skeleton dạng "đất chưa nung" lấp lánh nhẹ, số đếm lên ở thống kê, chuyển tab gạch chân bút lông chạy theo.
 
 ### 6.4 Ranh giới
-- `prefers-reduced-motion: reduce` ⇒ tắt Lenis, parallax, 3D tự xoay, SplitText; thay bằng mờ dần 150ms. Hero 3D thay bằng ảnh tĩnh bình đã ra lò.
+- `prefers-reduced-motion: reduce` ⇒ tắt Lenis, parallax, 3D tự xoay, SplitText; thay bằng mờ dần 150ms. Phim hero thay bằng ảnh tĩnh bình đã ra lò.
 - Studio & Admin (công cụ làm việc) dùng chuyển động **tiết chế**: chỉ phản hồi trạng thái (≤ 280ms), giữ khoảnh khắc #2, #8, #9.
 - Ngân sách: tổng JS hoạt ảnh trang chủ ≤ 120 KB gzip (3D tải lười); 55+ fps trên điện thoại tầm trung.
 

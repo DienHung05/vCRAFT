@@ -96,18 +96,20 @@ services:
       # and User-Agent forwarded by /q/<code> only when X-Internal-Key matches. The owner sets the value.
       - key: INTERNAL_API_KEY
         sync: false
-      # GH#410: salt for hashed visitor IPs. Required in production (the API refuses to start without it) and the
-      # same on every instance, or per-IP limits multiply and reset on restart. The owner sets a long random value.
+      # GH#410: salt for hashed visitor IPs. Set it in production, the same on every instance. Without it the
+      # API derives a salt from SUPABASE_SECRET_KEY and logs a warning. The owner sets a long random value.
       - key: ASSISTANT_IP_SALT
         sync: false
       - key: OPENAI_CHAT_MODEL
         value: gpt-6-luna
       # Assistant usage limits are on by default (set a var to 0 to turn that limit off):
       # messages per minute and per day, per IP and per conversation, and a daily token ceiling for all visitors.
+      # Tính theo IP, mà API chỉ thấy vài IP của Vercel cho mọi khách, nên cao hơn nhiều mặc định (10 và 100).
+      # Chi phí vẫn bị chặn bởi ASSISTANT_DAILY_TOKENS.
       - key: ASSISTANT_RATE_LIMIT_PER_MINUTE
-        value: "10"
+        value: "120"
       - key: ASSISTANT_RATE_LIMIT_PER_DAY
-        value: "100"
+        value: "3000"
       - key: ASSISTANT_DAILY_TOKENS
         value: "2000000"
       # Redis nội bộ (Key Value bên dưới). API chưa dùng nhưng khai sẵn cho cache/hàng đợi.

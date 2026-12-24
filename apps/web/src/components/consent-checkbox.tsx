@@ -19,7 +19,7 @@ export interface ConsentCheckboxProps
  * with plain controlled state (`checked` + `onChange`).
  */
 export function ConsentCheckbox({ purpose, error, id, className, ...input }: ConsentCheckboxProps) {
-  const t = useTranslations('privacy');
+  const t = useTranslations('privacy.consent');
   const errorId = id ? `${id}-error` : undefined;
   return (
     <div className={cn('flex flex-col gap-1', className)}>
@@ -33,8 +33,8 @@ export function ConsentCheckbox({ purpose, error, id, className, ...input }: Con
           {...input}
         />
         <span>
-          {t.rich('consent.label', {
-            purpose: t(`consent.purposes.${purpose}`),
+          {t.rich('label', {
+            purpose: t(`purposes.${purpose}`),
             link: (chunks) => (
               <Link
                 href="/chinh-sach-quyen-rieng-tu"

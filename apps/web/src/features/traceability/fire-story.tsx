@@ -7,6 +7,8 @@ import { stageState } from '@/experience/motion/motion-math';
 import { useRichMotion } from '@/experience/motion/use-motion';
 import { recordedAt } from './fire-story-math';
 import { useJourneyStory } from './journey-story-context';
+import { PieceFigure } from './piece-figure';
+import type { GlazeKind, PieceKind } from './piece-shapes';
 import './trace-story.css';
 
 /**
@@ -15,19 +17,22 @@ import './trace-story.css';
  * journal comes into focus in turn, the connector heats from clay to fire colour, and the piece takes shape
  * stage by stage. The scroll logic is a separate chunk, imported only then.
  *
- * Everywhere else (reduced motion, under 1024 px, before hydration) nothing is sticky or animated: the final
- * illustration sits above the readable list of steps. `children` is that list, an `<ol>` of `data-fire-step`
+ * Everywhere else (reduced motion, under 1024 px, before hydration) nothing is sticky or moves by itself: the final
+ * piece (a still) sits above the readable list of steps. `children` is that list, an `<ol>` of `data-fire-step`
  * items with a `data-fire-steps` mark and a `data-fire-heat` line; it stays in the DOM in both modes. The step
  * in focus carries `aria-current="step"`, and the stage chips beside the illustration jump to a step with the
  * keyboard; a stage the journal has no entry for is left out of the track.
+ * On a small screen with motion allowed a chip plays the film of its stage in place and does not scroll.
  */
 export function FireStory({
-  figure,
+  kind,
+  glaze,
   stages,
   children,
 }: {
-  /** The server-rendered illustration, a `PieceFigure`. */
-  figure: ReactNode;
+  /** Which films illustrate the piece: its shape, and the glaze it comes out of the kiln with. */
+  kind: PieceKind;
+  glaze: GlazeKind;
   /** The stage of each step, in list order. */
   stages: readonly JournalStage[];
   children: ReactNode;
@@ -36,6 +41,9 @@ export function FireStory({
   const names = useTranslations('stages');
   const root = useRef<HTMLDivElement>(null);
   const motion = useRichMotion({ minWidth: 1024 });
+  // Small screens keep the static list, but a tapped stage still plays its film in place.
+  const playable = useRichMotion();
+  const [picked, setPicked] = useState<JournalStage>();
   const shared = useJourneyStory();
   const [localActive, setLocalActive] = useState(0);
   const active = shared?.active ?? localActive;
@@ -115,14 +123,15 @@ export function FireStory({
     return () => register(null);
   }, [motion, register, goTo]);
 
-  const stage = motion ? (stages[active] ?? 'finish') : 'finish';
+  const film = motion ? (stages[active] ?? 'finish') : playable ? picked : undefined;
+  const stage = film ?? 'finish';
   const at = recordedAt(stages);
   return (
     <div ref={root} data-fire-story={motion ? 'on' : undefined} className="fire-story">
       <div className="fire-figure" data-piece-stage={stage}>
-        {figure}
+        <PieceFigure kind={kind} glaze={glaze} stage={film} />
         <p className="fire-note">{t('pieceNote')}</p>
-        {motion ? (
+        {playable ? (
           <nav aria-label={t('storyTrack')}>
             <ol className="fire-track">
               {JOURNAL_STAGES.filter((s) => at[s] >= 0).map((s) => (
@@ -131,7 +140,8 @@ export function FireStory({
                     type="button"
                     className="fire-chip"
                     data-current={s === stage ? 'true' : undefined}
-                    onClick={() => goTo(at[s])}
+                    aria-pressed={motion ? undefined : s === picked}
+                    onClick={() => (motion ? goTo(at[s]) : setPicked(s))}
                   >
                     {names(`${s}.name`)}
                   </button>

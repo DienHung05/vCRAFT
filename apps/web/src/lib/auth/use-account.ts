@@ -1,6 +1,5 @@
 'use client';
 
-import { createAccountClient } from '@vcraft/api-client';
 import type { MeDto } from '@vcraft/contracts';
 import { useEffect, useState } from 'react';
 import { favouritesStore } from '@/features/favourites/favourites-store';
@@ -95,8 +94,12 @@ export function useAccount(): AccountState {
     void favouritesStore.startAsAccount();
     let active = true;
     void revision;
-    createAccountClient({ getAccessToken: async () => token })
-      .me()
+    // Loaded with the session, like the Supabase SDK: the client brings the response schemas and zod
+    // (~45 KB gzip), which a guest never needs.
+    import('@vcraft/api-client')
+      .then(({ createAccountClient }) =>
+        createAccountClient({ getAccessToken: async () => token }).me(),
+      )
       .then((profile) => active && setMe(profile))
       .catch(() => active && setMe(null));
     return () => {

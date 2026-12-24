@@ -24,6 +24,7 @@ import { ListSkeleton } from '@/components/states/skeletons';
 import { AllocationTimeline } from '@/features/orders/allocation-timeline';
 import { OrderPaymentPanel } from '@/features/payments/order-payment-panel';
 import { Link } from '@/i18n/navigation';
+import { isTransientFailure } from '@/lib/api/is-transient-failure';
 import { useLiveEvents } from '@/lib/api/live-events';
 import { useQuotationClient } from '@/lib/api/use-quotation-client';
 import { notify } from '@/lib/notify';
@@ -137,10 +138,16 @@ function Detail({ rfqId, client }: { rfqId: string; client: QuotationClient }) {
       });
       return request.status;
     } catch (error) {
-      setState({
-        kind:
-          error instanceof QuotationApiError && error.status === 401 ? 'unauthenticated' : 'error',
-      });
+      setState((shown) =>
+        shown.kind === 'ready' && isTransientFailure(error)
+          ? shown
+          : {
+              kind:
+                error instanceof QuotationApiError && error.status === 401
+                  ? 'unauthenticated'
+                  : 'error',
+            },
+      );
       return null;
     }
   }, [client, rfqId]);

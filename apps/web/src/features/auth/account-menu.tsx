@@ -23,7 +23,9 @@ export function AccountMenu({
   /** Show only the avatar until 2xl: the crowded public header has no room for the email. */
   compact?: boolean;
 }) {
-  const t = useTranslations('auth');
+  const t = useTranslations('auth.nav');
+  const roles = useTranslations('auth.roles');
+  const areas = useTranslations('auth.areas');
   const locale = useLocale();
   const account = useAccount();
   const menu = useRef<HTMLDetailsElement>(null);
@@ -69,20 +71,20 @@ export function AccountMenu({
 
   if (account.status === 'loading') {
     // Giữ chỗ để header không nhảy khi biết trạng thái.
-    return <span role="status" aria-label={t('nav.checking')} className="block h-9 w-20" />;
+    return <span role="status" aria-label={t('checking')} className="block h-9 w-20" />;
   }
 
   if (account.status === 'guest') {
     return (
       <div className="flex items-center gap-1">
         <Link href="/dang-nhap" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-          {t('nav.signIn')}
+          {t('signIn')}
         </Link>
         <Link
           href="/dang-ky"
           className={cn(buttonVariants({ size: 'sm' }), 'hidden sm:inline-flex')}
         >
-          {t('nav.register')}
+          {t('register')}
         </Link>
       </div>
     );
@@ -123,7 +125,7 @@ export function AccountMenu({
           )}
         >
           <span className="block truncate" title={email}>
-            <span className="sr-only">{t('nav.account')}: </span>
+            <span className="sr-only">{t('account')}: </span>
             {email}
           </span>
         </span>
@@ -139,12 +141,12 @@ export function AccountMenu({
         </p>
         {me ? (
           <p className="mt-2 flex items-center gap-2 text-small text-ash">
-            {t('nav.roleLabel')}
-            <Badge tone="glaze">{t(`roles.${me.role}`)}</Badge>
+            {t('roleLabel')}
+            <Badge tone="glaze">{roles(me.role)}</Badge>
           </p>
         ) : null}
         {me?.household?.status === 'PENDING_REVIEW' ? (
-          <p className="mt-2 text-small text-ash">{t('nav.householdPending')}</p>
+          <p className="mt-2 text-small text-ash">{t('householdPending')}</p>
         ) : null}
         {unfinishedHousehold ? (
           <Link
@@ -152,7 +154,7 @@ export function AccountMenu({
             onClick={closeMenu}
             className="mt-3 block rounded-input bg-glaze/8 px-2 py-2 text-small font-medium text-clay hover:bg-ink/6"
           >
-            {t('nav.finishHousehold')}
+            {t('finishHousehold')}
           </Link>
         ) : null}
         {me ? (
@@ -161,7 +163,7 @@ export function AccountMenu({
             onClick={closeMenu}
             className="mt-3 block rounded-input px-2 py-2 text-small text-clay hover:bg-ink/6"
           >
-            {t(`areas.${me.role}`)}
+            {areas(me.role)}
           </Link>
         ) : null}
         <Link
@@ -171,7 +173,7 @@ export function AccountMenu({
           }}
           className="block rounded-input px-2 py-2 text-small text-clay hover:bg-ink/6"
         >
-          {t('nav.favourites')}
+          {t('favourites')}
         </Link>
         <Link
           href="/tai-khoan"
@@ -180,7 +182,7 @@ export function AccountMenu({
           }}
           className="block rounded-input px-2 py-2 text-small text-clay hover:bg-ink/6"
         >
-          {t('nav.settings')}
+          {t('settings')}
         </Link>
         <button
           type="button"
@@ -188,7 +190,7 @@ export function AccountMenu({
           disabled={signingOut}
           className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'mt-3 w-full')}
         >
-          {signingOut ? t('nav.signingOut') : t('nav.signOut')}
+          {signingOut ? t('signingOut') : t('signOut')}
         </button>
       </div>
     </details>

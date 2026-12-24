@@ -1,7 +1,7 @@
 import type { ProductFigureKind } from '@vcraft/ui';
 
 /** Lower-case, accent-free text so that "Lư hương" and "lu huong" match the same rule. */
-function plain(text: string): string {
+export function plain(text: string): string {
   return text
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')

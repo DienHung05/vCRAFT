@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { ErrorState } from '@/components/states/error-state';
 import { FormSkeleton } from '@/components/states/skeletons';
+import { isTransientFailure } from '@/lib/api/is-transient-failure';
 import { useQuotationClient } from '@/lib/api/use-quotation-client';
 import { notify } from '@/lib/notify';
 import { useIdempotentAction } from '@/lib/use-idempotent-action';
@@ -95,12 +96,16 @@ function ContributionWorkspace({ rfqId, client }: { rfqId: string; client: Quota
           });
       } catch (error) {
         if (active && current === sequence)
-          setState({
-            kind:
-              error instanceof QuotationApiError && error.status === 401
-                ? 'unauthenticated'
-                : 'error',
-          });
+          setState((shown) =>
+            shown.kind === 'ready' && isTransientFailure(error)
+              ? shown
+              : {
+                  kind:
+                    error instanceof QuotationApiError && error.status === 401
+                      ? 'unauthenticated'
+                      : 'error',
+                },
+          );
       }
     }
     void load();

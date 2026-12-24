@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { PaymentStatusBadge, RefundDueBadge } from '@/features/payments/payment-parts';
+import { isTransientFailure } from '@/lib/api/is-transient-failure';
 import { usePaymentClient } from '@/lib/api/use-payment-client';
 import { notify } from '@/lib/notify';
 import { useIdempotentAction } from '@/lib/use-idempotent-action';
@@ -55,7 +56,7 @@ function Panel({ orderId, client }: { orderId: string; client: PaymentClient }) 
       setSummary(await client.orderPayments(orderId));
       setFailed(false);
     } catch (cause) {
-      setSummary(null);
+      if (!isTransientFailure(cause)) setSummary(null);
       setFailed(!(cause instanceof ApiError && cause.status === 404));
     }
   }, [client, orderId]);
@@ -68,7 +69,7 @@ function Panel({ orderId, client }: { orderId: string; client: PaymentClient }) 
     return () => window.clearInterval(timer);
   }, [load]);
 
-  if (failed) return <p className="text-small text-ash">{t('failed')}</p>;
+  if (failed && !summary) return <p className="text-small text-ash">{t('failed')}</p>;
   if (!summary) return null;
   const idle =
     summary.methods.length === 0 && !summary.depositRequired && summary.payments.length === 0;

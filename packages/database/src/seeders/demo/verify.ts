@@ -56,6 +56,8 @@ const MUST_STAY_OPEN = [
   'biddingReplaced',
 ] as const;
 const MIN_OPEN_DAYS = 3;
+/** Parallel image downloads when the public URLs are checked. */
+const PUBLIC_URL_WORKERS = 12;
 
 /** Words of the old demo disclaimers (GH#204, GH#298). */
 const DEMO_DISCLAIMER = /dữ liệu mẫu|hư cấu|không phải hộ thật|dùng để trình diễn/i;
@@ -447,17 +449,22 @@ async function verifyMedia(
     const targets = new Set<string>(covers);
     for (const key of keys) if (base) targets.add(`${base}/${key}`);
     const broken: string[] = [];
-    for (const url of targets) {
-      // GET, not HEAD: Supabase Storage answers HEAD with wrong headers.
-      const ok = await fetch(url).then(
-        async (r) => {
-          await r.body?.cancel();
-          return r.ok && (r.headers.get('content-type') ?? '').startsWith('image/');
-        },
-        () => false,
-      );
-      if (!ok) broken.push(url);
-    }
+    const queue = [...targets];
+    // A few workers share the queue: one request at a time takes many minutes for the full photo set.
+    const worker = async () => {
+      for (let url = queue.pop(); url !== undefined; url = queue.pop()) {
+        // GET, not HEAD: Supabase Storage answers HEAD with wrong headers.
+        const ok = await fetch(url, { signal: AbortSignal.timeout(20_000) }).then(
+          async (r) => {
+            await r.body?.cancel();
+            return r.ok && (r.headers.get('content-type') ?? '').startsWith('image/');
+          },
+          () => false,
+        );
+        if (!ok) broken.push(url);
+      }
+    };
+    await Promise.all(Array.from({ length: PUBLIC_URL_WORKERS }, worker));
     add(
       'Ảnh công khai mở được qua URL bucket (GET, đúng loại ảnh)',
       targets.size > 0 && broken.length === 0,

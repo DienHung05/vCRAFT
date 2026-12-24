@@ -12,16 +12,19 @@ import { TraceQr } from '@/features/traceability/trace-qr';
 export function ProductQr({ code, url }: { code: string; url: string }) {
   const t = useTranslations('product.qr');
   return (
-    <Card className="flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center">
+    <Card className="flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center md:flex-col md:items-start xl:flex-row xl:items-center">
       <TraceSealFrame code={code} size={140} title={t('label', { code })}>
         <TraceQr url={url} size={96} />
       </TraceSealFrame>
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex min-w-0 flex-col items-start gap-2">
         <h2 className="font-sans text-body font-semibold text-ink">{t('title')}</h2>
         <p className="text-small text-ash">{t('lead')}</p>
         <p className="text-small text-ash">
           {t('link')}:{' '}
-          <a href={url} className="font-mono text-clay underline underline-offset-4">
+          <a
+            href={url}
+            className="font-mono text-clay underline underline-offset-4 [overflow-wrap:anywhere]"
+          >
             {url.replace(/^https?:\/\//, '')}
           </a>
         </p>

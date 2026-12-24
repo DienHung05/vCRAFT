@@ -79,4 +79,14 @@ describe('OpenAiLlmClient', () => {
     const fetchImpl = vi.fn().mockResolvedValue(new Response('no', { status: 500 }));
     await expect(new OpenAiLlmClient('k', 'm', fetchImpl).classify([])).rejects.toThrow('500');
   });
+
+  it("names OpenAI's error code", async () => {
+    const body = JSON.stringify({
+      error: { code: 'insufficient_quota', message: 'secret detail' },
+    });
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(body, { status: 429 }));
+    await expect(new OpenAiLlmClient('k', 'm', fetchImpl).classify([])).rejects.toThrow(
+      'classification failed: 429 insufficient_quota',
+    );
+  });
 });

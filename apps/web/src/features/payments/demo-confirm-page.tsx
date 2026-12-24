@@ -2,10 +2,9 @@
 
 import { ApiError, createDemoPaymentClient, type DemoPaymentClient } from '@vcraft/api-client';
 import type { DemoPaymentViewDto } from '@vcraft/contracts';
-import { Button, buttonVariants, Card, cn } from '@vcraft/ui';
+import { Button, Card } from '@vcraft/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from '@/i18n/navigation';
 import { useMoney } from '@/lib/use-money';
 
 type Outcome = 'PAID' | 'FAILED';
@@ -73,14 +72,6 @@ export function DemoConfirmPage({
   };
 
   const payment = phase.name === 'ready' ? phase.payment : null;
-  const resultLink = (
-    <Link
-      href={{ pathname: '/thanh-toan/[ref]', params: { ref: reference } }}
-      className={cn(buttonVariants({ variant: 'secondary' }), 'w-full sm:w-auto')}
-    >
-      {t('viewResult')}
-    </Link>
-  );
 
   return (
     <article className="mx-auto flex w-full max-w-md flex-col gap-5 px-gutter pt-8 pb-section">
@@ -163,7 +154,6 @@ export function DemoConfirmPage({
                         : t('ended', { status: status(payment.status) })}
                   </span>
                 </p>
-                {payment.status === 'PAID' ? resultLink : null}
               </div>
             )}
           </>
