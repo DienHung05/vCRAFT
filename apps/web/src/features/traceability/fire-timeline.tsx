@@ -6,8 +6,7 @@ import { type LogEntryView, photoFromUrl, slotPhoto } from '@/features/catalog/v
 import { formatDeclaredDate } from '@/lib/declared-date';
 import { vietnameseOnlyLang } from '@/lib/vietnamese-text';
 import { FireStory } from './fire-story';
-import { PieceFigure } from './piece-figure';
-import type { PieceKind } from './piece-shapes';
+import type { GlazeKind, PieceKind } from './piece-shapes';
 
 /**
  * Dòng thời gian lửa (BRAND §6.3 #3): đường nối nóng dần từ màu đất sang màu lửa, mỗi mốc như
@@ -22,7 +21,7 @@ export async function FireTimeline({
   newestFirst = false,
   household,
   pieceKind,
-  glaze = 'var(--color-glaze)',
+  glaze = 'trang',
   locale = 'vi',
   story,
 }: {
@@ -31,8 +30,8 @@ export async function FireTimeline({
   household?: string;
   /** Shape of the illustration of the piece taking shape; without it the plain list shows. */
   pieceKind?: PieceKind;
-  /** Glaze colour of the finished piece in the illustration. */
-  glaze?: string;
+  /** Glaze of the finished piece in the illustration. */
+  glaze?: GlazeKind;
   /** Trang QR (biến thể C) đọc từ mốc mới nhất ngược về; số thứ tự và neo `#log-N` vẫn theo `seq`. */
   newestFirst?: boolean;
   /** Page locale: households write notes in Vietnamese only, so on `/en` they carry `lang="vi"` (GH#482). */
@@ -223,10 +222,7 @@ export async function FireTimeline({
       ) : null}
       {entries.length === 0 ? <p className="text-ash">{t('emptyJournal')}</p> : null}
       {storyKind ? (
-        <FireStory
-          figure={<PieceFigure kind={storyKind} glaze={glaze} />}
-          stages={entries.map((e) => e.stage)}
-        >
+        <FireStory kind={storyKind} glaze={glaze} stages={entries.map((e) => e.stage)}>
           {list}
         </FireStory>
       ) : (

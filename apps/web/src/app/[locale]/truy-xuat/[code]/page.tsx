@@ -30,7 +30,7 @@ import { FireTimeline } from '@/features/traceability/fire-timeline';
 import { composeJourneyStory } from '@/features/traceability/journey-story';
 import { JourneyStoryCard } from '@/features/traceability/journey-story-card';
 import { JourneyStoryProvider } from '@/features/traceability/journey-story-context';
-import { pieceKindOf } from '@/features/traceability/piece-shapes';
+import { glazeKindOf, pieceKindOf } from '@/features/traceability/piece-shapes';
 import '@/features/traceability/trace-story.css';
 import { TraceQr } from '@/features/traceability/trace-qr';
 import { Link } from '@/i18n/navigation';
@@ -292,7 +292,7 @@ export default async function TracePage({ params }: PageProps<'/[locale]/truy-xu
                         : undefined
                     }
                     pieceKind={pieceKindOf(visible.product.category, visible.product.name)}
-                    glaze={tintOf(visible.product.traceCode)}
+                    glaze={glazeKindOf(visible.product.name)}
                   />
                 </section>
               </div>
