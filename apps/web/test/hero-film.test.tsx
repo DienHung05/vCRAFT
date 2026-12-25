@@ -44,6 +44,20 @@ describe('HeroFilm', () => {
     expect((turn as HTMLVideoElement).loop).toBe(true);
   });
 
+  it('loads the turning clip only when the film is about to end', async () => {
+    render(hero);
+    await act(async () => {});
+    const [turn, story] = videos() as [HTMLVideoElement, HTMLVideoElement];
+    Object.defineProperty(story, 'duration', { value: 18, configurable: true });
+    fireEvent.playing(story);
+    story.currentTime = 5;
+    fireEvent.timeUpdate(story);
+    expect(turn.preload).toBe('none');
+    story.currentTime = 12.5;
+    fireEvent.timeUpdate(story);
+    expect(turn.preload).toBe('auto');
+  });
+
   it('can be paused and played again (WCAG 2.2.2)', async () => {
     render(hero);
     await act(async () => {});

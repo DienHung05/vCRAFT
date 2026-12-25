@@ -6,13 +6,44 @@ import { VILLAGE_AREA_CODES } from '@vcraft/domain';
 import { Button, Card } from '@vcraft/ui';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { notify } from '@/lib/notify';
 
 const WorkshopMapPicker = dynamic(() => import('./workshop-map-picker'), {
   ssr: false,
   loading: () => <div className="size-full animate-pulse bg-paper" />,
 });
+
+/** Mounts the map only when it is about to scroll into view: MapLibre is the heaviest script on the page. */
+function DeferredMap(props: ComponentProps<typeof WorkshopMapPicker>) {
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (!box.current || !('IntersectionObserver' in window)) {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: '400px' },
+    );
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div
+      ref={box}
+      className="h-64 overflow-hidden rounded-card bg-paper"
+      data-testid="workshop-map"
+    >
+      {near ? <WorkshopMapPicker {...props} /> : null}
+    </div>
+  );
+}
 
 /** Thứ hai trước, khớp lịch Việt Nam; `day` theo quy ước 0 = Chủ nhật của domain. */
 const WEEK = [1, 2, 3, 4, 5, 6, 0] as const;
@@ -102,7 +133,7 @@ export function WorkshopEditor({
 }: {
   workshop: WorkshopDto | null;
   client: StudioClient;
-  onSaved: () => Promise<void>;
+  onSaved: (saved: WorkshopDto) => Promise<void>;
 }) {
   const t = useTranslations('studio.profile');
   const common = useTranslations('studio');
@@ -133,9 +164,10 @@ export function WorkshopEditor({
     setStatus('saving');
     try {
       const body = toWorkshopRequest(draft);
-      if (workshop) await client.updateWorkshop(workshop.id, workshop.version, body);
-      else await client.addWorkshop(body);
-      await onSaved();
+      const saved = workshop
+        ? await client.updateWorkshop(workshop.id, workshop.version, body)
+        : await client.addWorkshop(body);
+      await onSaved(saved);
       setStatus('idle');
       notify.success(common('saved'));
     } catch {
@@ -198,14 +230,12 @@ export function WorkshopEditor({
 
       <div className="flex flex-col gap-2">
         <p className="text-small text-ash">{t('mapHint')}</p>
-        <div className="h-64 overflow-hidden rounded-card" data-testid="workshop-map">
-          <WorkshopMapPicker
-            {...(workshop?.name ? { label: workshop.name } : {})}
-            lat={draft.lat}
-            lng={draft.lng}
-            onPick={(lat, lng) => patch({ lat, lng })}
-          />
-        </div>
+        <DeferredMap
+          {...(workshop?.name ? { label: workshop.name } : {})}
+          lat={draft.lat}
+          lng={draft.lng}
+          onPick={(lat, lng) => patch({ lat, lng })}
+        />
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-small">
             {t('lat')}

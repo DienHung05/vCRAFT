@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { prepareImage, sendMedia } from '@/features/media/prepare-image';
 import { browserAccessToken } from '@/lib/api/live-session';
+import { cachedMediaUrl } from '@/lib/images';
 import { inputClass } from './workshop-editor';
 
 /** Uploads one image through the public media flow and returns its asset id. */
@@ -86,8 +87,9 @@ export function PhotosFields({
               photo.url ? (
                 // biome-ignore lint/performance/noImgElement: URL của kho media đã là bản tối ưu.
                 <img
-                  src={photo.url}
+                  src={cachedMediaUrl(photo.url)}
                   alt=""
+                  loading="lazy"
                   className="aspect-4/3 w-full rounded-input object-cover"
                 />
               ) : (
