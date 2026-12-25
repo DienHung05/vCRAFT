@@ -1,5 +1,5 @@
 import { AssistantEventSchema } from '@vcraft/contracts';
-import { AssistantMessageLog } from '@vcraft/database';
+import { AppUser, AssistantMessageLog, Household, Product } from '@vcraft/database';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   type ChatMessage,
@@ -138,6 +138,52 @@ describe('Assistant SSE endpoint', () => {
       auth: buyer.auth,
     });
     expect(denied.status).toBe(403);
+  });
+
+  it('gives the model the cheapest pieces and the real total from the database', async () => {
+    const rep = await t.createUser('HOUSEHOLD');
+    const em = db.orm.em.fork();
+    const household = em.create(Household, {
+      name: 'Gốm Giá',
+      slug: 'gom-gia',
+      history: 'Lịch sử mẫu.',
+      status: 'APPROVED',
+      representative: em.getReference(AppUser, rep.id),
+    });
+    // The cheapest is the oldest, so the newest five would miss it; 0 means "price on request".
+    const prices = [50_000, 0, 700_000, 600_000, 500_000, 400_000, 300_000];
+    for (const [i, priceVnd] of prices.entries())
+      em.create(Product, {
+        household,
+        name: `Bộ ấm chén ${i}`,
+        slug: `bo-am-chen-${i}`,
+        traceCode: `GIACAO0${i}`,
+        description: 'Mô tả.',
+        priceVnd,
+        status: 'PUBLISHED',
+        publishedAt: new Date(Date.UTC(2026, 0, i + 1)),
+      });
+    await em.flush();
+
+    const catalogResult = async (message: string) => {
+      llm.classified = { intent: 'catalog', query: 'bộ ấm chén' };
+      await ask(message);
+      llm.classified = { intent: 'site_help', query: '' };
+      const prompt =
+        llm.prompts
+          .at(-1)
+          ?.map((m) => m.content)
+          .join('\n') ?? '';
+      const slugs = [...prompt.matchAll(/₫: \/vi\/san-pham\/bo-am-chen-(\d)/g)].map((m) => m[1]);
+      return { prompt, slugs };
+    };
+    const cheapest = await catalogResult('Bộ ấm chén nào rẻ nhất?');
+    expect(cheapest.slugs).toEqual(['0', '6', '5', '4', '3']);
+    expect(cheapest.prompt).toContain('6 published product(s) match, 5 shown, cheapest first');
+    const dearest = await catalogResult('Bộ ấm chén nào đắt nhất?');
+    expect(dearest.slugs[0]).toBe('2');
+    const under = await catalogResult('Có bộ ấm chén nào dưới 1 triệu không?');
+    expect(under.prompt).toContain('6 published product(s) match, 5 shown, newest first');
   });
 
   it('rejects an empty message or an external page path as invalid', async () => {

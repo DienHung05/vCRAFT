@@ -7,6 +7,10 @@ import type { Embedder, VectorStore } from './types';
 export const KB_PAGES = [
   { id: 'user-guide', url: { vi: '/vi', en: '/en' } },
   { id: 'accounts', url: { vi: '/vi/tai-khoan', en: '/en/account' } },
+  {
+    id: 'privacy',
+    url: { vi: '/vi/chinh-sach-quyen-rieng-tu', en: '/en/privacy-policy' },
+  },
   { id: 'browsing', url: { vi: '/vi/san-pham', en: '/en/products' } },
   { id: 'ordering', url: { vi: '/vi/san-pham', en: '/en/products' } },
   { id: 'quotation', url: { vi: '/vi/yeu-cau-bao-gia/moi', en: '/en/quotes/new' } },
