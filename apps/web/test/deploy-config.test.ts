@@ -72,6 +72,7 @@ describe('staticAssetHeaders', () => {
   it('caches large public files for a day, but never the map worker', () => {
     const rules = staticAssetHeaders();
     expect(rules.map((rule) => rule.source)).toContain('/films/:path*');
+    expect(rules.map((rule) => rule.source)).toContain('/ornaments/:path*');
     expect(rules.some((rule) => rule.source.startsWith('/map'))).toBe(false);
     expect(rules[0]?.headers[0]?.value).toContain('max-age=86400');
   });

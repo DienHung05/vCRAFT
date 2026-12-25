@@ -89,7 +89,7 @@ export interface HeaderRule {
  * within a day. `/map` is left out on purpose: its worker must match the MapLibre version of the page.
  */
 export function staticAssetHeaders(): HeaderRule[] {
-  return ['brand', 'films', 'images', 'mascots', 'models'].map((dir) => ({
+  return ['brand', 'films', 'images', 'mascots', 'models', 'ornaments'].map((dir) => ({
     source: `/${dir}/:path*`,
     headers: [
       { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },

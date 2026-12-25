@@ -1,10 +1,11 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro, Fraunces, JetBrains_Mono } from 'next/font/google';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { InlineScript } from '@/components/inline-script';
+import { KeepTheme } from '@/components/keep-theme';
 import { Toaster } from '@/components/toaster';
 import { UsdRateProvider } from '@/components/usd-rate-provider';
 import { WebFonts } from '@/components/web-fonts';
@@ -45,6 +46,10 @@ const jetBrainsMono = JetBrains_Mono({
   // Mono only marks trace/RFQ codes; keep its 40KB latin file out of the critical path.
   preload: false,
 });
+
+// Next answers a 404 with a bare document that has no stylesheet until React renders the page; this keeps that
+// first paint dark for viewers whose system is dark. Everywhere else `color-scheme` in theme.css decides.
+export const viewport: Viewport = { colorScheme: 'light dark' };
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -108,6 +113,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         </noscript>
       </head>
       <body className="grain-fixed">
+        <KeepTheme />
         <WebFonts />
         <NextIntlClientProvider messages={messages}>
           <UsdRateProvider value={usdRate}>{children}</UsdRateProvider>

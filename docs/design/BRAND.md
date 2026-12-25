@@ -85,6 +85,7 @@ Thang chữ (fluid, `clamp`): `display 3.5–7rem` · `h1 2.5–4rem` · `h2 2�
 - **Chất liệu nền**: hạt giấy (SVG noise, opacity 4%) phủ toàn trang; ở chế độ tối là bụi than.
 - **Men rạn (crackle)**: hoa văn rạn sinh thủ tục (Voronoi SVG) dùng làm nền khối xác thực, nền QR, trạng thái rỗng.
 - **Hoa văn lam**: dải viền hoa cúc dây / sóng nước kiểu gốm hoa lam (SVG, `--glaze`) làm vạch ngăn section.
+- **Họa tiết hai bên trang**: đầm sen (trái), cành mai và đôi chim én (phải), hoặc dải dây cúc khi lề hẹp; hoa lam vẽ bằng `scripts/brand/make-side-ornaments.mjs`, chỉ nằm ở lề trống của màn hình rộng, sau nội dung (chi tiết: DESIGN.md, “Side Ornaments”).
 - **Nét bút lông**: gạch chân tiêu đề, khung highlight — SVG path vẽ dần (DrawSVG).
 - **Khoảng cách**: bước cơ sở 4px. Lề trang `gutter` 16–48px, nhịp giữa section `section` 64–160px (cả hai fluid theo viewport 320–1440px). Khung lưới tối đa 1440px, cột chữ đọc dài tối đa 672px.
 - **Bo góc**: 4px (input), 12px (thẻ), 999px (chip). Bóng đổ ấm, mềm: `0 1px 0 rgb(28 24 20 / .04), 0 12px 32px -12px rgb(120 60 30 / .18)`.

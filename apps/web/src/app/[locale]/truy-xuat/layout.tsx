@@ -2,6 +2,7 @@ import type { AbstractIntlMessages } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { ExtraMessages } from '@/components/extra-messages';
+import { SideOrnaments } from '@/components/shell/side-ornaments';
 import { LazyAssistantWidget } from '@/features/assistant/assistant-widget-lazy';
 import { pickMessages, TRACE_MESSAGE_PATHS } from '@/lib/public-messages';
 
@@ -13,7 +14,10 @@ export default async function TraceLayout({ children }: { children: ReactNode })
   const extra = pickMessages(await getMessages(), TRACE_MESSAGE_PATHS) as AbstractIntlMessages;
   return (
     <>
-      <ExtraMessages messages={extra}>{children}</ExtraMessages>
+      <div className="relative">
+        <SideOrnaments measure="sheet" />
+        <ExtraMessages messages={extra}>{children}</ExtraMessages>
+      </div>
       <LazyAssistantWidget />
     </>
   );

@@ -1,12 +1,14 @@
 'use client';
 
+import { KeepTheme } from '@/components/keep-theme';
+
 /**
  * Error boundary of the root layout itself. It replaces the whole document, so it renders its own
  * `<html>` and `<body>` and cannot use the next-intl provider: the copy is static, in both languages.
  */
 export default function GlobalError({ reset }: { error: Error; reset: () => void }) {
   return (
-    <html lang="vi">
+    <html lang="vi" style={{ colorScheme: 'light dark' }}>
       <body
         style={{
           margin: 0,
@@ -19,6 +21,7 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
           padding: '24px',
         }}
       >
+        <KeepTheme />
         <main role="alert" style={{ maxWidth: '36rem' }}>
           <h1>Đã có trục trặc ở phía chúng tôi</h1>
           <p>Trang này chưa hiển thị được. Bạn hãy thử lại sau ít phút.</p>

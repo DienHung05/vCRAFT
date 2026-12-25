@@ -20,17 +20,23 @@ vi.mock('@marsidev/react-turnstile', async () => {
         onSuccess,
         onBeforeInteractive,
         onError,
+        options,
       }: {
         onSuccess: (token: string) => void;
         onBeforeInteractive: () => void;
         onError: () => void;
+        options: { theme: string };
       },
       ref,
     ) {
       useImperativeHandle(ref, () => ({ reset: () => undefined }));
       return (
         <>
-          <button type="button" onClick={() => onSuccess('turnstile-token')}>
+          <button
+            type="button"
+            data-widget-theme={options.theme}
+            onClick={() => onSuccess('turnstile-token')}
+          >
             fake-turnstile
           </button>
           <button type="button" onClick={onBeforeInteractive}>
@@ -60,6 +66,12 @@ beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', '1x00000000000000000000AA');
   signInWithPassword.mockReset();
   resetPasswordForEmail.mockReset();
+  // A light system.
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
   vi.stubGlobal('location', { ...window.location, assign: vi.fn() });
 });
 
@@ -163,5 +175,14 @@ describe('Turnstile on auth forms (GH#84)', () => {
         password: 'mat-khau-1',
       }),
     );
+  });
+
+  it("follows the viewer's own dark theme on a light system", async () => {
+    document.documentElement.dataset.theme = 'dark';
+    renderVi(<SignInForm next={null} />);
+    const widget = screen.getByText('fake-turnstile');
+    expect(widget.dataset.widgetTheme).toBe('dark');
+    delete document.documentElement.dataset.theme;
+    await waitFor(() => expect(widget.dataset.widgetTheme).toBe('light'));
   });
 });
