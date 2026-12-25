@@ -14,7 +14,7 @@ export default async function Layout({ children, params }: LayoutProps<'/[locale
   const extra = pickMessages(await getMessages(), AUTH_MESSAGE_PATHS) as AbstractIntlMessages;
   return (
     <ExtraMessages messages={extra}>
-      <PublicShell>
+      <PublicShell ornaments={false}>
         <KilnStage>{children}</KilnStage>
       </PublicShell>
     </ExtraMessages>

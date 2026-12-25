@@ -1,0 +1,167 @@
+/*
+ * Hoa lam in the empty side gutters (DESIGN.md, "Side ornaments"). The layer fills its `relative` host behind
+ * the content; each side sticks below the header while the page scrolls past, so long pages repeat nothing.
+ * The room beside the content decides what is drawn: nothing, a narrow chrysanthemum scroll, or the full
+ * lotus pond (left) and apricot branch (right). Each file is a mask painted in glaze, and only the one in use
+ * is downloaded.
+ */
+.side-ornaments {
+  /* Width of the content between the gutters: the editorial grid (90rem) without its padding. */
+  --side-measure: 84rem;
+  --side-room: calc((100% - var(--side-measure)) / 2);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  justify-content: space-between;
+  overflow: clip;
+  pointer-events: none;
+  container: side-wide / inline-size;
+}
+
+/* Reading and form columns (`max-w-prose-vn`, `max-w-3xl`) leave far more room. */
+main:has(> :is(.max-w-prose-vn, .max-w-3xl)):not(:has(> nav)) > .side-ornaments {
+  --side-measure: 42rem;
+  container-name: side-narrow;
+}
+
+/* A page that is itself an opaque sheet as wide as the grid (the QR trace notebook). */
+.side-ornaments[data-measure="sheet"] {
+  --side-measure: 90rem;
+  container-name: side-sheet;
+}
+
+.side-ornament {
+  display: none;
+  position: sticky;
+  top: 4rem;
+  height: calc(100svh - 4rem);
+  max-height: 100%;
+  background: var(--color-glaze);
+  mask-repeat: no-repeat;
+  opacity: var(--side-ornament-opacity);
+  animation: side-ornament-fade var(--duration-story) var(--ease-clay) both;
+}
+
+/* Narrow scroll, hung in the middle of the gutter and mirrored on the right. */
+@container side-wide (min-width: 91rem) {
+  .side-ornament {
+    --scroll: min(var(--side-room) - 1.25rem, 5.5rem);
+    display: block;
+    width: var(--scroll);
+    margin-inline: calc((var(--side-room) - var(--scroll)) / 2);
+    mask-image: url("/ornaments/chrysanthemum-scroll.webp");
+    mask-size: 100% auto;
+  }
+  .side-ornament[data-side="right"] {
+    transform: scaleX(-1);
+  }
+}
+@container side-narrow (min-width: 52rem) {
+  .side-ornament {
+    --scroll: min(var(--side-room) - 1.25rem, 5.5rem);
+    display: block;
+    width: var(--scroll);
+    margin-inline: calc((var(--side-room) - var(--scroll)) / 2);
+    mask-image: url("/ornaments/chrysanthemum-scroll.webp");
+    mask-size: 100% auto;
+  }
+  .side-ornament[data-side="right"] {
+    transform: scaleX(-1);
+  }
+}
+
+/* The pond grows up from the footer; the branch hangs down from the header. */
+@container side-wide (min-width: 106rem) {
+  .side-ornament {
+    display: block;
+    width: min(var(--side-room) - 1.5rem, 28rem);
+    margin-inline: 0;
+    mask-size: contain;
+  }
+  .side-ornament[data-side="left"] {
+    mask-image: url("/ornaments/lotus-pond.webp");
+    mask-position: left bottom;
+    animation-name: side-ornament-fade, side-ornament-rise;
+  }
+  .side-ornament[data-side="right"] {
+    transform: none;
+    mask-image: url("/ornaments/apricot-branch.webp");
+    mask-position: right top;
+    animation-name: side-ornament-fade, side-ornament-hang;
+  }
+}
+
+@container side-narrow (min-width: 66rem) {
+  .side-ornament {
+    display: block;
+    width: min(var(--side-room) - 1.5rem, 28rem);
+    margin-inline: 0;
+    mask-size: contain;
+  }
+  .side-ornament[data-side="left"] {
+    mask-image: url("/ornaments/lotus-pond.webp");
+    mask-position: left bottom;
+    animation-name: side-ornament-fade, side-ornament-rise;
+  }
+  .side-ornament[data-side="right"] {
+    transform: none;
+    mask-image: url("/ornaments/apricot-branch.webp");
+    mask-position: right top;
+    animation-name: side-ornament-fade, side-ornament-hang;
+  }
+}
+
+@container side-sheet (min-width: 112rem) {
+  .side-ornament {
+    display: block;
+    width: min(var(--side-room) - 1.5rem, 28rem);
+    margin-inline: 0;
+    mask-size: contain;
+  }
+  .side-ornament[data-side="left"] {
+    mask-image: url("/ornaments/lotus-pond.webp");
+    mask-position: left bottom;
+    animation-name: side-ornament-fade, side-ornament-rise;
+  }
+  .side-ornament[data-side="right"] {
+    transform: none;
+    mask-image: url("/ornaments/apricot-branch.webp");
+    mask-position: right top;
+    animation-name: side-ornament-fade, side-ornament-hang;
+  }
+}
+
+@keyframes side-ornament-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes side-ornament-rise {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes side-ornament-hang {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-ornaments .side-ornament {
+    animation-name: side-ornament-fade;
+  }
+}
+
+@media print {
+  .side-ornaments {
+    display: none;
+  }
+}

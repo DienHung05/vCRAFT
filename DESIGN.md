@@ -112,6 +112,7 @@ The sign-in family (sign in, sign up, forgot and reset password, invitation, hou
 - Warm, restrained motion shaped by clay, kiln, and spread
 - Kiln auth surface: glow, glazed tile and a stamped confirmation, only on the sign-in family
 - Hoa lam brush ornaments (cobalt, drawn on) as the one ornament that frames a tile
+- Hoa lam side ornaments that fill the empty gutters of wide screens, never the content
 
 ## Colors
 
@@ -239,6 +240,13 @@ The kiln tile keeps the 12px card corner and adds a 1px glaze rim: a gradient li
 - **Once per page:** The loading shell (`ornaments` off) leaves the ornaments out, so the draw-on is not replayed when the page arrives.
 - **Reduced motion:** The art is drawn in full and only fades in, over 150ms linear.
 
+### Side Ornaments (page gutters)
+- **Art:** Three original hoa lam drawings: a lotus pond with a dragonfly (left, growing up from the water), an apricot branch with two swallows (right, hanging from the header), and a narrow chrysanthemum scroll. `scripts/brand/make-side-ornaments.mjs` draws them into `apps/web/public/ornaments`; change the script, never the files.
+- **Placement:** `SideOrnaments` sits in `PublicShell` and on the QR trace page, behind the content. Each side sticks below the header while the page scrolls past. The sign-in family (its own scene) and the admin pages leave it out.
+- **Room decides the art:** With at least 56px beside the content the scroll hangs in the middle of each gutter; from about 176px the pond and the branch take over, up to 28rem wide. With less room nothing is drawn. Reading and form columns (`max-w-prose-vn`, `max-w-3xl`) count their own, wider gutters.
+- **Ink:** The files are masks painted in glaze at `--side-ornament-opacity` (0.5 light, 0.42 dark), quieter than the ornaments that frame a tile.
+- **Motion:** The pond rises and the branch hangs down once, over 900ms ease.clay. Reduced motion only fades.
+
 ### Feedback Vocabulary (kiln auth tile)
 The tile carries one `data-kiln-state` at a time (`firing`, `error`, `invalid`, `sealed`). The seal carries `data-kiln` for its mood (`hot`, `cool`). The button can carry `data-kiln="firing"`. The forms call four functions, fire, fail, seal and reset, and never touch the DOM themselves.
 
@@ -295,6 +303,7 @@ Concrete visual guardrails grounded in the incumbent implementation and docs/des
 - **Don't** add shadows beyond the warm lift token and the kiln state glows named above.
 - **Don't** put the kiln glow, ember dots or the glazed tile on any page outside the sign-in family.
 - **Don't** swap a button's background for its firing state; cross-fade the glow layer.
+- **Don't** let a side ornament reach under text or controls; it lives in the gutter only.
 - **Don't** replay the brush draw-on on the loading shell, or draw it for reduced motion.
 - **Don't** invent households, makers, prices, reviews, or certifications in visual examples.
 - **Don't** use loud marketplace patterns such as discount banners or flashing badges.

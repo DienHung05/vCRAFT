@@ -34,7 +34,16 @@ export function readStoredTheme(): Theme | null {
   }
 }
 
+/** The choice made in this tab, for browsers that block storage. */
+let chosenHere: Theme | null = null;
+
+/** The viewer's explicit choice, or null while the site follows the OS. */
+export function chosenTheme(): Theme | null {
+  return readStoredTheme() ?? chosenHere;
+}
+
 export function storeTheme(theme: Theme): void {
+  chosenHere = theme;
   try {
     localStorage.setItem(THEME_KEY, theme);
   } catch {
