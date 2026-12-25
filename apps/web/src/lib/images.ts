@@ -1,4 +1,4 @@
-import { sameOriginMediaUrl } from './deploy-config';
+import { isContentHashedVariant, sameOriginMediaUrl } from './deploy-config';
 
 /** One generated size of a public image, as the API returns it (`variants` in the public contracts). */
 export interface ImageVariant {
@@ -67,6 +67,17 @@ export function aboveTheFoldUrl(url: string): string {
   return sameOriginMediaUrl(url, process.env.NEXT_PUBLIC_SUPABASE_URL);
 }
 
+/**
+ * URL for an image that is not above the fold. A generated variant (named by its content hash) also goes through
+ * `/media-cache`: the CDN then serves it from a location near the visitor and the browser keeps it for a year.
+ * Measured through the Hong Kong edge (2026-12-25): 0.13 s, against 0.6 to 1.6 s from Storage. Other files stay on Storage,
+ * because the route only serves raster formats.
+ */
+export function cachedMediaUrl(url: string): string {
+  const mapped = aboveTheFoldUrl(url);
+  return isContentHashedVariant(mapped.split('/')) ? mapped : url;
+}
+
 interface ImageSource {
   type: 'image/avif' | 'image/webp';
   srcSet: string;
@@ -85,7 +96,7 @@ export function describeImageRequest({
   variants: readonly ImageVariant[] | undefined;
   eager?: boolean;
 }) {
-  const mapUrl = eager ? aboveTheFoldUrl : (url: string) => url;
+  const mapUrl = eager ? aboveTheFoldUrl : cachedMediaUrl;
   const { avif, webp, width, height } = buildResponsiveImage(variants, mapUrl);
   const sources: ImageSource[] = [];
   if (avif) sources.push({ type: 'image/avif', srcSet: avif });

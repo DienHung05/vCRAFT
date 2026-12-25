@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { ApiError, type StudioClient } from '@vcraft/api-client';
-import type { HouseholdDto } from '@vcraft/contracts';
+import type { HouseholdDto, WorkshopDto } from '@vcraft/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProfileEditor } from '@/features/studio/profile-editor';
 import { renderVi } from './render';
@@ -429,5 +429,67 @@ describe('AI story suggestion (FR-ART-08)', () => {
     fireEvent.click(button);
     expect(await screen.findByText(/chưa bật trên hệ thống này/)).toBeTruthy();
     expect(button.disabled).toBe(true);
+  });
+});
+
+describe('workshops (FR-ART-05)', () => {
+  const workshop = (id: string, name: string): WorkshopDto => ({
+    id: `00000000-0000-4000-8000-0000000000${id}`,
+    version: 1,
+    name,
+    address: 'Bát Tràng, Gia Lâm',
+    purpose: 'BOTH',
+    acceptsVisitors: false,
+    visitingInfo: null,
+    openingHours: null,
+    experience: null,
+    temporarilyClosed: false,
+    closureReason: null,
+    areaCode: null,
+    lat: null,
+    lng: null,
+  });
+  const showroom = workshop('b1', 'Phòng trưng bày');
+  const kiln = workshop('b2', 'Lò nung');
+  const withWorkshops = (...workshops: WorkshopDto[]) => ({
+    getHousehold: vi.fn(async () => ({ ...HOUSEHOLD, workshops })),
+  });
+  const shownNames = () =>
+    screen
+      .getAllByLabelText('Tên xưởng')
+      .filter((input) => !input.closest('[hidden]'))
+      .map((input) => (input as HTMLInputElement).value);
+
+  it('shows one form at a time and keeps unsaved edits when switching', async () => {
+    renderVi(<ProfileEditor client={fakeClient(withWorkshops(showroom, kiln))} />);
+    const pickKiln = await screen.findByRole('button', { name: 'Lò nung' });
+    expect(screen.getAllByLabelText('Tên xưởng')).toHaveLength(1);
+    expect(shownNames()).toEqual(['Phòng trưng bày']);
+
+    fireEvent.change(screen.getByLabelText('Tên xưởng'), { target: { value: 'Tên đang sửa' } });
+    fireEvent.click(pickKiln);
+    expect(pickKiln.getAttribute('aria-pressed')).toBe('true');
+    expect(shownNames()).toEqual(['Lò nung']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Phòng trưng bày' }));
+    expect(shownNames()).toEqual(['Tên đang sửa']);
+  });
+
+  it('opens the saved workshop after adding one', async () => {
+    const getHousehold = vi
+      .fn()
+      .mockResolvedValueOnce({ ...HOUSEHOLD, workshops: [showroom] })
+      .mockResolvedValue({ ...HOUSEHOLD, workshops: [showroom, kiln] });
+    const addWorkshop = vi.fn(async () => kiln);
+    renderVi(<ProfileEditor client={fakeClient({ getHousehold, addWorkshop })} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Thêm xưởng' }));
+    expect(shownNames()).toEqual(['']);
+    const form = screen
+      .getAllByLabelText('Tên xưởng')
+      .find((input) => !input.closest('[hidden]'))
+      ?.closest('div:not([class*="grid"])') as HTMLElement;
+    fireEvent.click(within(form).getByRole('button', { name: 'Lưu' }));
+    await waitFor(() => expect(shownNames()).toEqual(['Lò nung']));
+    expect(addWorkshop).toHaveBeenCalledTimes(1);
   });
 });

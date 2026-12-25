@@ -124,6 +124,20 @@ describe('<ImageSlot> priority image from Storage', () => {
     expect(lazy.querySelector('img')?.getAttribute('src')).toBe(`${storage}/640.webp`);
   });
 
+  it('serves a lazy image from the web origin when its name is a content hash', () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://ref.supabase.co');
+    const file = 'media/v/3b77c8a0/640-d52f53442820f8d7.webp';
+    const url = `https://ref.supabase.co/storage/v1/object/public/${file}`;
+    const hashed = photoFromUrl(url, 'Alt', [{ format: 'webp', width: 640, height: 360, url }]);
+    const { container } = renderVi(<ImageSlot alt="Alt" tint="#888" {...slotPhoto(hashed)} />);
+    const img = container.querySelector('img');
+    expect(img?.getAttribute('src')).toBe(`/media-cache/${file}`);
+    expect(img?.getAttribute('loading')).toBe('lazy');
+    expect(container.querySelector('source')?.getAttribute('srcset')).toBe(
+      `/media-cache/${file} 640w`,
+    );
+  });
+
   it('maps an in-viewport image eagerly without raising its fetch priority', () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://ref.supabase.co');
     const { container } = renderVi(

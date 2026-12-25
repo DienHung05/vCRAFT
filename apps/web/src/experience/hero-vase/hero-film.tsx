@@ -6,6 +6,8 @@ import { useRichMotion } from '@/experience/motion/use-motion';
 
 const START = '/films/hero-start.webp';
 const END = '/films/hero-end.webp';
+/** How long before the film ends the turning clip starts loading, so it does not compete with the film. */
+const TURN_LEAD_SECONDS = 6;
 
 /** Both encodings of a film: VP9 where it plays, H.264 for the rest. */
 export function FilmSources({ name }: { name: string }) {
@@ -44,6 +46,7 @@ export function HeroFilm({
   const [onScreen, setOnScreen] = useState(true);
   const [scene, setScene] = useState<'still' | 'story' | 'turn'>('still');
   const [finished, setFinished] = useState(false);
+  const [turnSoon, setTurnSoon] = useState(false);
 
   // Start by itself only where motion is welcome and data is not being saved, once the page has loaded.
   useEffect(() => {
@@ -127,7 +130,7 @@ export function HeroFilm({
             muted
             loop
             playsInline
-            preload={scene === 'still' ? 'none' : 'auto'}
+            preload={turnSoon || scene === 'turn' ? 'auto' : 'none'}
             aria-hidden="true"
             tabIndex={-1}
             className={layer}
@@ -142,6 +145,9 @@ export function HeroFilm({
             aria-hidden="true"
             tabIndex={-1}
             onPlaying={() => setScene('story')}
+            onTimeUpdate={({ currentTarget: { currentTime, duration } }) => {
+              if (duration - currentTime <= TURN_LEAD_SECONDS) setTurnSoon(true);
+            }}
             onEnded={() => setScene('turn')}
             className={cn(layer, scene !== 'story' && 'invisible')}
           >

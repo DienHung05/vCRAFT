@@ -85,6 +85,19 @@ export interface HeaderRule {
 }
 
 /**
+ * Browser cache for the large files in `public/`. Their names carry no content hash, so a replaced file shows up
+ * within a day. `/map` is left out on purpose: its worker must match the MapLibre version of the page.
+ */
+export function staticAssetHeaders(): HeaderRule[] {
+  return ['brand', 'films', 'images', 'mascots', 'models'].map((dir) => ({
+    source: `/${dir}/:path*`,
+    headers: [
+      { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+    ],
+  }));
+}
+
+/**
  * Header bảo mật cho mọi đường dẫn (tương đương khối `header` của routes.caddy và Caddyfile.prod).
  * HSTS chỉ có tác dụng trên HTTPS nên vô hại ở localhost.
  *

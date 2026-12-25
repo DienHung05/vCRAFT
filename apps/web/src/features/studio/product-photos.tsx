@@ -26,6 +26,7 @@ import { UploadList } from '@/features/media/upload-list';
 import { type UploadItem, UploadQueue } from '@/features/media/upload-queue';
 import { displayUrlOf, type MediaUpdate, useMediaWatch } from '@/features/media/use-media-watch';
 import { browserAccessToken } from '@/lib/api/live-session';
+import { cachedMediaUrl } from '@/lib/images';
 import { notify } from '@/lib/notify';
 import { thumbhashStyle } from '@/lib/thumbhash';
 import { inputClass } from './workshop-editor';
@@ -78,7 +79,12 @@ function SortablePhoto({
       >
         {photo.url ? (
           // biome-ignore lint/performance/noImgElement: URL của kho media đã là bản tối ưu.
-          <img src={photo.url} alt="" className="size-full object-cover" />
+          <img
+            src={cachedMediaUrl(photo.url)}
+            alt=""
+            loading="lazy"
+            className="size-full object-cover"
+          />
         ) : photo.status === 'FAILED' ? (
           <span
             role="alert"
