@@ -1,37 +1,14 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useSyncExternalStore } from 'react';
 import {
-  effectiveTheme,
   oppositeTheme,
-  parseTheme,
   storeTheme,
   type Theme,
   type ThemeWave,
   themeWaveOrigin,
 } from '@/lib/theme';
-
-const DARK_QUERY = '(prefers-color-scheme: dark)';
-
-/** Re-reads the theme when the OS preference or `<html data-theme>` changes. */
-function subscribe(onChange: () => void) {
-  const media = matchMedia(DARK_QUERY);
-  media.addEventListener('change', onChange);
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return () => {
-    media.removeEventListener('change', onChange);
-    observer.disconnect();
-  };
-}
-
-function currentTheme(): Theme {
-  return effectiveTheme(
-    parseTheme(document.documentElement.dataset.theme),
-    matchMedia(DARK_QUERY).matches,
-  );
-}
+import { currentTheme, useTheme } from '@/lib/use-theme';
 
 /** The running theme switch, so a second click finishes it before starting the next one. */
 let running: ViewTransition | null = null;
@@ -74,7 +51,7 @@ function applyTheme(next: Theme, wave: ThemeWave | null) {
 export function ThemeToggle() {
   const t = useTranslations('nav');
   // Unknown on the server; the generic label is replaced right after hydration.
-  const theme = useSyncExternalStore<Theme | null>(subscribe, currentTheme, () => null);
+  const theme = useTheme();
   const target = theme ? oppositeTheme(theme) : null;
   const label =
     target === 'dark' ? t('themeToDark') : target === 'light' ? t('themeToLight') : t('theme');

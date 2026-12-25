@@ -1,8 +1,9 @@
 'use client';
 
-import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
+import { Turnstile, type TurnstileInstance, type TurnstileProps } from '@marsidev/react-turnstile';
 import { useLocale } from 'next-intl';
-import { type ReactNode, useCallback, useRef } from 'react';
+import { type ReactNode, type Ref, useCallback, useRef } from 'react';
+import { useTheme } from '@/lib/use-theme';
 
 /**
  * Cloudflare Turnstile site key (FR-AUTH-07). Empty turns the CAPTCHA off, as in local development, unit
@@ -28,6 +29,15 @@ export interface Captcha {
   solve: () => Promise<CaptchaOptions | null>;
   /** A token is single-use: call after every attempt so the next one gets a fresh token. */
   reset: () => void;
+}
+
+/** The widget in the theme on screen: its own 'auto' follows the system, not the viewer's light/dark choice. */
+function ThemedTurnstile({
+  options,
+  ...props
+}: TurnstileProps & { ref?: Ref<TurnstileInstance | undefined> }) {
+  const theme = useTheme() ?? 'auto';
+  return <Turnstile {...props} options={{ ...options, theme }} />;
 }
 
 /**
@@ -70,10 +80,10 @@ export function useCaptcha(): Captcha {
 
   return {
     widget: siteKey ? (
-      <Turnstile
+      <ThemedTurnstile
         ref={ref}
         siteKey={siteKey}
-        options={{ language: locale, theme: 'auto', size: 'flexible' }}
+        options={{ language: locale, size: 'flexible' }}
         onSuccess={settle}
         // The widget shows its checkbox: only the person can go on from here.
         onBeforeInteractive={() => settle(null)}

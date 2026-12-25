@@ -187,6 +187,8 @@
   /* Hoa lam brush ornaments: ink and wash strength (lighter on the dark kiln so the blue does not glare). */
   --brush-ink-opacity: 0.82;
   --brush-wash-opacity: 0.24;
+  /* Hoa lam in the page gutters: quieter than an ornament that frames a tile, it sits beside reading text. */
+  --side-ornament-opacity: 0.5;
   /*
    * The noise is an alpha mask painted in `--color-ink` (ink grain on light paper, light dust on the
    * dark kiln). A mask, not a background image, so the browser never picks a 160px data-URI tile as the
@@ -286,6 +288,7 @@
     --shadow-warm: 0 1px 0 rgb(241 233 220 / 0.05), 0 12px 32px -12px rgb(0 0 0 / 0.55);
     --brush-ink-opacity: 0.64;
     --brush-wash-opacity: 0.17;
+    --side-ornament-opacity: 0.42;
   }
 }
 :root[data-theme="dark"] {
@@ -302,6 +305,7 @@
   --shadow-warm: 0 1px 0 rgb(241 233 220 / 0.05), 0 12px 32px -12px rgb(0 0 0 / 0.55);
   --brush-ink-opacity: 0.64;
   --brush-wash-opacity: 0.17;
+  --side-ornament-opacity: 0.42;
 }
 
 /*
