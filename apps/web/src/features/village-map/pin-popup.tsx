@@ -5,6 +5,7 @@ import { ProductFigure } from '@vcraft/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { craftLabel } from '@/features/catalog/craft-label';
 import { Link } from '@/i18n/navigation';
+import { cachedMediaUrl } from '@/lib/images';
 import { directionsUrl, pinOpenState } from './map-model';
 
 /** Dòng trạng thái mở cửa dùng chung cho popup và danh sách (FR-MAP-02). */
@@ -71,7 +72,7 @@ export function PinPopup({
       {pin.household.coverUrl ? (
         // biome-ignore lint/performance/noImgElement: ảnh bìa có thể là URL của kho media, không qua next/image.
         <img
-          src={pin.household.coverUrl}
+          src={cachedMediaUrl(pin.household.coverUrl)}
           alt=""
           className="aspect-[3/2] w-full rounded-input object-cover max-sm:aspect-[3/1]"
           loading="lazy"

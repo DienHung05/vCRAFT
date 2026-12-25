@@ -13,9 +13,9 @@ const IMMUTABLE = 'public, max-age=31536000, immutable';
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 
 /**
- * Serves a public Storage image from the page's own origin, backed by Next's data cache. Used for the
- * above-the-fold image only (`aboveTheFoldUrl`): it removes the handshake to the Storage origin and,
- * once cached, answers from this server instead of waiting on Storage, so the LCP paints sooner.
+ * Serves a public Storage image from the page's own origin, backed by the CDN and Next's data cache. Used for
+ * above-the-fold images (`aboveTheFoldUrl`) and every generated variant (`cachedMediaUrl`): it removes the
+ * handshake to the Storage origin and, once cached, answers without waiting on Storage.
  * Only raster images are returned, and only from the project's own public Storage.
  */
 export async function GET(

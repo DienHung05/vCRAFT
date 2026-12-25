@@ -36,6 +36,7 @@ import { prepareImage, sendMedia } from '@/features/media/prepare-image';
 import { UploadList } from '@/features/media/upload-list';
 import { type UploadItem, UploadQueue } from '@/features/media/upload-queue';
 import { browserAccessToken } from '@/lib/api/live-session';
+import { cachedMediaUrl } from '@/lib/images';
 import { notify } from '@/lib/notify';
 import { CraftFields } from './craft-fields';
 import { HouseholdGate } from './household-gate';
@@ -480,8 +481,9 @@ function TimelineSection({ household, client, reload }: SectionProps) {
                   {event.photo.url ? (
                     // biome-ignore lint/performance/noImgElement: URL của kho media đã là bản tối ưu.
                     <img
-                      src={event.photo.url}
+                      src={cachedMediaUrl(event.photo.url)}
                       alt=""
+                      loading="lazy"
                       className="aspect-square w-16 rounded-input object-cover"
                     />
                   ) : (
@@ -703,8 +705,9 @@ function CertificationSection({ household, client, reload }: SectionProps) {
                   {item.photo.url ? (
                     // biome-ignore lint/performance/noImgElement: URL của kho media đã là bản tối ưu.
                     <img
-                      src={item.photo.url}
+                      src={cachedMediaUrl(item.photo.url)}
                       alt=""
+                      loading="lazy"
                       className="aspect-square w-16 rounded-input object-cover"
                     />
                   ) : (
@@ -840,7 +843,12 @@ function SortableGalleryRow({
       </button>
       {row.url ? (
         // biome-ignore lint/performance/noImgElement: URL của kho media đã là bản tối ưu.
-        <img src={row.url} alt="" className="aspect-square w-24 rounded-input object-cover" />
+        <img
+          src={cachedMediaUrl(row.url)}
+          alt=""
+          loading="lazy"
+          className="aspect-square w-24 rounded-input object-cover"
+        />
       ) : (
         <span className="grid aspect-square w-24 place-items-center rounded-input bg-ink/8 p-1 text-center text-[0.7rem] text-ash">
           {t('processing')}
@@ -1081,28 +1089,77 @@ function CapacitySection({ household, client, reload }: SectionProps) {
   );
 }
 
-/** Hộ chưa có xưởng thì mở sẵn biểu mẫu; đã có thì thêm khi cần. Lưu xong xưởng hiện ở danh sách trên. */
-function NewWorkshop({ household, client, reload }: SectionProps) {
+const NEW_WORKSHOP = 'new';
+
+/**
+ * One form at a time (FR-ART-05): a household can have several places (a showroom and a kiln), and full forms
+ * stacked on top of each other read as a duplicated section. A form stays mounted once opened, so switching keeps
+ * unsaved edits; a form that was never opened loads no map. Without any workshop the empty form is open.
+ */
+function WorkshopsSection({ household, client, reload }: SectionProps) {
   const t = useTranslations('studio.profile');
-  const [adding, setAdding] = useState(false);
-  if (!adding && household.workshops.length > 0) {
-    return (
-      <div>
-        <Button type="button" variant="secondary" onClick={() => setAdding(true)}>
-          {t('addWorkshop')}
-        </Button>
-      </div>
-    );
-  }
+  const { workshops } = household;
+  const first = workshops[0]?.id ?? NEW_WORKSHOP;
+  const [selected, setSelected] = useState(first);
+  const [opened, setOpened] = useState<readonly string[]>([first]);
+  const open = (id: string) => {
+    setSelected(id);
+    setOpened((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  };
+  const adding = selected === NEW_WORKSHOP;
+
   return (
-    <WorkshopEditor
-      workshop={null}
-      client={client}
-      onSaved={async () => {
-        await reload();
-        setAdding(false);
-      }}
-    />
+    <section aria-labelledby="workshops-title" className="flex flex-col gap-4">
+      <h2 id="workshops-title" className="text-h3">
+        {t('workshop')}
+      </h2>
+      {workshops.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {workshops.length > 1 || adding
+            ? workshops.map((workshop) => (
+                <Button
+                  key={workshop.id}
+                  type="button"
+                  variant={workshop.id === selected ? 'primary' : 'secondary'}
+                  aria-pressed={workshop.id === selected}
+                  onClick={() => open(workshop.id)}
+                >
+                  {workshop.name}
+                </Button>
+              ))
+            : null}
+          <Button
+            type="button"
+            variant={adding ? 'primary' : 'secondary'}
+            aria-pressed={adding}
+            onClick={() => open(NEW_WORKSHOP)}
+          >
+            {t('addWorkshop')}
+          </Button>
+        </div>
+      ) : null}
+      {workshops
+        .filter((workshop) => opened.includes(workshop.id))
+        .map((workshop) => (
+          <div key={workshop.id} hidden={workshop.id !== selected}>
+            <WorkshopEditor workshop={workshop} client={client} onSaved={reload} />
+          </div>
+        ))}
+      {opened.includes(NEW_WORKSHOP) ? (
+        <div hidden={!adding}>
+          <WorkshopEditor
+            workshop={null}
+            client={client}
+            onSaved={async (saved) => {
+              await reload();
+              // Show the saved workshop, and start the next new one from an empty form.
+              setSelected(saved.id);
+              setOpened((ids) => [...ids.filter((id) => id !== NEW_WORKSHOP), saved.id]);
+            }}
+          />
+        </div>
+      ) : null}
+    </section>
   );
 }
 
@@ -1124,20 +1181,7 @@ export function ProfileEditor({ client }: { client?: StudioClient }) {
           <TimelineSection {...view} />
           <CertificationSection {...view} />
           <GallerySection {...view} />
-          <section aria-labelledby="workshops-title" className="flex flex-col gap-4">
-            <h2 id="workshops-title" className="text-h3">
-              {t('workshop')}
-            </h2>
-            {view.household.workshops.map((workshop) => (
-              <WorkshopEditor
-                key={workshop.id}
-                workshop={workshop}
-                client={view.client}
-                onSaved={view.reload}
-              />
-            ))}
-            <NewWorkshop {...view} />
-          </section>
+          <WorkshopsSection {...view} />
           <CapacitySection {...view} />
         </div>
       )}

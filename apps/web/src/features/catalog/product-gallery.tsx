@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { cachedMediaUrl } from '@/lib/images';
 import type { GallerySlide } from './view-models';
 
 const GalleryContext = createContext<((index: number) => void) | null>(null);
@@ -206,7 +207,7 @@ function Lightbox({
           {/* biome-ignore lint/a11y/useKeyWithClickEvents: the zoom button is the keyboard route */}
           {/* biome-ignore lint/performance/noImgElement: the photo is already a sized WebP from our storage */}
           <img
-            src={slide.src}
+            src={cachedMediaUrl(slide.src)}
             alt={slide.alt}
             draggable={false}
             onClick={(event) => {
