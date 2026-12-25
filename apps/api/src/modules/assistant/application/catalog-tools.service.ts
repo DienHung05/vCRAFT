@@ -1,4 +1,4 @@
-import { type FilterQuery, MikroORM } from '@mikro-orm/core';
+import { type FilterQuery, MikroORM, type QueryOrderMap } from '@mikro-orm/core';
 import { Injectable } from '@nestjs/common';
 import type { CitationDto } from '@vcraft/contracts';
 import { Household, Product, Workshop } from '@vcraft/database';
@@ -56,7 +56,9 @@ export class CatalogToolsService {
   constructor(private readonly orm: MikroORM) {}
 
   /**
-   * `search_catalog`: up to five published products for `query`, inside the price range named in `message`.
+   * `search_catalog`: up to five published products for `query`, inside the price range named in `message`,
+   * by price when the visitor asks for the cheapest or most expensive, otherwise newest first. The result says
+   * how many match in all, so the model never presents these five as the whole catalogue.
    * With no exact match it widens in steps (closest words, then any price) and says so in the result, so the
    * model never reports "nothing" when something close exists.
    */
@@ -65,30 +67,38 @@ export class CatalogToolsService {
     locale: 'vi' | 'en',
     message = query,
   ): Promise<ToolResult | null> {
-    const { terms, minPrice, maxPrice } = parseCatalogQuery(query, message);
+    const { terms, minPrice, maxPrice, sort } = parseCatalogQuery(query, message);
     const priced = minPrice !== undefined || maxPrice !== undefined;
-    if (terms.length === 0 && !priced) return null;
+    if (terms.length === 0 && !priced && !sort) return null;
     return withTimeout(async () => {
       const em = this.orm.em.fork();
+      const orderBy: QueryOrderMap<Product>[] = [
+        ...(sort ? [{ priceVnd: sort === 'cheapest' ? ('asc' as const) : ('desc' as const) }] : []),
+        { publishedAt: 'desc' },
+      ];
+      const filterOf = (
+        matching: FilterQuery<Product>[],
+        inRange = priced,
+      ): FilterQuery<Product> => ({
+        $and: [
+          { status: 'PUBLISHED', household: { status: 'APPROVED' } },
+          // A price of 0 means "on request", so it is never inside a range nor the cheapest.
+          ...(inRange
+            ? [{ priceVnd: { $gte: minPrice ?? 1, ...(maxPrice && { $lte: maxPrice }) } }]
+            : sort
+              ? [{ priceVnd: { $gte: 1 } }]
+              : []),
+          ...matching,
+        ],
+      });
       const find = (matching: FilterQuery<Product>[], limit: number, inRange = priced) =>
-        em.find(
-          Product,
-          {
-            $and: [
-              { status: 'PUBLISHED', household: { status: 'APPROVED' } },
-              // A price of 0 means "on request", so it is never inside a range.
-              ...(inRange
-                ? [{ priceVnd: { $gte: minPrice ?? 1, ...(maxPrice && { $lte: maxPrice }) } }]
-                : []),
-              ...matching,
-            ],
-          },
-          { populate: ['household'], orderBy: { publishedAt: 'desc' }, limit },
-        );
+        em.find(Product, filterOf(matching, inRange), { populate: ['household'], orderBy, limit });
       const like = terms.map((term) => ({ searchText: { $like: `%${term}%` } }));
 
       let note = '';
       let products = await find(like, LIMIT);
+      const total =
+        products.length < LIMIT ? products.length : await em.count(Product, filterOf(like));
       if (products.length === 0 && terms.length > 1) {
         const partial = await find([{ $or: like }], WIDE_LIMIT);
         const score = (p: Product) => terms.filter((t) => p.searchText?.includes(t)).length;
@@ -101,6 +111,14 @@ export class CatalogToolsService {
         note =
           'No matching product in the requested price range. The same products at other prices:\n';
       }
+      const order =
+        sort === 'cheapest'
+          ? 'cheapest first'
+          : sort === 'priciest'
+            ? 'most expensive first'
+            : 'newest first, not sorted by price';
+      if (!note && products.length > 0)
+        note = `${total} published product(s) match, ${products.length} shown, ${order}. Do not present a partial list as complete:\n`;
       const citations = products.map((p) => ({
         title: p.name,
         url: `${PATHS[locale].product}/${p.slug}`,

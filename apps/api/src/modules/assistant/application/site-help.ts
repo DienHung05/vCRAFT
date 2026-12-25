@@ -1,6 +1,11 @@
 import { foldVietnamese } from '@vcraft/utils';
 
 const TOPICS = [
+  // First, because these questions often also name who may see the data ("ban quản lý", "nghệ nhân").
+  [
+    /\b(privacy|personal (data|information)|my data|cookies?|quyen rieng tu|du lieu (ca nhan|cua (toi|minh|tui))|thong tin ca nhan)\b/,
+    'privacy',
+  ],
   [
     /\b(admin|administrator|moderation|duyet ho|dieu phoi|quan tri|ban quan ly|nhat ky he thong)\b/,
     'admin',
@@ -9,8 +14,10 @@ const TOPICS = [
     /\b(studio|household|ho san xuat|nghe nhan|production journal|nhat ky san xuat|dang ky ho)\b/,
     'household',
   ],
+  // After the household topic: registering a household also asks for these.
+  [/\b(cccd|can cuoc|citizen id|bao mat)\b/, 'privacy'],
   [
-    /\b(account|sign up|sign in|log in|password|privacy|profile|tai khoan|dang nhap|dang ky|mat khau|quyen rieng tu)\b/,
+    /\b(account|sign up|sign in|log in|password|profile|tai khoan|dang nhap|dang ky|mat khau)\b/,
     'accounts',
   ],
   [
@@ -26,8 +33,12 @@ const DESCRIPTIONS = {
     en: 'vCraft user guide, end-to-end overview and site map, guest, buyer, household representative, village administrator',
   },
   accounts: {
-    vi: 'Hướng dẫn tài khoản, đăng ký, đăng nhập, quên mật khẩu, phiên đăng nhập, hồ sơ, quyền riêng tư',
-    en: 'User guide accounts, sign up, sign in, password reset, sessions, profile, privacy',
+    vi: 'Hướng dẫn tài khoản, đăng ký, đăng nhập, quên mật khẩu, phiên đăng nhập, hồ sơ',
+    en: 'User guide accounts, sign up, sign in, password reset, sessions, profile',
+  },
+  privacy: {
+    vi: 'Chính sách quyền riêng tư, dữ liệu cá nhân được thu thập và dùng để làm gì, ai nhìn thấy, giữ bao lâu, rút lại sự đồng ý, tải về và xóa dữ liệu',
+    en: 'Privacy policy, what personal data is collected and used for, who can see it, how long it is kept, withdrawing consent, downloading and deleting data',
   },
   buyer: {
     vi: 'Hướng dẫn khách mua, yêu cầu báo giá, báo giá, đơn hàng, thanh toán, giao hàng và trạng thái',
@@ -64,6 +75,7 @@ function pageTopic(pagePath: string): Topic {
     )
   )
     return 'accounts';
+  if (/^\/(chinh-sach-quyen-rieng-tu|privacy-policy)(?:\/|$)/.test(path)) return 'privacy';
   if (/^\/(yeu-cau-bao-gia|quotes)(?:\/|$)/.test(path)) return 'buyer';
   if (/^\/(truy-xuat|trace)(?:\/|$)/.test(path)) return 'trace';
   if (/^\/(san-pham|products|nghe-nhan|artisans|ban-do|map)(?:\/|$)/.test(path)) return 'catalog';
