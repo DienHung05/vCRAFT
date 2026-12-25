@@ -78,17 +78,24 @@ describe('CatalogToolsService.searchCatalog', () => {
     household,
   });
 
-  /** Answers each `find` in turn and records its filter. */
+  /** Answers each `find` in turn and records its filter and order; `count` always says 12. */
   function searching(...answers: ReturnType<typeof item>[][]) {
     const filters: string[] = [];
+    const orders: unknown[] = [];
+    const counted: string[] = [];
     const em = {
-      find: async (_: unknown, where: unknown) => {
+      find: async (_: unknown, where: unknown, options: { orderBy: unknown }) => {
         filters.push(JSON.stringify(where));
+        orders.push(options.orderBy);
         return answers.shift() ?? [];
+      },
+      count: async (_: unknown, where: unknown) => {
+        counted.push(JSON.stringify(where));
+        return 12;
       },
     };
     const orm = { em: { fork: () => em } } as unknown as MikroORM;
-    return { filters, tools: new CatalogToolsService(orm) };
+    return { filters, orders, counted, tools: new CatalogToolsService(orm) };
   }
 
   it('filters by the price in the message instead of matching it as words', async () => {
@@ -108,6 +115,22 @@ describe('CatalogToolsService.searchCatalog', () => {
     const found = await tools.searchCatalog('bình hoa tím', 'vi');
     expect(found?.result).toMatch(/^No product matches every word/);
     expect(found?.citations.map((c) => c.title)).toEqual(['Bình']);
+  });
+
+  it('ranks by price for "cheapest", leaving out pieces priced on request', async () => {
+    const { tools, filters, orders } = searching([item('Chén', 50_000, 'chen')]);
+    const found = await tools.searchCatalog('món nào rẻ nhất', 'vi');
+    expect(orders[0]).toEqual([{ priceVnd: 'asc' }, { publishedAt: 'desc' }]);
+    expect(filters[0]).toContain('"priceVnd":{"$gte":1}');
+    expect(found?.result).toMatch(/^1 published product\(s\) match, 1 shown, cheapest first\./);
+  });
+
+  it('gives the real total when only the first five are shown', async () => {
+    const five = Array.from({ length: 5 }, (_, i) => item(`Bộ ${i}`, 900_000, `bo am ${i}`));
+    const { tools, filters, counted } = searching(five);
+    const found = await tools.searchCatalog('bộ ấm dưới 1 triệu', 'vi');
+    expect(found?.result).toMatch(/^12 published product\(s\) match, 5 shown, newest first/);
+    expect(counted).toEqual(filters);
   });
 
   it('says so when the piece exists only outside the price range', async () => {

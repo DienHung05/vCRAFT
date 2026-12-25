@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import {
   CHUNK_CHARS,
@@ -5,6 +6,7 @@ import {
   HashingEmbedder,
   InMemoryVectorStore,
   indexDocument,
+  ingestKnowledgeBase,
   OpenAiEmbedder,
   parseKbPage,
 } from '../src';
@@ -104,6 +106,24 @@ describe('parseKbPage', () => {
       title: 'Đặt hàng',
       text: 'Gửi yêu cầu báo giá.',
     });
+  });
+});
+
+describe('ingestKnowledgeBase', () => {
+  it('indexes every guide in both languages, the privacy guide included', async () => {
+    const store = new InMemoryVectorStore();
+    const replaced = vi.spyOn(store, 'replaceSource');
+    await ingestKnowledgeBase(
+      store,
+      new HashingEmbedder(),
+      fileURLToPath(new URL('../../../docs/assistant-kb', import.meta.url)),
+    );
+    const privacy = replaced.mock.calls
+      .flatMap(([, , chunks]) => chunks)
+      .filter((chunk) => chunk.sourceId.startsWith('privacy.'));
+    expect(new Set(privacy.map((chunk) => `${chunk.locale} ${chunk.url}`))).toEqual(
+      new Set(['vi /vi/chinh-sach-quyen-rieng-tu', 'en /en/privacy-policy']),
+    );
   });
 });
 
