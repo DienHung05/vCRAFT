@@ -6,7 +6,7 @@ import { AppError } from '../errors/app-error';
 const INCREMENT =
   "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]); end; return n";
 
-type Operation = 'sign-in' | 'sign-up' | 'availability';
+type Operation = 'sign-in' | 'sign-up' | 'availability' | 'checkout' | 'order-access';
 
 /**
  * Attempts per window. An account (or email) keeps a strict limit, which is what stops password guessing. The
@@ -17,6 +17,9 @@ const LIMITS: Record<Operation, { ttl: number; perIp: number; perAccount: number
   'sign-in': { ttl: 60, perIp: 300, perAccount: 15 },
   'sign-up': { ttl: 300, perIp: 150, perAccount: 5 },
   availability: { ttl: 60, perIp: 1_200, perAccount: 60 },
+  // Retail orders of guests (ADR-0030): per phone number when ordering, per order code when opening a receipt.
+  checkout: { ttl: 600, perIp: 600, perAccount: 10 },
+  'order-access': { ttl: 60, perIp: 3_000, perAccount: 90 },
 };
 
 /** How long one request waits for Redis to come back before it is refused. */

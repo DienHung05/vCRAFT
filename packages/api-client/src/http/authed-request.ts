@@ -21,6 +21,8 @@ export interface AuthedClientOptions {
   /** Cancels requests made by this client, for example when its owner unmounts. */
   signal?: AbortSignal;
   getAccessToken: () => Promise<string | null>;
+  /** Routes open to guests: without a session the request goes out unsigned instead of failing with a 401. */
+  guests?: boolean;
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
 }
 
@@ -34,6 +36,7 @@ export interface RequestOptions {
   version?: number;
   /** Sent as `Idempotency-Key` (BR-L5) so the API runs a retried state change once. */
   idempotencyKey?: string;
+  headers?: Record<string, string>;
 }
 
 /**
@@ -61,17 +64,19 @@ export function createAuthedRequest(
       form,
       version,
       idempotencyKey,
+      headers,
       signal = options.signal,
     }: RequestOptions = {},
   ): Promise<T> {
     const token = await options.getAccessToken();
-    if (!token) throw new ErrorType('AUTH_UNAUTHENTICATED', 401);
+    if (!token && !options.guests) throw new ErrorType('AUTH_UNAUTHENTICATED', 401);
     const response = await fetcher(`/api/v1${path}`, {
       method,
       cache: 'no-store',
       ...(signal ? { signal } : {}),
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
         ...(body !== undefined && !form ? { 'Content-Type': 'application/json' } : {}),
         ...(version !== undefined ? { 'If-Match': formatVersionTag(version) } : {}),
         ...(idempotencyKey !== undefined ? { 'Idempotency-Key': idempotencyKey } : {}),

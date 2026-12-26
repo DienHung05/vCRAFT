@@ -116,6 +116,18 @@ _Avoid_: Payout, allocation
 The first payment of an order, a fixed share of its price, which must be paid before production starts. The rest of the price is the balance.
 _Avoid_: Down payment, advance
 
+**Retail order / Đơn mua lẻ** ([ADR-0030](docs/adr/0030-retail-orders-from-the-cart.md)):
+Pieces with a listed price that a buyer, with or without an account, buys from the cart in one checkout. It has no quotation and no allocation.
+_Avoid_: Order (which follows a quotation), quotation request
+
+**Parcel / Kiện hàng** ([ADR-0030](docs/adr/0030-retail-orders-from-the-cart.md)):
+One household's part of a retail order, which that household accepts, packs and ships on its own.
+_Avoid_: Allocation, batch
+
+**Receipt / Biên nhận**:
+The page of a placed retail order: what was bought from whom, for whom, and what has been paid. It opens with its private link, the phone number of the order, or the buyer's account.
+_Avoid_: Invoice, tax document
+
 **Allocation / Phân bổ**:
 One household's specified share of an order, with its own quantity, agreed price, and completion date.
 _Avoid_: Production batch, contribution offer

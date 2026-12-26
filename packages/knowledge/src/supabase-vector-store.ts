@@ -1,5 +1,11 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { KnowledgeChunk, KnowledgeMatch, KnowledgeSource, VectorStore } from './types';
+import type {
+  KnowledgeChunk,
+  KnowledgeMatch,
+  KnowledgeSource,
+  StoredContent,
+  VectorStore,
+} from './types';
 
 interface MatchRow {
   source_type: KnowledgeSource;
@@ -14,7 +20,7 @@ interface MatchRow {
  * `knowledge_chunks` on the Supabase project's Postgres with pgvector (ADR-13). It uses the secret key,
  * so it runs only in the API and the worker; RLS denies `anon` and `authenticated` entirely.
  */
-export class SupabaseVectorStore implements VectorStore {
+export class SupabaseVectorStore implements VectorStore, StoredContent {
   private readonly client: SupabaseClient;
 
   constructor(url: string, secretKey: string) {
@@ -55,6 +61,20 @@ export class SupabaseVectorStore implements VectorStore {
       .eq('source_type', sourceType)
       .eq('source_id', sourceId);
     if (error) throw new Error(`knowledge delete failed: ${error.message}`);
+  }
+
+  async storedChunks(
+    sourceType: KnowledgeSource,
+    sourceId: string,
+  ): Promise<Pick<KnowledgeChunk, 'url' | 'title' | 'content'>[]> {
+    const { data, error } = await this.client
+      .from('knowledge_chunks')
+      .select('url, title, content')
+      .eq('source_type', sourceType)
+      .eq('source_id', sourceId)
+      .order('chunk_index');
+    if (error) throw new Error(`knowledge read failed: ${error.message}`);
+    return data ?? [];
   }
 
   async search(

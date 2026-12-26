@@ -5,5 +5,6 @@ export * from './map';
 export * from './payments';
 export * from './quotation';
 export * from './realtime/live-events';
+export * from './retail';
 export * from './studio';
 export * from './village-news';

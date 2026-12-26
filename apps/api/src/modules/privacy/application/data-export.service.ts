@@ -22,6 +22,8 @@ import {
   ProductFavourite,
   QuotationNotice,
   QuotationRequest,
+  RetailOrder,
+  RetailOrderItem,
   Workshop,
 } from '@vcraft/database';
 import { PRIVACY_POLICY_VERSION } from '@vcraft/domain';
@@ -214,6 +216,7 @@ export class DataExportService {
             createdAt: iso(payment.createdAt),
           }))
         : [],
+      retailOrders: await this.retailOrders(em, user.id),
       ratingsGiven: (
         await em.find(HouseholdRating, { raterId: user.id }, { orderBy: { createdAt: 'asc' } })
       ).map((rating) => ({
@@ -243,6 +246,44 @@ export class DataExportService {
       })),
       media: await this.media.exportOwned(user.id),
     };
+  }
+
+  /** Pieces the person bought from the cart (ADR-0030), with the delivery details they gave. */
+  private async retailOrders(em: EntityManager, buyerId: string) {
+    const orders = await em.find(RetailOrder, { buyerId }, { orderBy: { createdAt: 'asc' } });
+    const items = orders.length
+      ? await em.find(
+          RetailOrderItem,
+          { parcel: { order: { $in: orders } } },
+          { populate: ['parcel'] },
+        )
+      : [];
+    return orders.map((order) => ({
+      code: order.code,
+      status: order.status,
+      method: order.method,
+      totalVnd: order.totalVnd,
+      contactName: order.contactName,
+      contactPhone: order.contactPhone,
+      contactEmail: order.contactEmail ?? null,
+      addressLine: order.addressLine,
+      ward: order.ward,
+      province: order.province,
+      note: order.note ?? null,
+      policyVersion: order.consentPolicyVersion,
+      createdAt: iso(order.createdAt),
+      placedAt: iso(order.placedAt),
+      cancelledAt: iso(order.cancelledAt),
+      items: items
+        .filter((item) => item.parcel.order.id === order.id)
+        .map((item) => ({
+          productId: item.product.id,
+          name: item.name,
+          unitPriceVnd: item.unitPriceVnd,
+          quantity: item.quantity,
+          parcelStatus: item.parcel.status,
+        })),
+    }));
   }
 
   private async household(em: EntityManager, household: Household) {

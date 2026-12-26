@@ -28,6 +28,10 @@ import {
   QuotationRequest,
   queueExhibitionChange,
   queueKnowledgeChange,
+  RetailOrder,
+  RetailParcel,
+  RetailPayment,
+  scrubRetailOrder,
   UnappliedPayment,
   Workshop,
 } from '@vcraft/database';
@@ -49,6 +53,7 @@ export const ANONYMOUS_RATER_ID = '00000000-0000-0000-0000-000000000000';
 export const REDACTED_PAYMENT_EVENT = { redacted: true } as const;
 
 const ACTIVE_ALLOCATIONS = ['PROPOSED', 'CONFIRMED', 'IN_PROGRESS'] as const;
+const OPEN_PARCELS = ['NEW', 'PREPARING', 'SHIPPED'] as const;
 const OPEN_REQUESTS = ['SENT', 'BIDDING'] as const;
 
 /**
@@ -144,7 +149,15 @@ export class AccountDeletionService {
           status: { $in: [...ACTIVE_ALLOCATIONS] },
         })
       : 0;
-    if (buyerOrders + householdOrders > 0) {
+    // Retail orders still on their way hold the address the household ships to (ADR-0030).
+    const retailOrders = await em.count(RetailParcel, {
+      status: { $in: [...OPEN_PARCELS] },
+      $or: [
+        { order: { buyerId: user.id, status: { $in: ['AWAITING_PAYMENT', 'PLACED'] } } },
+        ...(household ? [{ household, order: { status: { $in: ['PLACED' as const] } } }] : []),
+      ],
+    });
+    if (buyerOrders + householdOrders + retailOrders > 0) {
       throw new AppError(
         'ACCOUNT_DELETION_ACTIVE_ORDERS',
         'finish or cancel the orders in progress, or ask the Management Board to cancel them',
@@ -183,6 +196,7 @@ export class AccountDeletionService {
       request.destination = REMOVED_ADDRESS;
     }
     await this.scrubPayments(em, requests);
+    await this.scrubRetailOrders(em, user.id);
     await this.anonymiseRatingsGiven(em, user.id);
     await this.removeInvitation(em, user);
   }
@@ -200,6 +214,22 @@ export class AccountDeletionService {
     if (payments.length > 0)
       for (const row of await em.find(UnappliedPayment, { payment: { $in: payments } }))
         if (row.raw) row.raw = { ...REDACTED_PAYMENT_EVENT };
+  }
+
+  /** Retail orders keep what was sold and for how much; who bought it and where it went are removed. */
+  private async scrubRetailOrders(em: EntityManager, buyerId: string): Promise<void> {
+    const orders = await em.find(RetailOrder, { buyerId });
+    if (orders.length === 0) return;
+    const payments = await em.find(RetailPayment, { order: { $in: orders } });
+    for (const order of orders) scrubRetailOrder(order);
+    for (const payment of payments) {
+      if (payment.rawLastEvent) payment.rawLastEvent = { ...REDACTED_PAYMENT_EVENT };
+      payment.refundNote = null;
+    }
+    for (const row of await em.find(UnappliedPayment, {
+      referenceCode: { $in: payments.map((payment) => payment.referenceCode) },
+    }))
+      if (row.raw) row.raw = { ...REDACTED_PAYMENT_EVENT };
   }
 
   /** The score stays for the household's average; the comment and the link to the author go. */

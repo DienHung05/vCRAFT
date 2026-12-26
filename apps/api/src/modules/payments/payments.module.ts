@@ -4,6 +4,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { DemoPaymentsService } from './application/demo-payments.service';
 import { PaymentProviderSyncService } from './application/payment-provider-sync.service';
 import { PaymentsService } from './application/payments.service';
+import { RetailSettlementService } from './application/retail-settlement.service';
 import { DemoGateway } from './gateways/demo.gateway';
 import { MomoGateway } from './gateways/momo.gateway';
 import { PAYMENT_HTTP, type PaymentHttp } from './gateways/payment-gateway';
@@ -30,6 +31,7 @@ const realHttp: PaymentHttp = (url, init) =>
   ],
   providers: [
     PaymentsService,
+    RetailSettlementService,
     PaymentProviderSyncService,
     DemoPaymentsService,
     DemoGateway,
@@ -38,7 +40,7 @@ const realHttp: PaymentHttp = (url, init) =>
     MomoGateway,
     { provide: PAYMENT_HTTP, useValue: realHttp },
   ],
-  exports: [PaymentsService],
+  exports: [PaymentsService, RetailSettlementService],
 })
 export class PaymentsModule implements OnModuleInit {
   private readonly logger = new Logger('Payments');

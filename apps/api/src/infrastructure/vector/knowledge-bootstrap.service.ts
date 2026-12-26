@@ -10,7 +10,14 @@ import {
 } from '@nestjs/common';
 import { Household, News, Product, publicDocuments } from '@vcraft/database';
 import type { Embedder, VectorStore } from '@vcraft/knowledge';
-import { InMemoryVectorStore, indexDocument, ingestKnowledgeBase } from '@vcraft/knowledge';
+import {
+  HashingEmbedder,
+  InMemoryVectorStore,
+  indexDocument,
+  ingestKnowledgeBase,
+  refreshKnowledgeBase,
+  SupabaseVectorStore,
+} from '@vcraft/knowledge';
 import { EMBEDDER, VECTOR_STORE } from './vector.tokens';
 
 /** `docs/assistant-kb`, found by walking up from this file (src or dist), or `ASSISTANT_KB_DIR`. */
@@ -26,8 +33,10 @@ function findKbDir(): string | null {
 
 /**
  * In memory mode the worker's index is another process, so the API fills its own `InMemoryVectorStore`
- * from the hand-written guides and the public content, in the background after startup. With pgvector
- * the worker owns the index and this does nothing.
+ * from the hand-written guides and the public content, in the background after startup. With pgvector the
+ * worker owns the public content; the deployed API only brings the guides in step with the files it was
+ * deployed with, so a guide edit goes live with the deploy. That runs on Render alone (`RENDER=true`, set by
+ * the platform): a developer's API may point at the same project with older files.
  */
 @Injectable()
 export class KnowledgeBootstrapService
@@ -47,8 +56,14 @@ export class KnowledgeBootstrapService
   ) {}
 
   onApplicationBootstrap(): void {
-    if (!(this.store instanceof InMemoryVectorStore)) return;
-    this.ready = this.load().catch((error: unknown) =>
+    const work =
+      this.store instanceof InMemoryVectorStore
+        ? this.load()
+        : process.env.RENDER === 'true'
+          ? this.refreshGuides()
+          : null;
+    if (!work) return;
+    this.ready = work.catch((error: unknown) =>
       this.logger.warn(`assistant knowledge load failed: ${String(error)}`),
     );
   }
@@ -62,6 +77,16 @@ export class KnowledgeBootstrapService
     });
     await Promise.race([this.ready, patience]);
     clearTimeout(timer);
+  }
+
+  private async refreshGuides(): Promise<void> {
+    // Hashed vectors (no OpenAI key) must never replace real embeddings.
+    if (!(this.store instanceof SupabaseVectorStore) || this.embedder instanceof HashingEmbedder)
+      return;
+    const kbDir = findKbDir();
+    if (!kbDir) return this.logger.warn('docs/assistant-kb not found: guides not refreshed');
+    const replaced = await refreshKnowledgeBase(this.store, this.embedder, kbDir);
+    this.logger.log(`assistant guides refreshed: ${replaced.join(', ') || 'no changes'}`);
   }
 
   private async load(): Promise<void> {

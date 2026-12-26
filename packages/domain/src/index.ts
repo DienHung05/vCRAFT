@@ -11,6 +11,7 @@
  * - notification/ Loại thông báo in-app, người nhận theo vai trò và trang đích
  * - payment/    Thanh toán đơn hàng (ADR-0021): máy trạng thái, tiền cọc 30 %, mã tham chiếu, VietQR
  * - privacy/      Mục đích và phiên bản chính sách của sự đồng ý xử lý dữ liệu cá nhân (NFR-SEC-07)
+ * - retail/       Đơn mua lẻ từ giỏ hàng (ADR-0030): trạng thái đơn và kiện hàng, giới hạn, mã đơn
  * - village/      Ranh giới xã Bát Tràng (GeoJSON tĩnh) và kiểm tra điểm trong đa giác
  * - shared/     DomainError, Result, helper máy trạng thái; (sau này) Money, GeoPoint, OpeningHours
  */
@@ -25,6 +26,7 @@ export * from './news';
 export * from './notification';
 export * from './payment';
 export * from './privacy';
+export * from './retail';
 export * from './rfq';
 export * from './shared';
 export * from './village';

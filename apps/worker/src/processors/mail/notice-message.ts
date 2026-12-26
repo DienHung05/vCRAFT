@@ -142,6 +142,22 @@ const COPY: Record<NotificationType, { subject: string; body: string }> = {
     subject: 'Khoản thanh toán đã được hoàn lại',
     body: 'Ban quản lý đã đánh dấu hoàn lại một khoản thanh toán của đơn hàng. Xem lý do trong trang đơn hàng.',
   },
+  RETAIL_ORDER_PLACED: {
+    subject: 'Hộ của bạn có đơn mua lẻ mới',
+    body: 'Khách vừa đặt mua sản phẩm của hộ. Mở Studio để xem địa chỉ giao và xác nhận đơn.',
+  },
+  RETAIL_PARCEL_UPDATED: {
+    subject: 'Đơn mua của bạn có cập nhật mới',
+    body: 'Hộ làm gốm vừa cập nhật tình trạng giao hàng của đơn bạn đã mua.',
+  },
+  RETAIL_ORDER_CANCELLED: {
+    subject: 'Một đơn mua lẻ đã bị hủy',
+    body: 'Đơn mua lẻ, hoặc một phần của đơn, vừa bị hủy. Mở đơn để xem chi tiết và lý do.',
+  },
+  RETAIL_REFUND_DUE: {
+    subject: 'Đơn mua lẻ đã hủy có tiền cần hoàn',
+    body: 'Khách đã thanh toán trực tuyến cho một đơn mua lẻ vừa bị hủy. Hãy hoàn tiền và ghi nhận trong trang Đơn mua lẻ.',
+  },
   NEWS_PUBLISHED: {
     subject: 'Ban quản lý vừa đăng một tin quan trọng',
     body: 'Ban quản lý làng nghề vừa đăng một tin quan trọng dành cho các hộ.',
@@ -156,6 +172,9 @@ const PAGE_PATH: Record<NotificationTargetPage, string> = {
   ADMIN_PAYMENTS: 'admin/thanh-toan',
   ADMIN_HOUSEHOLD_REVIEW: 'admin/duyet-ho/{id}',
   STUDIO_APPLICATION: 'studio/ho-so',
+  BUYER_RETAIL_ORDERS: 'don-hang',
+  STUDIO_RETAIL: 'studio/don-mua-le',
+  ADMIN_RETAIL_ORDERS: 'admin/don-mua-le',
   NEWS_ARTICLE: 'tin-tuc/{id}',
 };
 

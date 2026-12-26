@@ -1,6 +1,8 @@
 import { Logo } from '@vcraft/ui';
+import { Menu } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { LazyAccountMenu } from '@/features/auth/account-menu-lazy';
+import { CartLink } from '@/features/cart/cart-link';
 import { CommandPalette } from '@/features/catalog/command-palette';
 import { SearchBox } from '@/features/catalog/search-box';
 import { SearchPaletteButton } from '@/features/catalog/search-palette-button';
@@ -30,14 +32,14 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-ink/8 border-b bg-paper/85 backdrop-blur-md">
       <HeaderRoleProvider>
-        <div className="mx-auto flex h-16 max-w-editorial items-center justify-between gap-3 px-gutter sm:gap-4">
+        <div className="mx-auto flex h-16 max-w-editorial items-center justify-between gap-2 px-gutter sm:gap-4">
           <Link href="/" aria-label={t('home')} className="shrink-0">
             <Logo size={30} />
           </Link>
           <nav aria-label={t('label')} className="relative hidden lg:block">
             <RoleNavLinks items={items} brush />
           </nav>
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-0.5 sm:gap-2">
             {/* Search: inline from xl; a toggle with a popover from md to xl; a button for the palette below md. */}
             <SearchPaletteButton className="md:hidden" />
             <CommandPalette />
@@ -65,7 +67,18 @@ export async function SiteHeader() {
             </div>
             <LazyNotificationBell />
             <LazyAccountMenu compact />
-            <Disclosure className="lg:hidden" summary={t('menu')}>
+            <CartLink />
+            {/* On phones the word gives way to the icon, so the row fits 360px next to the cart. */}
+            <Disclosure
+              className="lg:hidden"
+              summaryClassName="max-sm:size-9 max-sm:px-0"
+              summary={
+                <>
+                  <Menu aria-hidden className="size-5 sm:hidden" />
+                  <span className="max-sm:sr-only">{t('menu')}</span>
+                </>
+              }
+            >
               <nav
                 aria-label={t('label')}
                 className="absolute right-0 mt-2 w-56 rounded-card bg-surface p-2 shadow-warm ring-1 ring-ink/8"

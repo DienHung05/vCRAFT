@@ -40,6 +40,7 @@ export function AdminNav() {
   const onProgress = pathname.startsWith('/admin/tien-do');
   const onAudit = pathname.startsWith('/admin/nhat-ky');
   const onPayments = pathname.startsWith('/admin/thanh-toan');
+  const onRetail = pathname.startsWith('/admin/don-mua-le');
   const onNews = pathname.startsWith('/admin/tin-tuc');
   const onAccounts = pathname.startsWith('/admin/nguoi-dung');
 
@@ -89,6 +90,15 @@ export function AdminNav() {
             className={linkClass(onProgress)}
           >
             {t('progress')}
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="/admin/don-mua-le"
+            aria-current={onRetail ? 'page' : undefined}
+            className={linkClass(onRetail)}
+          >
+            {t('retail')}
           </Link>
         </li>
         <li>

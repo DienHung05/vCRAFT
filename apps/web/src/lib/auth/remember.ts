@@ -57,3 +57,23 @@ export function setRememberPreference(remember: boolean): void {
 export function clearRememberPreference(): void {
   setRememberPreference(true);
 }
+
+/** `PasswordCredential` of the Credential Management API; Chromium only, so not in the DOM typings. */
+type PasswordCredentialConstructor = new (data: { id: string; password: string }) => Credential;
+
+/**
+ * Asks the browser's own password manager to keep the password after a sign-in that worked. vCraft never
+ * stores it. Browsers without the API (Safari, Firefox) offer to save it by themselves, from the fields'
+ * `autocomplete`. Not awaited: a declined prompt or an error must not hold up the sign-in.
+ */
+export function offerToSavePassword(identifier: string, password: string): void {
+  try {
+    const { PasswordCredential } = window as { PasswordCredential?: PasswordCredentialConstructor };
+    if (!PasswordCredential || !navigator.credentials) return;
+    void navigator.credentials
+      .store(new PasswordCredential({ id: identifier, password }))
+      .catch(() => {});
+  } catch {
+    // The page is not in a secure context, or the browser refused: nothing to do.
+  }
+}

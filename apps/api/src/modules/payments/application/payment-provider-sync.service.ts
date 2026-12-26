@@ -1,6 +1,6 @@
 import { MikroORM } from '@mikro-orm/core';
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
-import { Payment } from '@vcraft/database';
+import { Payment, RetailPayment } from '@vcraft/database';
 import type { PaymentProvider } from '@vcraft/domain';
 import { paymentsConfig } from '../payments.config';
 import { LATE_MONEY_WINDOW_MS, PaymentsService } from './payments.service';
@@ -55,20 +55,32 @@ export class PaymentProviderSyncService implements OnModuleInit, OnModuleDestroy
       if (config.vnpay) providers.push('VNPAY');
       if (config.momo) providers.push('MOMO');
       if (providers.length === 0) return 0;
-      const due = await this.orm.em.fork().find(
-        Payment,
-        {
-          provider: { $in: providers },
-          $or: [
-            { status: 'PENDING', createdAt: { $lte: new Date(now.getTime() - MIN_AGE_MS) } },
-            {
-              status: 'EXPIRED',
-              expiresAt: { $gte: new Date(now.getTime() - LATE_MONEY_WINDOW_MS) },
-            },
-          ],
-        },
-        { orderBy: { createdAt: 'asc' }, limit: BATCH_SIZE, fields: ['id', 'referenceCode'] },
-      );
+      const open = {
+        provider: { $in: providers },
+        $or: [
+          {
+            status: 'PENDING' as const,
+            createdAt: { $lte: new Date(now.getTime() - MIN_AGE_MS) },
+          },
+          {
+            status: 'EXPIRED' as const,
+            expiresAt: { $gte: new Date(now.getTime() - LATE_MONEY_WINDOW_MS) },
+          },
+        ],
+      };
+      const em = this.orm.em.fork();
+      const due = [
+        ...(await em.find(Payment, open, {
+          orderBy: { createdAt: 'asc' },
+          limit: BATCH_SIZE,
+          fields: ['id', 'referenceCode'],
+        })),
+        ...(await em.find(RetailPayment, open, {
+          orderBy: { createdAt: 'asc' },
+          limit: BATCH_SIZE,
+          fields: ['id', 'referenceCode'],
+        })),
+      ];
       for (const payment of due) await this.payments.syncWithProvider(payment.referenceCode, now);
       return due.length;
     } catch (error) {

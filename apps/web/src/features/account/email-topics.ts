@@ -33,6 +33,10 @@ const TOPIC_OF: Record<NotificationTypeDto, EmailTopic> = {
   PAYMENT_REFUNDED: 'order',
   PAYMENT_UNAPPLIED: 'order',
   PAYMENT_REFUND_DUE: 'order',
+  RETAIL_ORDER_PLACED: 'order',
+  RETAIL_PARCEL_UPDATED: 'order',
+  RETAIL_ORDER_CANCELLED: 'order',
+  RETAIL_REFUND_DUE: 'order',
   NEWS_PUBLISHED: 'news',
 };
 

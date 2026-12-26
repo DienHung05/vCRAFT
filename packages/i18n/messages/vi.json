@@ -59,7 +59,10 @@
     "theme": "Đổi giao diện sáng/tối",
     "themeToDark": "Chuyển sang giao diện tối",
     "themeToLight": "Chuyển sang giao diện sáng",
-    "favourites": "Yêu thích"
+    "favourites": "Yêu thích",
+    "guide": "Hướng dẫn sử dụng",
+    "faq": "Hỏi đáp thường gặp",
+    "orders": "Đơn mua của tôi"
   },
   "indexPages": {
     "products": {
@@ -280,7 +283,6 @@
     "soldOut": "Đã hết hàng",
     "soldNote": "Món độc bản này đã có chủ. Bạn vẫn xem được hành trình làm ra nó.",
     "tags": "Thẻ sản phẩm",
-    "ctaRfq": "Gửi yêu cầu báo giá",
     "ctaWorkshop": "Xem xưởng của hộ",
     "journey": "Hành trình của món gốm",
     "journeySummary": "{count, plural, other {# mốc}} nhật ký, từ {from} đến {to}.",
@@ -324,11 +326,9 @@
     "verifiedSeal": "Ấn xác thực của vCraft",
     "integrity": {
       "householdVerified": "Hộ đã được BQL xác minh",
-      "match": "Mã này khớp với một sản phẩm của {household}.",
       "checkingTitle": "Đang kiểm tra nhật ký…",
       "checkingText": "Trình duyệt của bạn đang tự đối chiếu từng mốc.",
       "okTitle": "Nhật ký được giữ nguyên từ ngày ghi",
-      "okText": "Trình duyệt của bạn đã tự đối chiếu {count, plural, other {# mốc}} và tất cả đều khớp với lúc được ghi.",
       "brokenTitle": "Có dấu hiệu chỉnh sửa nhật ký",
       "brokenAt": "Mốc {n} ({stage}) không đạt kiểm tra.",
       "brokenLink": "Xem mốc {n}",
@@ -338,11 +338,7 @@
         "seq": "Số thứ tự các mốc bị đứt hoặc đảo chỗ."
       },
       "unavailableTitle": "Chưa kiểm được trên trình duyệt này",
-      "unavailableText": "Việc kiểm chứng cần mở trang qua HTTPS. Nhật ký bên dưới chưa được xác nhận là còn nguyên.",
-      "emptyTitle": "Chưa có nhật ký để kiểm",
-      "emptyText": "Sản phẩm này chưa có mốc sản xuất nào.",
-      "howTitle": "Kiểm chứng thế nào?",
-      "sentence": "Mỗi mốc được niêm phong ngay khi ghi và gắn với mốc liền trước. Trình duyệt của bạn tự tính lại các niêm phong này, nên chỗ nào bị sửa, xóa hay đảo thứ tự đều lộ ra. Điều đó không chứng minh các công đoạn đã diễn ra đúng như ghi, cũng không chứng minh ai đã tự tay làm ra món đồ."
+      "emptyTitle": "Chưa có nhật ký để kiểm"
     },
     "scans": "{count, plural, other {# lượt quét}}",
     "timelineTitle": "Hành trình qua lửa",
@@ -732,7 +728,8 @@
       "pending": "{count} hồ sơ đang chờ duyệt",
       "progress": "Tiến độ đơn",
       "users": "Tài khoản",
-      "payments": "Thanh toán"
+      "payments": "Thanh toán",
+      "retail": "Đơn mua lẻ"
     },
     "accounts": {
       "title": "Tài khoản",
@@ -1474,6 +1471,30 @@
       "cancel": "Hủy",
       "reallocated": "Đã chia lại. Các hộ nhận được thông báo.",
       "reallocateFailed": "Chưa chia lại được. Bạn tải lại trang rồi thử lại."
+    },
+    "retail": {
+      "title": "Đơn mua lẻ",
+      "lead": "Đơn khách mua trực tiếp từ trang sản phẩm, và những khoản cần hoàn lại.",
+      "filters": "Lọc đơn",
+      "status": "Trạng thái",
+      "all": "Tất cả",
+      "refundDue": "Cần hoàn tiền",
+      "loading": "Đang tải đơn mua lẻ",
+      "failed": "Chưa tải được đơn mua lẻ.",
+      "signIn": "Đăng nhập bằng tài khoản quản trị để xem đơn.",
+      "empty": "Không có đơn nào khớp",
+      "emptyHint": "Đổi bộ lọc để xem các đơn khác.",
+      "more": "Xem thêm",
+      "pieces": "{count, plural, other {# món}}",
+      "owed": "Cần hoàn {amount}",
+      "refund": "Đã hoàn tiền",
+      "refundTitle": "Ghi nhận đã hoàn {amount}?",
+      "refundText": "Chỉ ghi nhận sau khi bạn đã chuyển tiền cho khách ngoài hệ thống. Khách thấy khoản này trên biên nhận.",
+      "refundNote": "Mã giao dịch hoặc ghi chú",
+      "refundShort": "Ghi chú cần ít nhất 3 ký tự.",
+      "back": "Quay lại",
+      "refundDone": "Đã ghi nhận hoàn tiền.",
+      "refundFailed": "Chưa ghi nhận được. Bạn thử lại sau ít phút."
     }
   },
   "exhibition": {
@@ -1603,7 +1624,8 @@
     "retry": "Thử lại",
     "kind": {
       "DEPOSIT": "Đặt cọc",
-      "BALANCE": "Phần còn lại"
+      "BALANCE": "Phần còn lại",
+      "RETAIL": "Mua lẻ"
     },
     "method": {
       "SEPAY_TRANSFER": "Chuyển khoản ngân hàng (VietQR)",
@@ -1884,7 +1906,11 @@
       "PAYMENT_REFUNDED": "Một khoản thanh toán của đơn hàng đã được đánh dấu hoàn lại.",
       "PAYMENT_UNAPPLIED": "Có khoản tiền về không khớp khoản thanh toán nào, cần hoàn lại hoặc xử lý thủ công.",
       "PAYMENT_REFUND_DUE": "Đơn hàng đã hủy có khoản thanh toán cần hoàn lại.",
-      "NEWS_PUBLISHED": "Ban quản lý vừa đăng một tin quan trọng."
+      "NEWS_PUBLISHED": "Ban quản lý vừa đăng một tin quan trọng.",
+      "RETAIL_ORDER_PLACED": "Có đơn mua lẻ mới cho hộ của bạn.",
+      "RETAIL_PARCEL_UPDATED": "Đơn mua của bạn có cập nhật giao hàng.",
+      "RETAIL_ORDER_CANCELLED": "Một đơn mua lẻ đã bị hủy.",
+      "RETAIL_REFUND_DUE": "Một đơn mua lẻ đã hủy cần hoàn tiền."
     }
   },
   "account": {
@@ -2214,7 +2240,7 @@
       "lead": "Vào vCraft để theo dõi yêu cầu báo giá, hoặc quản lý hồ sơ hộ của bạn.",
       "submit": "Đăng nhập",
       "submitting": "Đang đăng nhập…",
-      "remember": "Ghi nhớ đăng nhập",
+      "remember": "Ghi nhớ đăng nhập và mật khẩu",
       "forgot": "Quên mật khẩu?",
       "noAccount": "Chưa có tài khoản?",
       "registerLink": "Đăng ký làm khách",
@@ -2225,7 +2251,8 @@
       "needSignIn": "Bạn cần đăng nhập để vào trang này.",
       "notice": {
         "linkInvalid": "Liên kết xác minh đã hết hạn hoặc đã được dùng. Đăng nhập nếu bạn đã xác minh, hoặc đăng ký lại để nhận thư mới."
-      }
+      },
+      "rememberHint": "Trình duyệt sẽ hỏi để lưu mật khẩu. Đừng chọn trên máy dùng chung."
     },
     "register": {
       "title": "Đăng ký tài khoản khách",
@@ -2941,6 +2968,53 @@
       "details": "Xem thông báo",
       "areaPromptText": "Hãy chọn khu vực cho xưởng để chỉ nhận thông báo cắt điện của khu vực mình. Hiện bạn nhận mọi thông báo.",
       "areaPromptLink": "Chọn khu vực của xưởng"
+    },
+    "retail": {
+      "title": "Đơn mua lẻ",
+      "lead": "Khách đặt mua trực tiếp từ trang sản phẩm. Gọi khách để thống nhất phí và ngày giao trước khi gửi.",
+      "open": "Cần làm",
+      "closed": "Đã xong",
+      "tabs": "Lọc đơn",
+      "loading": "Đang tải đơn mua lẻ",
+      "failed": "Chưa tải được đơn mua lẻ.",
+      "signIn": "Đăng nhập bằng tài khoản của hộ để xem đơn.",
+      "empty": "Chưa có đơn nào cần làm",
+      "emptyHint": "Khi khách bấm Mua, đơn hiện ở đây và bạn nhận được thông báo.",
+      "emptyClosed": "Chưa có đơn nào đã xong",
+      "products": "Xem sản phẩm của hộ",
+      "more": "Xem thêm",
+      "placedAt": "Đặt lúc {time}",
+      "collect": "Thu {amount} khi giao",
+      "paid": "Khách đã trả {amount}",
+      "call": "Gọi {phone}",
+      "address": "Giao tới",
+      "note": "Khách nhắn",
+      "accept": "Nhận đơn",
+      "ship": "Đã gửi hàng",
+      "deliver": "Đã giao",
+      "cancel": "Hủy",
+      "working": "Đang lưu…",
+      "shipTitle": "Đã gửi đơn {code}?",
+      "shipNote": "Đơn vị vận chuyển, mã vận đơn",
+      "shipHint": "Khách thấy dòng này trên biên nhận. Để trống nếu hộ tự giao.",
+      "cancelTitle": "Hủy đơn {code}?",
+      "cancelReason": "Lý do hủy",
+      "cancelHint": "Khách sẽ đọc được lý do này. Số lượng tự trả lại kho.",
+      "cancelShort": "Ghi lý do ít nhất 3 ký tự.",
+      "back": "Quay lại",
+      "done": {
+        "ACCEPT": "Đã nhận đơn.",
+        "SHIP": "Đã báo khách là hàng đang giao.",
+        "DELIVER": "Đã ghi nhận giao hàng xong.",
+        "CANCEL": "Đã hủy đơn và báo cho khách."
+      },
+      "stale": "Đơn vừa thay đổi. Danh sách đã được tải lại, bạn xem rồi thử tiếp.",
+      "actionFailed": "Chưa lưu được. Bạn thử lại sau ít phút."
+    },
+    "orderTabs": {
+      "label": "Loại đơn hàng",
+      "bulk": "Số lượng lớn",
+      "retail": "Mua lẻ"
     }
   },
   "media": {
@@ -2980,7 +3054,7 @@
   "privacy": {
     "title": "Chính sách quyền riêng tư",
     "lead": "Bạn giao cho vCraft những thông tin cá nhân nào, để làm gì, ai nhìn thấy chúng và bạn làm chủ chúng ra sao. Trang này viết ngắn gọn để đọc được trên điện thoại.",
-    "updated": "Cập nhật lần cuối: 24/12/2026",
+    "updated": "Cập nhật lần cuối: 26/12/2026",
     "toc": "Nội dung trang",
     "backToTop": "Về đầu trang",
     "sections": {
@@ -2995,30 +3069,32 @@
           "account": "Tài khoản: email, họ tên và vai trò. Mật khẩu do Supabase Auth băm và lưu; vCraft không đọc được mật khẩu của bạn.",
           "household": "Đăng ký hộ nghệ nhân: thông tin người đại diện, số căn cước công dân, ảnh giấy tờ (CCCD, xác nhận cư trú), địa chỉ và vị trí xưởng, ảnh xưởng.",
           "quote": "Yêu cầu báo giá: nội dung đơn hàng, ngân sách, địa chỉ nhận hàng và thông tin liên hệ gắn với tài khoản của bạn.",
+          "retail": "Đơn mua lẻ: họ tên, số điện thoại, địa chỉ nhận hàng, email và ghi chú nếu bạn điền, món đã mua và cách thanh toán. Bạn mua được mà không cần tài khoản. vCraft không nhận số thẻ hay mật khẩu ngân hàng; thanh toán trực tuyến diễn ra ở nhà cung cấp.",
           "usage": "Thông báo, lựa chọn email, các sự đồng ý bạn đã đưa ra (nội dung, phiên bản chính sách, thời điểm) và nhật ký các thao tác quản trị.",
           "technical": "Dữ liệu kỹ thuật: địa chỉ IP chỉ lưu dạng băm có muối; nhật ký hệ thống không chứa mật khẩu, mã thông báo hay số CCCD."
         }
       },
       "purpose": {
         "title": "Chúng tôi dùng dữ liệu để làm gì",
-        "text": "Tạo và bảo vệ tài khoản; xác minh và duyệt hộ nghệ nhân; gửi, nhận và điều phối yêu cầu báo giá, chào giá, đơn hàng; gửi các thông báo bạn đã chọn; phòng chống gian lận và giữ an toàn hệ thống. Chúng tôi không bán dữ liệu của bạn và không dùng nó để quảng cáo."
+        "text": "Tạo và bảo vệ tài khoản; xác minh và duyệt hộ nghệ nhân; gửi, nhận và điều phối yêu cầu báo giá, chào giá, đơn hàng; giao các món bạn mua lẻ và hoàn tiền khi cần; gửi các thông báo bạn đã chọn; phòng chống gian lận và giữ an toàn hệ thống. Chúng tôi không bán dữ liệu của bạn và không dùng nó để quảng cáo."
       },
       "basis": {
         "title": "Cơ sở xử lý: sự đồng ý của bạn",
-        "text": "Chúng tôi xử lý dữ liệu cá nhân dựa trên sự đồng ý của bạn theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân. Bạn đồng ý bằng cách tích vào ô xác nhận khi đăng ký, đăng ký hộ nghệ nhân hoặc gửi yêu cầu báo giá. Bạn có thể rút lại sự đồng ý bất cứ lúc nào; việc rút lại không ảnh hưởng đến phần dữ liệu đã được xử lý trước đó. Mỗi sự đồng ý được ghi lại: bạn đồng ý điều gì, theo phiên bản chính sách nào và vào lúc nào."
+        "text": "Chúng tôi xử lý dữ liệu cá nhân dựa trên sự đồng ý của bạn theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân. Bạn đồng ý bằng cách tích vào ô xác nhận khi đăng ký, đăng ký hộ nghệ nhân, gửi yêu cầu báo giá hoặc đặt mua. Bạn có thể rút lại sự đồng ý bất cứ lúc nào; việc rút lại không ảnh hưởng đến phần dữ liệu đã được xử lý trước đó. Mỗi sự đồng ý được ghi lại: bạn đồng ý điều gì, theo phiên bản chính sách nào và vào lúc nào."
       },
       "sharing": {
         "title": "Ai nhìn thấy dữ liệu của bạn",
         "items": {
           "documents": "Ảnh giấy tờ xác minh nằm trong kho riêng tư; chỉ quản trị viên xem được, qua liên kết ký có hạn 5 phút. Số CCCD được mã hóa ở mức trường: bạn chỉ thấy dạng che, quản trị viên chỉ xem số đầy đủ khi bấm xem trong lúc duyệt hồ sơ, và mỗi lần xem đều được ghi vào nhật ký kiểm toán.",
           "quote": "Mọi hộ đã được duyệt thấy bản tóm tắt ẩn danh của yêu cầu báo giá: nhóm hàng, số lượng và các thời hạn. Nội dung đầy đủ chỉ hiện với hộ được mời, hộ đã gửi chào giá và, khi bạn nhờ điều phối, Ban quản lý. Giá chào của một hộ không hiện cho hộ khác.",
+          "retail": "Thông tin nhận hàng của đơn mua lẻ chỉ hiện với các hộ có hàng trong đơn và Ban quản lý. Người có liên kết riêng của đơn, hoặc biết cả mã đơn và số điện thoại đã đặt, xem được biên nhận.",
           "hosting": "Nhà cung cấp hạ tầng (Supabase cho xác thực, cơ sở dữ liệu và lưu trữ tệp; dịch vụ gửi email) xử lý dữ liệu thay mặt chúng tôi.",
           "public": "Thông tin công khai của hộ đã được duyệt (tên hộ, câu chuyện, sản phẩm, vị trí phòng trưng bày) hiển thị cho mọi người."
         }
       },
       "retention": {
         "title": "Chúng tôi giữ dữ liệu bao lâu",
-        "text": "Trong thời gian tài khoản còn hoạt động. Khi bạn tự xóa tài khoản trong trang Tài khoản, email, họ tên, các sự đồng ý, thông báo, lựa chọn email và mọi tệp bạn đã tải lên (kể cả ảnh giấy tờ) bị xóa; hồ sơ hộ, xưởng, người làm và tin của hộ được gỡ bỏ. Đơn hàng, chào giá và nhật ký sản xuất của sản phẩm vẫn được giữ, không còn gắn với tên bạn, vì người khác dựa vào những bản ghi đó; địa chỉ nhận hàng ở các yêu cầu cũ bị xóa. Tài khoản còn đơn hàng đang thực hiện chưa thể xóa cho tới khi đơn xong hoặc Ban quản lý hủy đơn. Lịch sử đăng nhập được giữ 12 tháng và bản ghi lượt quét QR được giữ 24 tháng, sau đó tự động xóa."
+        "text": "Trong thời gian tài khoản còn hoạt động. Khi bạn tự xóa tài khoản trong trang Tài khoản, email, họ tên, các sự đồng ý, thông báo, lựa chọn email và mọi tệp bạn đã tải lên (kể cả ảnh giấy tờ) bị xóa; hồ sơ hộ, xưởng, người làm và tin của hộ được gỡ bỏ. Đơn hàng, chào giá và nhật ký sản xuất của sản phẩm vẫn được giữ, không còn gắn với tên bạn, vì người khác dựa vào những bản ghi đó; địa chỉ nhận hàng ở các yêu cầu cũ bị xóa. Tài khoản còn đơn hàng đang thực hiện chưa thể xóa cho tới khi đơn xong hoặc Ban quản lý hủy đơn. Tên, số điện thoại, email, địa chỉ và ghi chú của đơn mua lẻ bị xóa 24 tháng sau khi đơn kết thúc, hoặc ngay khi bạn xóa tài khoản đã đặt đơn. Lịch sử đăng nhập được giữ 12 tháng và bản ghi lượt quét QR được giữ 24 tháng, sau đó tự động xóa."
       },
       "security": {
         "title": "Chúng tôi bảo vệ dữ liệu thế nào",
@@ -3026,11 +3102,11 @@
       },
       "cookies": {
         "title": "Cookie",
-        "text": "Chúng tôi chỉ dùng cookie cần thiết cho phiên đăng nhập và ngôn ngữ giao diện, không dùng cookie quảng cáo. Biểu mẫu đăng nhập và đăng ký có thể tải Cloudflare Turnstile để chặn tự động hóa."
+        "text": "Chúng tôi chỉ dùng cookie cần thiết cho phiên đăng nhập và ngôn ngữ giao diện, không dùng cookie quảng cáo. Giỏ hàng và liên kết tới các đơn bạn đã đặt nằm trong bộ nhớ của trình duyệt này. Biểu mẫu đăng nhập và đăng ký có thể tải Cloudflare Turnstile để chặn tự động hóa."
       },
       "rights": {
         "title": "Quyền của bạn",
-        "text": "Bạn có quyền được biết, truy cập, chỉnh sửa, tải về, hạn chế, phản đối, rút lại sự đồng ý và yêu cầu xóa dữ liệu cá nhân của mình, cũng như khiếu nại. Bạn tự sửa thông tin ngay trong trang Tài khoản và Studio, tự tải toàn bộ dữ liệu về và tự xóa tài khoản ngay trong <account>trang Tài khoản</account>. Với các yêu cầu khác, hoặc khi chưa tự xóa được (ví dụ còn đơn hàng đang thực hiện), hãy gửi yêu cầu tới Ban quản lý qua <contact>kênh liên hệ của Ban quản lý làng nghề</contact>."
+        "text": "Bạn có quyền được biết, truy cập, chỉnh sửa, tải về, hạn chế, phản đối, rút lại sự đồng ý và yêu cầu xóa dữ liệu cá nhân của mình, cũng như khiếu nại. Bạn tự sửa thông tin ngay trong trang Tài khoản và Studio, tự tải toàn bộ dữ liệu về và tự xóa tài khoản ngay trong <account>trang Tài khoản</account>. Với các yêu cầu khác, hoặc khi chưa tự xóa được (ví dụ còn đơn hàng đang thực hiện), hoặc bạn đã mua mà không có tài khoản, hãy gửi yêu cầu tới Ban quản lý qua <contact>kênh liên hệ của Ban quản lý làng nghề</contact>."
       },
       "changes": {
         "title": "Khi chính sách thay đổi",
@@ -3044,7 +3120,8 @@
         "account": "email và họ tên của tôi để tạo và quản lý tài khoản",
         "household": "thông tin cá nhân, số CCCD và ảnh giấy tờ của tôi để xác minh hộ nghệ nhân",
         "quote": "địa chỉ nhận hàng và thông tin liên hệ của tôi để gửi yêu cầu báo giá tới các hộ",
-        "artisan": "tên và ảnh của nghệ nhân để hiển thị công khai trên trang hộ (tôi đã được nghệ nhân đồng ý)"
+        "artisan": "tên và ảnh của nghệ nhân để hiển thị công khai trên trang hộ (tôi đã được nghệ nhân đồng ý)",
+        "retail": "họ tên, số điện thoại, địa chỉ và email (nếu có) của tôi để giao đơn hàng này"
       }
     },
     "account": {
@@ -3053,7 +3130,7 @@
       "link": "Đọc Chính sách quyền riêng tư",
       "download": {
         "title": "Tải dữ liệu của bạn",
-        "text": "Một tệp JSON gồm thông tin tài khoản, hồ sơ hộ hoặc các yêu cầu báo giá của bạn, thông báo, các sự đồng ý và liên kết tới những tệp bạn đã tải lên. Liên kết tới ảnh giấy tờ hết hạn sau 5 phút.",
+        "text": "Một tệp JSON gồm thông tin tài khoản, hồ sơ hộ hoặc các yêu cầu báo giá và đơn mua lẻ của bạn, thông báo, các sự đồng ý và liên kết tới những tệp bạn đã tải lên. Liên kết tới ảnh giấy tờ hết hạn sau 5 phút.",
         "button": "Tải dữ liệu của tôi",
         "working": "Đang chuẩn bị…",
         "done": "Đã tải xuống tệp dữ liệu của bạn.",
@@ -3173,20 +3250,53 @@
       "DISABLED": "Cáo đang nghỉ. Bạn xem trang Hỏi đáp hoặc gửi yêu cầu báo giá nhé."
     },
     "quick": {
-      "home": [
-        "Bát Tràng có gì đặc biệt?",
-        "Đặt hàng số lượng lớn thế nào?",
-        "Xưởng nào đang mở cửa?"
-      ],
+      "home": ["Hướng dẫn sử dụng vCraft", "Xưởng nào đang mở cửa?", "Bát Tràng có gì đặc biệt?"],
       "catalog": ["Gợi ý quà tặng gốm", "Men lam khác men rạn thế nào?", "Có bình hút lộc không?"],
+      "product": [
+        "Mua món này thế nào?",
+        "Phí giao hàng bao nhiêu?",
+        "Dùng trong lò vi sóng được không?"
+      ],
+      "artisans": [
+        "Có những hộ nghệ nhân nào?",
+        "Tham quan xưởng thế nào?",
+        "Hộ được xác minh ra sao?"
+      ],
       "map": ["Xưởng nào đang mở cửa?", "Đi Bát Tràng bằng gì?", "Thời tiết Bát Tràng hôm nay?"],
+      "news": ["Tin mới của làng có gì?", "Giá đất sét hôm nay thế nào?", "Khi nào làng cúp điện?"],
       "trace": ["Mã QR này cho biết gì?", "Món này do ai làm?", "Làm sao biết hàng thật?"],
+      "cart": [
+        "Thanh toán bằng cách nào?",
+        "Phí giao hàng bao nhiêu?",
+        "Có cần tài khoản để mua không?"
+      ],
+      "orders": ["Khi nào tôi nhận được hàng?", "Hủy đơn mua thế nào?", "Hàng bị vỡ thì làm sao?"],
       "quote": [
         "Yêu cầu báo giá gồm những gì?",
         "Bao lâu thì có báo giá?",
         "Có in logo lên gốm không?"
       ],
-      "other": ["vCraft là gì?", "Đặt hàng số lượng lớn thế nào?", "Bát Tràng có gì đặc biệt?"]
+      "help": [
+        "Mua một vài món thế nào?",
+        "Đặt hàng số lượng lớn thế nào?",
+        "Liên hệ ai khi cần giúp?"
+      ],
+      "household": [
+        "Đăng ký hộ cần giấy tờ gì?",
+        "Đăng sản phẩm thế nào?",
+        "Xử lý đơn mua lẻ thế nào?"
+      ],
+      "admin": [
+        "Duyệt hồ sơ hộ thế nào?",
+        "Điều phối báo giá ra sao?",
+        "Hoàn tiền đơn mua lẻ thế nào?"
+      ],
+      "account": [
+        "Quên mật khẩu thì làm sao?",
+        "Chưa nhận được thư xác minh?",
+        "Đăng ký hộ nghệ nhân ở đâu?"
+      ],
+      "other": ["Hướng dẫn sử dụng vCraft", "Hỏi đáp thường gặp", "Đặt hàng số lượng lớn thế nào?"]
     },
     "thoughts": [
       "Bát Tràng làm gốm từ thế kỷ 14…",
@@ -3220,5 +3330,249 @@
       "Thợ giỏi chuốt được bình cao cả mét…",
       "Cáo đang lục tìm trong kho gốm…"
     ]
+  },
+  "cart": {
+    "label": "Giỏ hàng",
+    "labelCount": "Giỏ hàng, {count, plural, other {# món}}",
+    "buy": "Mua",
+    "add": "Thêm vào giỏ hàng",
+    "added": "Đã thêm vào giỏ hàng",
+    "view": "Xem giỏ hàng",
+    "askQuote": "Hỏi giá hộ làm gốm",
+    "quantity": "Số lượng",
+    "decrease": "Bớt một: {name}",
+    "increase": "Thêm một: {name}",
+    "allInCart": "Bạn đã có đủ số lượng còn lại của món này trong giỏ.",
+    "failed": "Trình duyệt chưa lưu được giỏ hàng. Bạn vẫn có thể bấm Mua để đặt ngay món này.",
+    "title": "Giỏ hàng",
+    "lead": "Hàng chỉ được giữ cho bạn khi bạn xác nhận đặt.",
+    "loading": "Đang tải giỏ hàng",
+    "loadFailed": "Chưa tải được giỏ hàng.",
+    "empty": "Giỏ hàng đang trống",
+    "emptyHint": "Chọn một món gốm bạn thích, rồi bấm “Thêm vào giỏ hàng”.",
+    "browse": "Xem sản phẩm",
+    "from": "Hàng của {household}",
+    "remove": "Bỏ {name} khỏi giỏ",
+    "removeShort": "Bỏ khỏi giỏ",
+    "removed": "Đã bỏ {name} khỏi giỏ.",
+    "undo": "Hoàn tác",
+    "each": "{price} mỗi cái",
+    "left": "Chỉ còn {count}",
+    "gone": "Món này không còn bán.",
+    "goneCount": "{count, plural, other {# món}} không còn bán và không tính vào đơn.",
+    "clearGone": "Bỏ các món này",
+    "summary": "Tóm tắt đơn",
+    "subtotal": "Tiền hàng",
+    "pieces": "{count, plural, other {# cái}}",
+    "shipping": "Phí giao hàng",
+    "shippingLater": "Hộ sẽ gọi báo",
+    "shippingNote": "Hộ làm gốm gọi cho bạn để thống nhất phí và ngày giao trước khi gửi.",
+    "parcels": "Hàng từ {count, plural, other {# hộ}}, mỗi hộ gửi một kiện riêng.",
+    "total": "Tổng tiền hàng",
+    "checkout": "Đặt hàng",
+    "continue": "Xem thêm sản phẩm",
+    "bulk": "Cần hơn {max} cái một món? <link>Gửi yêu cầu báo giá</link> để có giá tốt hơn."
+  },
+  "checkout": {
+    "title": "Đặt hàng",
+    "stepsLabel": "Các bước đặt hàng",
+    "stepOf": "Bước {current}/{total}: {label}",
+    "steps": {
+      "contact": "Thông tin nhận hàng",
+      "method": "Phương thức thanh toán",
+      "confirm": "Xác nhận thanh toán",
+      "receipt": "Biên nhận"
+    },
+    "nothing": "Chưa có món nào để đặt",
+    "nothingHint": "Các món đã chọn không còn bán, hoặc giỏ hàng đang trống.",
+    "toCart": "Về giỏ hàng",
+    "contact": {
+      "lead": "Hộ làm gốm dùng thông tin này để gọi và gửi hàng cho bạn. Bạn không cần tài khoản.",
+      "name": "Họ và tên người nhận",
+      "phone": "Số điện thoại",
+      "phoneHint": "Hộ sẽ gọi số này để hẹn ngày giao.",
+      "email": "Email",
+      "emailHint": "Để vCraft gửi bản sao biên nhận khi có thể.",
+      "province": "Tỉnh, thành phố",
+      "provincePick": "Chọn tỉnh, thành phố",
+      "ward": "Phường, xã",
+      "wardPick": "Chọn phường, xã",
+      "wardFirst": "Chọn tỉnh, thành phố trước",
+      "addressLine": "Địa chỉ cụ thể",
+      "addressPlaceholder": "Số nhà, tên đường, thôn hoặc tòa nhà",
+      "note": "Ghi chú cho hộ làm gốm",
+      "notePlaceholder": "Ví dụ: gói làm quà, giao giờ hành chính",
+      "optional": "không bắt buộc",
+      "errors": {
+        "name": "Nhập họ tên người nhận.",
+        "phone": "Nhập số điện thoại Việt Nam, ví dụ 0912 345 678.",
+        "email": "Email này chưa đúng. Sửa lại hoặc để trống.",
+        "province": "Chọn tỉnh hoặc thành phố.",
+        "ward": "Chọn phường hoặc xã.",
+        "addressLine": "Ghi số nhà, tên đường hoặc thôn.",
+        "note": "Ghi chú dài quá 500 ký tự."
+      },
+      "next": "Chọn cách thanh toán"
+    },
+    "method": {
+      "lead": "Chọn cách bạn muốn trả tiền hàng.",
+      "loading": "Đang tải các cách thanh toán",
+      "loadFailed": "Chưa tải được các cách thanh toán.",
+      "hint": {
+        "COD": "Trả tiền cho người giao khi bạn nhận được hàng.",
+        "SEPAY_TRANSFER": "Quét mã VietQR bằng ứng dụng ngân hàng. Đơn được xác nhận khi tiền về.",
+        "VNPAY": "Thẻ ATM nội địa, thẻ quốc tế, Internet Banking hoặc VNPAY-QR.",
+        "MOMO": "Trả bằng ví MoMo trên điện thoại."
+      },
+      "below": "Cần đơn từ {min}",
+      "above": "Chỉ nhận đơn đến {max}",
+      "demo": "Thanh toán trực tuyến đang ở chế độ diễn tập: không có tiền thật được chuyển.",
+      "demoBadge": "Diễn tập",
+      "hold": "Nếu trả trực tuyến, vCraft giữ hàng cho bạn {minutes} phút để thanh toán.",
+      "next": "Xem lại và xác nhận"
+    },
+    "confirm": {
+      "lead": "Kiểm tra lại lần cuối trước khi đặt.",
+      "shipTo": "Giao tới",
+      "payBy": "Thanh toán bằng",
+      "items": "Món hàng",
+      "edit": "Sửa",
+      "editContact": "Sửa thông tin nhận hàng",
+      "editMethod": "Sửa cách thanh toán",
+      "submitCod": "Xác nhận đặt hàng",
+      "submitOnline": "Đặt hàng và thanh toán",
+      "submitting": "Đang đặt hàng…"
+    },
+    "back": "Quay lại",
+    "summary": "Đơn của bạn",
+    "showSummary": "Xem đơn của bạn"
+  },
+  "retail": {
+    "method": {
+      "COD": "Trả tiền khi nhận hàng (COD)",
+      "SEPAY_TRANSFER": "Chuyển khoản ngân hàng (VietQR)",
+      "VNPAY": "VNPay",
+      "MOMO": "Ví MoMo"
+    },
+    "status": {
+      "AWAITING_PAYMENT": "Chờ thanh toán",
+      "PLACED": "Đã đặt",
+      "CANCELLED": "Đã hủy",
+      "EXPIRED": "Hết hạn"
+    },
+    "parcel": {
+      "NEW": "Chờ hộ xác nhận",
+      "PREPARING": "Đang chuẩn bị",
+      "SHIPPED": "Đang giao",
+      "DELIVERED": "Đã giao",
+      "CANCELLED": "Đã hủy"
+    },
+    "errors": {
+      "RETAIL_OUT_OF_STOCK": "Có món vừa hết hoặc không còn đủ số lượng. Giỏ hàng đã được cập nhật, bạn xem lại rồi đặt tiếp nhé.",
+      "RETAIL_PRICE_CHANGED": "Giá của một món vừa thay đổi. Bạn xem lại tổng tiền rồi xác nhận nhé.",
+      "RETAIL_TOO_MANY_OPEN_ORDERS": "Số điện thoại này đang có nhiều đơn chưa hoàn tất. Hãy thanh toán hoặc hủy bớt đơn cũ rồi đặt lại.",
+      "RETAIL_ORDER_CLOSED": "Đơn này đã đóng nên không thay đổi được nữa.",
+      "PAYMENT_METHOD_UNAVAILABLE": "Cách thanh toán này hiện không dùng được. Bạn chọn cách khác nhé.",
+      "PAYMENT_AMOUNT_OUT_OF_RANGE": "Số tiền này nằm ngoài hạn mức của cách thanh toán đã chọn. Bạn chọn cách khác nhé.",
+      "SERVICE_UNAVAILABLE": "Nhà cung cấp thanh toán chưa phản hồi. Bạn thử lại hoặc chọn cách khác.",
+      "RATE_LIMITED": "Bạn thao tác hơi nhanh. Đợi vài phút rồi thử lại nhé.",
+      "default": "Chưa thực hiện được. Kiểm tra kết nối mạng rồi thử lại; đơn sẽ không bị đặt hai lần."
+    },
+    "order": {
+      "title": "Biên nhận",
+      "titleOrder": "Thông tin đơn",
+      "loading": "Đang tải đơn hàng",
+      "loadFailed": "Chưa tải được đơn hàng.",
+      "code": "Mã đơn",
+      "copyCode": "Sao chép mã đơn",
+      "orderedAt": "Đặt lúc",
+      "method": "Thanh toán",
+      "contact": "Người nhận",
+      "note": "Ghi chú",
+      "items": "Món hàng",
+      "total": "Tổng tiền hàng",
+      "shippingNote": "Chưa gồm phí giao hàng. Hộ làm gốm gọi cho bạn để thống nhất trước khi gửi.",
+      "thanks": "Cảm ơn bạn, đơn đã được đặt",
+      "thanksCod": "Các hộ làm gốm đã nhận được đơn. Bạn trả {total} khi nhận hàng.",
+      "thanksPaid": "vCraft đã nhận được tiền và báo cho các hộ làm gốm.",
+      "thanksDemo": "Khoản thanh toán diễn tập đã được xác nhận. Không có tiền thật được chuyển.",
+      "emailed": "Bản sao biên nhận sẽ được gửi tới {email} khi dịch vụ thư hoạt động. Hãy lưu trang này để chắc chắn.",
+      "placed": "Đơn mua của bạn",
+      "awaiting": "Thanh toán để hoàn tất đơn",
+      "awaitingHint": "vCraft giữ hàng cho bạn đến {time}.",
+      "timeLeft": "Còn {time}",
+      "cancelled": "Đơn đã hủy",
+      "expired": "Đơn đã hết hạn",
+      "expiredHint": "Chưa nhận được tiền trong thời gian giữ hàng nên các món đã được bày bán lại.",
+      "reason": "Lý do: {reason}",
+      "paid": "Đã thanh toán",
+      "paidAt": "Đã thanh toán lúc {time}",
+      "payOnDelivery": "Trả khi nhận hàng",
+      "refundDue": "Ban quản lý sẽ hoàn lại {amount} cho bạn.",
+      "refunded": "Đã hoàn lại {amount}.",
+      "payFailed": "Lần thanh toán vừa rồi chưa thành công. Hàng vẫn được giữ, bạn thử lại hoặc chọn cách khác.",
+      "retryPay": "Thanh toán lại",
+      "changeMethod": "Chọn cách thanh toán khác",
+      "switchTo": "Chuyển sang cách này",
+      "demo": "Diễn tập",
+      "demoNote": "Đơn này dùng thanh toán diễn tập, không phải chứng từ thanh toán.",
+      "print": "In hoặc lưu PDF",
+      "copyLink": "Sao chép liên kết riêng",
+      "linkCopied": "Đã sao chép liên kết. Ai có liên kết này đều xem được đơn.",
+      "cancel": "Hủy đơn",
+      "cancelTitle": "Hủy đơn này?",
+      "cancelText": "Hàng sẽ được bày bán lại ngay. Việc hủy không hoàn tác được.",
+      "cancelRefund": "Ban quản lý sẽ hoàn lại số tiền bạn đã trả.",
+      "keep": "Giữ đơn",
+      "cancelDone": "Đã hủy đơn.",
+      "more": "Xem thêm sản phẩm",
+      "all": "Tất cả đơn của tôi",
+      "nextTitle": "Tiếp theo",
+      "next1": "Hộ làm gốm gọi tới {phone} để thống nhất phí và ngày giao.",
+      "next2": "Hộ đóng gói và gửi hàng; tình trạng cập nhật ngay trên trang này.",
+      "next3": "Nhận hàng, mở kiểm tra và quét mã QR để xem ai đã làm ra món đồ.",
+      "shipped": "Giao hàng: {note}",
+      "trace": "Xem nguồn gốc",
+      "unlockTitle": "Xem đơn {code}",
+      "unlockText": "Nhập số điện thoại đã dùng khi đặt để mở biên nhận.",
+      "phone": "Số điện thoại đã đặt",
+      "unlock": "Mở biên nhận",
+      "unlocking": "Đang mở…",
+      "unlockWrong": "Mã đơn và số điện thoại này không khớp. Bạn kiểm tra lại nhé."
+    },
+    "list": {
+      "title": "Đơn mua của tôi",
+      "lead": "Các món gốm bạn đã mua trên vCraft.",
+      "loading": "Đang tải các đơn mua",
+      "loadFailed": "Chưa tải được các đơn mua.",
+      "empty": "Chưa có đơn mua nào",
+      "emptyHint": "Đơn đặt trên thiết bị này hoặc bằng tài khoản của bạn sẽ hiện ở đây.",
+      "more": "Xem thêm đơn cũ",
+      "pieces": "{count, plural, other {# món}}",
+      "open": "Xem đơn {code}",
+      "findTitle": "Tìm đơn đã đặt",
+      "findText": "Đặt trên thiết bị khác? Nhập mã đơn và số điện thoại.",
+      "code": "Mã đơn",
+      "codeHint": "12 ký tự, bắt đầu bằng VCM",
+      "codeWrong": "Mã đơn gồm 12 ký tự, bắt đầu bằng VCM.",
+      "find": "Tìm đơn",
+      "quotes": "Đơn số lượng lớn nằm ở <link>Yêu cầu báo giá của tôi</link>."
+    }
+  },
+  "help": {
+    "guide": {
+      "title": "Hướng dẫn sử dụng",
+      "lead": "Cách xem, mua và đặt gốm trên vCraft, cùng phần dành cho hộ làm gốm.",
+      "toc": "Nội dung"
+    },
+    "faq": {
+      "title": "Hỏi đáp thường gặp",
+      "lead": "Câu trả lời ngắn cho những thắc mắc hay gặp khi mua gốm trên vCraft.",
+      "toc": "Chủ đề"
+    },
+    "toFaq": "Xem hỏi đáp thường gặp",
+    "toGuide": "Xem hướng dẫn sử dụng",
+    "stillTitle": "Chưa thấy câu trả lời?",
+    "stillText": "Hỏi Cáo ở góc màn hình, hoặc gọi Ban quản lý <phone></phone> trong giờ làm việc."
   }
 }

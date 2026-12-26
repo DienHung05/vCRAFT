@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import type { ComponentPropsWithRef } from 'react';
 import { Link } from '@/i18n/navigation';
 
-export type ConsentPurpose = 'account' | 'household' | 'quote' | 'artisan';
+export type ConsentPurpose = 'account' | 'household' | 'quote' | 'retail' | 'artisan';
 
 export interface ConsentCheckboxProps
   extends Omit<ComponentPropsWithRef<'input'>, 'type' | 'children'> {

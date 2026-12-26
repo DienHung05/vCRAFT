@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
  * 3 Nov 2026). ~65 KB, so it is loaded on the first keystroke into an address field, in its own chunk.
  */
 let units: Promise<readonly AdministrativeUnit[]> | null = null;
-function loadUnits() {
+export function loadUnits() {
   units ??= import('./vn-administrative-units.json').then(
     (module) => module.default as unknown as readonly AdministrativeUnit[],
   );

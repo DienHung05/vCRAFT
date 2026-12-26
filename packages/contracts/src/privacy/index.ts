@@ -120,6 +120,7 @@ export const DataExportSchema = z.strictObject({
   ratingsGiven: z.array(ExportRowSchema).default([]),
   /** Products the person saved to their favourites. */
   favourites: z.array(ExportRowSchema).default([]),
+  retailOrders: z.array(ExportRowSchema).default([]),
   /** Sign-in history (kept 12 months). */
   signIns: z.array(ExportRowSchema).default([]),
   media: z.array(ExportedMediaSchema),

@@ -130,7 +130,7 @@ export function JourneyStoryCard({
         <p className="mt-3 text-ink/85">{prologue}</p>
       )}
 
-      <JourneyTrust state={state} household={household} householdVerified={householdVerified} />
+      <JourneyTrust state={state} householdVerified={householdVerified} />
     </section>
   );
 }

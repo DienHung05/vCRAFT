@@ -44,7 +44,7 @@ export function HeaderNavLinks({
   const pathname = usePathname();
   return (
     <>
-      <ul className={brush ? 'flex items-center gap-1' : undefined}>
+      <ul className={brush ? 'flex items-center xl:gap-1' : undefined}>
         {items.map(({ href, label, badge }) => {
           const active = isNavActive(pathname, href);
           return (
@@ -54,6 +54,8 @@ export function HeaderNavLinks({
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'block rounded-input px-3 py-2 text-small whitespace-nowrap transition-colors hover:bg-ink/6 hover:text-ink',
+                  // The row of a 1024px screen has room for the cart only with tighter links.
+                  brush && 'max-xl:px-2',
                   active ? 'font-medium text-ink' : 'text-ink/80',
                   // The bar gets the brush; the menu has none, so it underlines the label itself.
                   active && !brush && 'underline decoration-2 decoration-clay underline-offset-4',

@@ -17,6 +17,7 @@ export const PUBLIC_MESSAGE_PATHS: readonly string[] = [
   'auth.nav',
   'auth.roles',
   'auth.serviceDown',
+  'cart',
   'catalog',
   'common',
   'errors.generic',
@@ -42,6 +43,15 @@ export const PUBLIC_MESSAGE_PATHS: readonly string[] = [
 
 /** What the trace page's client components read on top of the public subset; its layout adds it. */
 export const TRACE_MESSAGE_PATHS: readonly string[] = ['trace'];
+
+/** What the cart, the checkout and the receipts read on top of the public subset; their layout adds it. */
+export const SHOP_MESSAGE_PATHS: readonly string[] = [
+  'auth.fields',
+  'checkout',
+  'payments',
+  'privacy.consent',
+  'retail',
+];
 
 /** What the sign-in, registration and password pages read on top of the public subset. */
 export const AUTH_MESSAGE_PATHS: readonly string[] = ['auth', 'privacy.consent'];

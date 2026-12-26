@@ -21,6 +21,7 @@ import { createNoticeClaim } from './processors/mail/claim-notice';
 import { createNoticeLoader } from './processors/mail/load-notice';
 import { type HouseholdMailJob, sendHouseholdMail } from './processors/mail/send-household-mail';
 import { sendNoticeMail } from './processors/mail/send-notice-mail';
+import { sendRetailReceipt } from './processors/mail/send-retail-receipt';
 import { failMediaAsset, processMediaAsset } from './processors/media/process-media';
 import { newsImportConfigFromEnv, newsImportEnabled } from './processors/news-import/config';
 import { runNewsImport } from './processors/news-import/import-news';
@@ -44,6 +45,7 @@ import {
   OUTBOX_PRUNE_JOB,
   PAYMENT_EXPIRE_EVERY_MS,
   PAYMENT_EXPIRE_SWEEP_JOB,
+  RETAIL_CONTACT_SCRUB_JOB,
   RFQ_COORDINATION_CHECK_JOB,
   RFQ_EXPIRE_SWEEP_JOB,
   RFQ_SWEEP_EVERY_MS,
@@ -144,7 +146,13 @@ export class WorkerService implements OnApplicationBootstrap, OnApplicationShutd
       from: process.env.MAIL_FROM ?? 'vCraft <no-reply@vcraft.local>',
       appUrl: process.env.APP_URL ?? 'http://localhost:8080',
     };
-    const householdClaim = createMailClaim(this.orm);
+    const directMailDeps = {
+      orm: this.orm,
+      transport: mailDeps.transport,
+      from: mailDeps.from,
+      appUrl: mailDeps.appUrl,
+      claim: createMailClaim(this.orm),
+    };
 
     const newsImportConfig = newsImportConfigFromEnv();
     const workers = [
@@ -153,23 +161,19 @@ export class WorkerService implements OnApplicationBootstrap, OnApplicationShutd
         (job) => processMediaAsset({ orm: this.orm, storage: this.storage }, job.data.assetId),
         { connection, concurrency: 2 },
       ),
-      new Worker<MailJob | HouseholdMailJob>(
+      new Worker<MailJob | HouseholdMailJob | { orderId: string }>(
         MAIL_QUEUE,
         (job) =>
+          // The job id comes from the outbox event id (`mail-household-<id>`, `mail-retail-<id>`).
           job.name === 'household-decision'
-            ? sendHouseholdMail(
-                {
-                  orm: this.orm,
-                  transport: mailDeps.transport,
-                  from: mailDeps.from,
-                  appUrl: mailDeps.appUrl,
-                  claim: householdClaim,
-                },
-                job.data as HouseholdMailJob,
-                // The job id comes from the outbox event id (`mail-household-<id>`).
-                String(job.id),
-              )
-            : sendNoticeMail(mailDeps, (job.data as MailJob).noticeId),
+            ? sendHouseholdMail(directMailDeps, job.data as HouseholdMailJob, String(job.id))
+            : job.name === 'retail-receipt'
+              ? sendRetailReceipt(
+                  directMailDeps,
+                  String((job.data as { orderId: string }).orderId),
+                  String(job.id),
+                )
+              : sendNoticeMail(mailDeps, (job.data as MailJob).noticeId),
         {
           connection,
           concurrency: 2,
@@ -258,7 +262,7 @@ export class WorkerService implements OnApplicationBootstrap, OnApplicationShutd
       { every: OUTBOX_PRUNE_EVERY_MS },
       { name: OUTBOX_PRUNE_JOB },
     );
-    for (const name of [LOGIN_EVENT_PURGE_JOB, TRACE_SCAN_PURGE_JOB]) {
+    for (const name of [LOGIN_EVENT_PURGE_JOB, TRACE_SCAN_PURGE_JOB, RETAIL_CONTACT_SCRUB_JOB]) {
       await scheduler.upsertJobScheduler(name, { every: DATA_RETENTION_PURGE_EVERY_MS }, { name });
     }
     await scheduler.upsertJobScheduler(
