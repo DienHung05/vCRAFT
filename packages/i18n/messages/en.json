@@ -116,7 +116,6 @@
       "liveAdded": "{count, plural, one {# new story just arrived} other {# new stories just arrived}}",
       "sourceLine": "Source: {name}, {date}",
       "sourceLineNoDate": "Source: {name}",
-      "aiWritten": "Written by AI, for reference only.",
       "emptyHint": "News from the village and from each household will show up here once it is published."
     },
     "rfq": {

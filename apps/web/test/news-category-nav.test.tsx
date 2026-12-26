@@ -47,7 +47,6 @@ const page: NewsListDto = {
       sourceName: null,
       sourceUrl: null,
       sourcePublishedAt: null,
-      aiWritten: false,
       cover: null,
     },
   ],

@@ -699,7 +699,7 @@ const REQUESTS: readonly RequestSpec[] = [
     category: 'TABLEWARE',
     quantity: 200,
     unit: 'bộ',
-    destination: 'Khu homestay ven sông, Gia Lâm, Hà Nội',
+    destination: 'Khu homestay ven sông, xã Bát Tràng, Hà Nội',
     status: 'SENT',
     closesInDays: 30,
     requiredInDays: 75,
@@ -968,7 +968,7 @@ export async function seedDemoData(
     for (let w = 0; w < workshopCount; w++) {
       const purpose = w === 0 ? (random.next() < 0.5 ? 'BOTH' : 'SHOWROOM') : 'PRODUCTION';
       // Draw order (address part, lat, lng) is part of the frozen random stream.
-      const address = `${random.pick(VILLAGE_PARTS)}, Bát Tràng, Gia Lâm, Hà Nội`;
+      const address = `${random.pick(VILLAGE_PARTS)}, xã Bát Tràng, Hà Nội`;
       const pinLat = 20.9758 + (random.next() - 0.5) * 0.012;
       const pinLng = 105.9139 + (random.next() - 0.1) * 0.009;
       const pin = fitCoordinateStrings(pinLat.toFixed(6), pinLng.toFixed(6));

@@ -15,6 +15,7 @@ import {
   fillerBody,
   needsFiller,
   parseFillerArticle,
+  withCurrentAddress,
 } from './filler';
 import type { NewsLlm } from './llm';
 import { type CommonsCandidate, choosePhoto, fetchCommonsFiles, type PhotoChoice } from './photos';
@@ -301,6 +302,31 @@ async function coverGeneratedStories(deps: NewsImportDeps, ownerId: string): Pro
 }
 
 /**
+ * Corrects the old address in generated stories written before `withCurrentAddress`, and tells the Fox to read
+ * them again. A story an administrator saved is left alone. Runs after the cover check, which skips a story once
+ * this update has moved its version on.
+ */
+async function correctGeneratedStories({ orm, logger }: NewsImportDeps): Promise<void> {
+  try {
+    const stories = await orm.em.fork().find(News, { origin: 'GENERATED', version: 1 });
+    for (const story of stories) {
+      const body = withCurrentAddress(story.body);
+      if (body === story.body) continue;
+      const bodyHtml = story.bodyHtml ? withCurrentAddress(story.bodyHtml) : null;
+      await orm.em.fork().transactional(async (em) => {
+        const row = { id: story.id, version: 1 };
+        if ((await em.nativeUpdate(News, row, { body, bodyHtml, updatedAt: new Date() })) === 0)
+          return;
+        queueKnowledgeChange(em, 'NEWS', story.id);
+        logger.log(`filler: corrected the village address in "${story.slug}"`);
+      });
+    }
+  } catch (error) {
+    logger.warn(`filler: address not checked: ${(error as Error).message}`);
+  }
+}
+
+/**
  * One run of the automatic import (GH#314). Fetches every configured feed (a bad feed is logged and skipped),
  * keeps stories about a covered village and craft, drops duplicates by canonical URL and near-identical title,
  * and stores at most `maxPerRun` new items with publisher, link and the original date. Then, when few stories
@@ -383,6 +409,7 @@ export async function runNewsImport(deps: NewsImportDeps): Promise<NewsImportRep
 
     report.generated = await runFiller(deps);
     report.covers = await coverGeneratedStories(deps, admin.id);
+    await correctGeneratedStories(deps);
   } catch (error) {
     logger.warn(`news import aborted: ${(error as Error).message}`);
   }

@@ -13,6 +13,7 @@ import {
   fillerBody,
   needsFiller,
   parseFillerArticle,
+  withCurrentAddress,
 } from '../src/processors/news-import/filler';
 import {
   type CommonsCandidate,
@@ -298,6 +299,21 @@ describe('filler', () => {
     );
     expect(article).not.toBeNull();
     expect(fillerBody(article as NonNullable<typeof article>)).toContain('- Sách A');
+  });
+
+  it('corrects the district the model still writes from memory', () => {
+    const old = 'Bát Tràng nằm bên sông Hồng, thuộc huyện Gia Lâm, Hà Nội. Vị trí gần đường thủy.';
+    const now =
+      'Bát Tràng nằm bên sông Hồng, nay thuộc xã Bát Tràng, Hà Nội. Vị trí gần đường thủy.';
+    expect(withCurrentAddress(old)).toBe(now);
+    expect(withCurrentAddress(now)).toBe(now);
+    expect(withCurrentAddress('Làng ở xã Bát Tràng, huyện Gia Lâm, Hà Nội.')).toBe(
+      'Làng ở xã Bát Tràng, Hà Nội.',
+    );
+    const article = parseFillerArticle(
+      JSON.stringify({ title: 'T', summary: old, paragraphs: [old, 'Đoạn 2'], references: ['r'] }),
+    );
+    expect(article).toMatchObject({ summary: now, paragraphs: [now, 'Đoạn 2'] });
   });
 });
 
