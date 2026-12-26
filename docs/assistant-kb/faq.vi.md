@@ -22,7 +22,7 @@ Món chỉ có một cái duy nhất. Bán xong là hết, không có cái thứ
 
 ### Thanh toán bằng cách nào?
 
-Mua lẻ có thể trả tiền khi nhận hàng (COD) hoặc dùng cách trực tuyến đang mở ở bước thanh toán. Nếu trang ghi **diễn tập** thì không có tiền thật được chuyển.
+Mua lẻ có thể trả tiền khi nhận hàng (COD) hoặc dùng cách trực tuyến đang mở ở bước thanh toán.
 
 ### Phí giao hàng bao nhiêu?
 

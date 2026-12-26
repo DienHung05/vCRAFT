@@ -26,4 +26,4 @@ See them under [My quotation requests](/en/quotes).
 
 ## Payments
 
-A payment can be **Pending**, **Paid**, **Failed**, **Expired**, **Cancelled** or **Refunded**. If the page says **rehearsal**, no real money moves.
+A payment can be **Pending**, **Paid**, **Failed**, **Expired**, **Cancelled** or **Refunded**.

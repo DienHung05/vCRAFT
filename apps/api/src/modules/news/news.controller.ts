@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import {
   Body,
   Controller,
@@ -22,11 +23,13 @@ import {
 import { type Actor, CurrentActor, Public, Roles } from '../../common/auth/auth.guard';
 import type { HttpReply, HttpRequest } from '../../common/http/http-types';
 import { IfMatchVersion } from '../../common/http/if-match';
+import { LIVE_CHECK_MS, LIVE_HEARTBEAT_MS, liveMaxMs } from '../../common/http/live-stream';
 import { withPublicCache } from '../../common/http/public-cache';
 import { UuidPipe } from '../../common/pipes/uuid.pipe';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { NewsService } from './application/news.service';
 import { NewsAdminService } from './application/news-admin.service';
+import { NewsLive } from './application/news-live';
 
 /** Declared before the public controller, whose `:slug` route would otherwise catch `village`. */
 @Controller('news/village')
@@ -54,11 +57,18 @@ export class VillageNewsController {
   }
 }
 
+interface StreamRequest extends HttpRequest {
+  readonly raw: { once(event: 'close', listener: () => void): unknown };
+}
+
 /** Tin tức công khai: không cần đăng nhập, cache ngắn hạn + ETag. */
 @Controller('news')
 @Public()
 export class NewsController {
-  constructor(private readonly news: NewsService) {}
+  constructor(
+    private readonly news: NewsService,
+    private readonly live: NewsLive,
+  ) {}
 
   /** Ghim trước, rồi mới nhất trước; `?householdSlug=` lọc tin của một hộ. */
   @Get()
@@ -69,6 +79,20 @@ export class NewsController {
     @Res({ passthrough: true }) reply: HttpReply,
   ) {
     return withPublicCache(request, reply, await this.news.list(query));
+  }
+
+  /** SSE: says when the public list changed, so open pages update by themselves. Declared before `:slug`. */
+  @Get('live')
+  stream(@Req() request: StreamRequest, @Res() reply: HttpReply) {
+    const aborted = new AbortController();
+    request.raw.once('close', () => aborted.abort());
+    const timing = { check: LIVE_CHECK_MS, heartbeat: LIVE_HEARTBEAT_MS, max: liveMaxMs() };
+    return reply
+      .status(200)
+      .header('Content-Type', 'text/event-stream; charset=utf-8')
+      .header('Cache-Control', 'no-cache, no-transform')
+      .header('X-Accel-Buffering', 'no')
+      .send(Readable.from(this.live.stream(aborted.signal, timing)));
   }
 
   /** Six months of clay, glaze and gas prices for the chart (PLAN E11). Declared before `:slug`. */

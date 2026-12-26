@@ -109,6 +109,7 @@ GET /api/v1/media/credits PUBLIC
 GET /api/v1/media/files/originals/:owner/:asset PUBLIC
 GET /api/v1/news PUBLIC
 GET /api/v1/news/:slug PUBLIC
+GET /api/v1/news/live PUBLIC
 GET /api/v1/news/material-prices PUBLIC
 GET /api/v1/news/village ROLES(ADMIN,HOUSEHOLD)
 GET /api/v1/news/village/:slug ROLES(ADMIN,HOUSEHOLD)

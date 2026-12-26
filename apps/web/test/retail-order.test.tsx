@@ -37,6 +37,16 @@ describe('OrderPage', () => {
     expect(screen.getByRole('button', { name: 'In hoặc lưu PDF' })).toBeTruthy();
   });
 
+  it('keeps demo wording off the receipt but says it proves no payment', async () => {
+    saveOrder({ code: CODE, key: SECRET });
+    markFresh(CODE);
+    const get = vi.fn(async () => retailOrder({ method: 'SEPAY_TRANSFER', demo: true }));
+    renderVi(<OrderPage code={CODE} client={retailClientStub({ get })} />);
+    const receipt = await screen.findByRole('article', { name: 'Biên nhận' });
+    expect(receipt.textContent).toContain('không phải chứng từ thanh toán');
+    expect(document.body.textContent).not.toMatch(/diễn tập/i);
+  });
+
   it('takes the secret of a private link out of the address bar', async () => {
     window.history.replaceState(null, '', `/vi/don-hang/${CODE}#k=${SECRET}`);
     const client = retailClientStub();

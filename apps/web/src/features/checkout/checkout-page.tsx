@@ -248,8 +248,7 @@ export function CheckoutPage({ single, client }: { single?: CartLine; client?: R
                   />
                   {options.methods.length > 1 ? (
                     <p className="text-small text-ash">
-                      {t('method.hold', { minutes: options.holdMinutes })}{' '}
-                      {options.demo ? t('method.demo') : null}
+                      {t('method.hold', { minutes: options.holdMinutes })}
                     </p>
                   ) : null}
                   <Button

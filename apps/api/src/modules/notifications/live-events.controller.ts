@@ -3,18 +3,17 @@ import { Controller, Get, Req, Res } from '@nestjs/common';
 import type { LiveEvent } from '@vcraft/contracts';
 import { type Actor, CurrentActor, Roles } from '../../common/auth/auth.guard';
 import type { HttpReply, HttpRequest } from '../../common/http/http-types';
+import {
+  LIVE_CHECK_MS,
+  LIVE_HEARTBEAT_MS,
+  LIVE_MAX_MS,
+  liveMaxMs,
+  sleep,
+} from '../../common/http/live-stream';
 import { MediaService } from '../media/application/media.service';
 import { LiveSignal } from './application/live-signal';
 import { NotificationsService } from './application/notifications.service';
 
-/** How often the stream looks for changes, keeps the proxy awake, and hands the client back to reconnect. */
-export const LIVE_CHECK_MS = 3_000;
-export const LIVE_HEARTBEAT_MS = 15_000;
-// The web reaches the API through the Vercel rewrite, which cuts a response after about 30 s (docs/operations/deploy.md
-// §7), so each stream ends just before that and the client reconnects at once: updates still arrive within
-// a few seconds. `LIVE_EVENTS_MAX_MS` raises it where nothing sits in between.
-export const LIVE_MAX_MS = 25_000;
-const liveMaxMs = () => Number(process.env.LIVE_EVENTS_MAX_MS) || LIVE_MAX_MS;
 const RETRY_MS = 2_000;
 
 interface StreamRequest extends HttpRequest {
@@ -23,21 +22,6 @@ interface StreamRequest extends HttpRequest {
 
 /** After a wake, how long to gather further wakes before looking, so a burst of writes costs one query. */
 export const LIVE_WAKE_DEBOUNCE_MS = 50;
-
-/** Resolves after `ms` or as soon as `signal` aborts; leaves no timer or listener behind either way. */
-export const sleep = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve) => {
-    if (signal.aborted) return resolve();
-    const onAbort = () => {
-      clearTimeout(timer);
-      resolve();
-    };
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
-      resolve();
-    }, ms);
-    signal.addEventListener('abort', onAbort, { once: true });
-  });
 
 /**
  * Turns the wake subscription into the wait between two checks. A wake that lands while a check is
