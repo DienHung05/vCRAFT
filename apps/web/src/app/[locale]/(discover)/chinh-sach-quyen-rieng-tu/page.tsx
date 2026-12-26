@@ -34,7 +34,15 @@ const SECTION_IDS = [
   'changes',
 ] as const;
 
-const COLLECT_ITEMS = ['account', 'household', 'quote', 'retail', 'usage', 'technical'] as const;
+const COLLECT_ITEMS = [
+  'account',
+  'household',
+  'quote',
+  'retail',
+  'usage',
+  'assistant',
+  'technical',
+] as const;
 const SHARING_ITEMS = ['documents', 'quote', 'retail', 'hosting', 'public'] as const;
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {

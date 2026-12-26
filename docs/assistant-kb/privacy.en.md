@@ -8,6 +8,7 @@ This is a summary; the full text is the [Privacy policy](/en/privacy-policy). vC
 - Household registration: the representative's details, ID number, document photos, workshop address, location and photos.
 - Quotation requests: content, budget, delivery address, contact details.
 - Retail orders: name, phone, delivery address, email and note if you give them, what you bought and how you pay. vCraft never receives card numbers or bank passwords.
+- Chats with the Fox: your question is sent to OpenAI to write the answer; the start of it is kept for statistics with phone numbers, emails and ID numbers masked and no link to your account. Please do not type personal details into the chat.
 - IP addresses only as salted hashes.
 
 vCraft does not sell your data and does not use it for advertising.
@@ -22,6 +23,7 @@ vCraft does not sell your data and does not use it for advertising.
 
 - While the account is active; sign-in history for 12 months, QR scans for 24 months.
 - Delivery details of a retail order are erased 24 months after the order ends.
+- The server remembers the Fox's answers for up to 24 hours to understand follow-up questions.
 - When you delete your account, personal details are deleted; orders and production journals are kept without your name. That is not possible while an order is in progress.
 
 ## Your rights
@@ -30,4 +32,4 @@ On the [Account page](/en/account) you correct your details, download your data,
 
 ## Cookies
 
-Only for your session and the language, no advertising cookies. The cart and your order links live in your browser.
+Only for your session and the language, no advertising cookies. The cart and your order links live in your browser. Your 20 most recent chats with the Fox are saved there too; delete them under Conversation history.
