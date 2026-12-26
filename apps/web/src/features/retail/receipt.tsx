@@ -1,7 +1,7 @@
 'use client';
 
 import type { RetailOrderDto, RetailParcelDto } from '@vcraft/contracts';
-import { Badge, Logo, SealStamp } from '@vcraft/ui';
+import { Logo, SealStamp } from '@vcraft/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { UsdReference } from '@/components/usd-reference';
 import { ProductThumb } from '@/features/cart/product-thumb';
@@ -63,8 +63,7 @@ export function Receipt({ order }: { order: RetailOrderDto }) {
           <div className="flex flex-col gap-4">
             <Fact label={t('orderedAt')}>{stamp(order.createdAt)}</Fact>
             <Fact label={t('method')}>
-              {methods(order.method)}{' '}
-              {order.demo ? <Badge tone="outline">{t('demo')}</Badge> : null}
+              {methods(order.method)}
               <span className="block text-ash">
                 {payment?.paidAt
                   ? t('paidAt', { time: stamp(payment.paidAt) })

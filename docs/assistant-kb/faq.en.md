@@ -22,7 +22,7 @@ There is only one such piece. Once it is sold, no identical one exists.
 
 ### How can I pay?
 
-For a few pieces, pay cash on delivery (COD) or use an online method shown at the payment step. If the page says **rehearsal**, no real money moves.
+For a few pieces, pay cash on delivery (COD) or use an online method shown at the payment step.
 
 ### How much is shipping?
 

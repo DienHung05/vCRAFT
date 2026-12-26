@@ -26,4 +26,4 @@ Xem ở [Yêu cầu báo giá của tôi](/vi/yeu-cau-bao-gia).
 
 ## Thanh toán
 
-Khoản thanh toán có thể **Đang chờ**, **Đã thanh toán**, **Không thành công**, **Hết hạn**, **Đã hủy** hoặc **Đã hoàn tiền**. Nếu trang ghi **diễn tập**, không có tiền thật được chuyển.
+Khoản thanh toán có thể **Đang chờ**, **Đã thanh toán**, **Không thành công**, **Hết hạn**, **Đã hủy** hoặc **Đã hoàn tiền**.

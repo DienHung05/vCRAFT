@@ -205,7 +205,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
             <h2 id="news-title">{t('news.title')}</h2>
           </div>
           <Suspense fallback={null}>
-            <HomeNews locale={locale} />
+            <HomeNews />
           </Suspense>
         </Reveal>
       </section>

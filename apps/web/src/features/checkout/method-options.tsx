@@ -1,7 +1,7 @@
 'use client';
 
 import type { RetailOptionsDto, RetailPaymentMethodDto } from '@vcraft/contracts';
-import { Badge, cn } from '@vcraft/ui';
+import { cn } from '@vcraft/ui';
 import { Banknote, CreditCard, Landmark, Wallet } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 
@@ -36,7 +36,6 @@ export function MethodOptions({
           const { method } = option;
           const Icon = ICONS[method];
           const fits = methodFits(option, totalVnd);
-          const rehearsal = method !== 'COD' && (options.demo || option.sandbox);
           return (
             <label
               key={method}
@@ -57,10 +56,7 @@ export function MethodOptions({
                 className="mt-1 size-5 shrink-0 accent-clay outline-none"
               />
               <span className="min-w-0 flex-1">
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-medium">
-                  {names(method)}
-                  {rehearsal ? <Badge tone="outline">{t('demoBadge')}</Badge> : null}
-                </span>
+                <span className="block font-medium">{names(method)}</span>
                 <span className="mt-0.5 block text-small text-ash">
                   {fits
                     ? t(`hint.${method}`)

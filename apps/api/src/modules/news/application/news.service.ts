@@ -10,17 +10,12 @@ import type {
   TodayOutagesDto,
 } from '@vcraft/contracts';
 import { Household, News, Workshop } from '@vcraft/database';
-import {
-  activeOutages,
-  materialPriceSeries,
-  type NewsVisibility,
-  outageAudience,
-  villageToday,
-} from '@vcraft/domain';
+import { activeOutages, materialPriceSeries, outageAudience, villageToday } from '@vcraft/domain';
 import type { Actor } from '../../../common/auth/auth.guard';
 import { AppError, notFound } from '../../../common/errors/app-error';
 import { MediaService } from '../../media/application/media.service';
 import { newsDataOf, toNewsDetailDto, toNewsSummaryDto } from '../news.mapper';
+import { liveNews, publicNews } from './public-news';
 
 /** Khóa con trỏ: vị trí của dòng cuối trang theo thứ tự (ghim, ngày xuất bản, id) giảm dần. */
 interface NewsCursor {
@@ -60,11 +55,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const slugOrId = (value: string): FilterQuery<News> =>
   UUID.test(value) ? { id: value } : { slug: value };
 
-/** Published, past its scheduled time, and in the given scope. */
-const liveNews = (visibility: NewsVisibility): FilterQuery<News>[] => [
-  { status: 'PUBLISHED', visibility, publishedAt: { $lte: new Date() } },
-];
-
 /**
  * Tin tức công khai (vCRAFT-83g): chỉ tin `PUBLISHED`; tin của hộ chỉ hiện khi hộ còn `APPROVED`
  * (hộ tạm ngừng ẩn mọi nội dung công khai, giống hồ sơ và sản phẩm).
@@ -81,10 +71,7 @@ export class NewsService {
       throw new AppError('VALIDATION_MALFORMED_REQUEST', 'Cannot use both page and cursor');
     }
     const em = this.orm.em.fork();
-    const and: FilterQuery<News>[] = [
-      ...liveNews('PUBLIC'),
-      { $or: [{ household: null }, { household: { status: 'APPROVED' } }] },
-    ];
+    const and = publicNews();
     if (query.category) and.push({ category: query.category });
     if (query.householdSlug) and.push({ household: { slug: query.householdSlug } });
 
