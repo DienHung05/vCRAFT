@@ -1,6 +1,8 @@
 import {
+  AssistantMessageLog,
   LoginEvent,
   Product,
+  purgeAssistantLogs,
   purgeLoginEvents,
   purgeTraceScans,
   RetailOrder,
@@ -13,7 +15,7 @@ import { startTestDatabase, type TestDatabase } from './support/test-database.js
 
 const DAY_MS = 86_400_000;
 
-/** GH#419: sign-in history is kept 12 months, QR scans and retail delivery details 24 months. */
+/** GH#419: sign-in history is kept 12 months, QR scans and retail delivery details 24 months, assistant questions 30 days. */
 describe('Data retention jobs', () => {
   let db: TestDatabase;
   let t: TestApp;
@@ -60,6 +62,27 @@ describe('Data retention jobs', () => {
     expect(await purgeLoginEvents(db.orm, now)).toBe(1);
     const left = await db.orm.em.fork().find(LoginEvent, { userId: user.id });
     expect(left.map((event) => event.id)).toEqual([recent.id]);
+  });
+
+  it('deletes assistant questions older than 30 days and keeps newer ones', async () => {
+    const now = new Date();
+    const em = db.orm.em.fork();
+    const [old, recent] = [31, 29].map(() =>
+      em.create(AssistantMessageLog, {
+        ipHash: 'a'.repeat(64),
+        locale: 'vi',
+        question: 'Men rạn là gì?',
+        intent: 'village',
+      }),
+    ) as [AssistantMessageLog, AssistantMessageLog];
+    await em.flush();
+    const at = (days: number) => ({ createdAt: new Date(now.getTime() - days * DAY_MS) });
+    await em.nativeUpdate(AssistantMessageLog, { id: old.id }, at(31));
+    await em.nativeUpdate(AssistantMessageLog, { id: recent.id }, at(29));
+
+    expect(await purgeAssistantLogs(db.orm, now)).toBe(1);
+    const left = await db.orm.em.fork().find(AssistantMessageLog, {});
+    expect(left.map((row) => row.id)).toEqual([recent.id]);
   });
 
   it('deletes trace scans older than 24 months and keeps newer ones', async () => {
