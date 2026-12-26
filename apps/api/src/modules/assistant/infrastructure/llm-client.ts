@@ -20,6 +20,8 @@ export interface Classification {
   query: string;
   /** A follow-up question rewritten so it can be searched without the conversation; absent when not needed. */
   standalone?: string;
+  /** The link, copied from an earlier answer, of the one product or household a follow-up is about. */
+  about?: string;
 }
 
 export interface ChatMessage {
