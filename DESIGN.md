@@ -273,7 +273,7 @@ Reduced motion follows BRAND §6.4. The global token override sets `--duration-b
 - **Error / Disabled:** Error shifts border and text to seal red. Disabled drops interaction and dims to 45 percent opacity.
 
 ### Navigation
-- Public header is sticky with blurred paper, logo left, quiet sans links, and a no-JS details menu on narrow screens. Admin nav is vertical in the sidebar and horizontal scroll on narrow screens, with the active item in clay on a clay wash. Skip links appear on focus in ink on paper. Locale switching sits beside the menu. The cart is the last icon of the account group, right of the register button or the account name; its clay count pops when the number changes. Below 640px the menu shows as an icon, so the row fits 360px.
+- Public header is sticky with blurred paper, logo left, quiet sans links, and a no-JS details menu on narrow screens. Admin nav is vertical in the sidebar and horizontal scroll on narrow screens, with the active item in clay on a clay wash. Skip links appear on focus in ink on paper. Locale switching sits beside the menu. The cart sits right of the light/dark toggle, before the account group, signed in or not; its clay count pops when the number changes. Below 640px the menu shows as an icon, so the row fits 360px.
 
 ### Signature Component
 TraceSealFrame wraps a QR code in a double seal frame with an 8 character mono code below. SealMark renders the hand cut seal with a garlic vase cutout and a blue wave band, with ink and inverse variants for print and dark blocks.

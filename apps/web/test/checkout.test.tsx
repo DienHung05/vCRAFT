@@ -7,7 +7,7 @@ import { cartStore } from '@/features/cart/cart-store';
 import { CheckoutPage } from '@/features/checkout/checkout-page';
 import { savedOrders } from '@/features/retail/saved-orders';
 import { renderVi } from './render';
-import { CODE, card, id, retailClientStub, stubProducts } from './retail-fixtures';
+import { CODE, card, id, OPTIONS, retailClientStub, stubProducts } from './retail-fixtures';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
@@ -111,6 +111,14 @@ describe('CheckoutPage', () => {
     );
     expect(savedOrders()[0]?.code).toBe(CODE);
     expect(cartStore.getSnapshot().lines).toEqual([]);
+  });
+
+  it('offers the online methods without rehearsal labels in demo mode', async () => {
+    const options = vi.fn(async () => ({ ...OPTIONS, demo: true }));
+    renderVi(<CheckoutPage client={retailClientStub({ options })} />);
+    await fillContact();
+    expect(await screen.findByRole('radio', { name: /VietQR/ })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/diễn tập/i);
   });
 
   it('sends the same secret again after a failure, so an order is never placed twice', async () => {

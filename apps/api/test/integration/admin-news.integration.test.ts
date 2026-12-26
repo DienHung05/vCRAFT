@@ -1,3 +1,4 @@
+import { NewsLiveEventSchema } from '@vcraft/contracts';
 import {
   AuditLog,
   News,
@@ -449,4 +450,34 @@ describe('Admin news', () => {
     });
     expect(res.status).toBe(422);
   });
+
+  it('announces a published and a withdrawn story on the public stream', async () => {
+    process.env.LIVE_EVENTS_MAX_MS = '2500';
+    try {
+      const open = t.app.inject({ method: 'GET', url: '/api/v1/news/live' });
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const item = await create({ title: 'Tin trực tiếp' });
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      // A village-only story is not announced to the public.
+      await create({ title: 'Tin riêng của làng', visibility: 'VILLAGE' });
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await t.request({
+        method: 'DELETE',
+        url: `/admin/news/${item.id}`,
+        auth: admin.auth,
+        headers: { 'if-match': `"${item.version}"` },
+      });
+      const res = await open;
+      expect(res.statusCode).toBe(200);
+      expect(res.headers['content-type']).toContain('text/event-stream');
+      const versions = res.body
+        .split('\n')
+        .filter((line) => line.startsWith('data: '))
+        .map((line) => NewsLiveEventSchema.parse(JSON.parse(line.slice(6))).version);
+      expect(versions).toHaveLength(3);
+      expect(new Set(versions.slice(0, 2)).size).toBe(2);
+    } finally {
+      delete process.env.LIVE_EVENTS_MAX_MS;
+    }
+  }, 20_000);
 });

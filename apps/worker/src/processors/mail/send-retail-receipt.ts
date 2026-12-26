@@ -11,7 +11,7 @@ export interface RetailReceipt {
   address: string;
   method: RetailPaymentMethod;
   paid: boolean;
-  /** The payment was a rehearsal (ADR-0025): the mail must not read as proof of payment. */
+  /** The payment was made in demo mode (ADR-0025): the mail must not read as proof of payment. */
   demo: boolean;
   totalVnd: number;
   items: ReadonlyArray<{
@@ -59,7 +59,7 @@ export function buildRetailReceipt(receipt: RetailReceipt, appUrl: string) {
         '',
         `Tổng tiền hàng: ${money(receipt.totalVnd)}`,
         `Thanh toán: ${method}${receipt.paid ? ' (đã thanh toán)' : ''}`,
-        ...(receipt.demo ? ['Đây là thanh toán diễn tập, không có tiền thật được chuyển.'] : []),
+        ...(receipt.demo ? ['Biên nhận này không phải chứng từ thanh toán.'] : []),
         `Giao đến: ${receipt.address}`,
         '',
         'Phí giao hàng chưa gồm trong tổng tiền; hộ làm gốm sẽ gọi để thống nhất trước khi gửi.',
@@ -76,7 +76,7 @@ export function buildRetailReceipt(receipt: RetailReceipt, appUrl: string) {
         '',
         `Total for the pieces: ${money(receipt.totalVnd)}`,
         `Payment: ${method}${receipt.paid ? ' (paid)' : ''}`,
-        ...(receipt.demo ? ['This was a rehearsal payment; no real money moved.'] : []),
+        ...(receipt.demo ? ['This receipt is not a proof of payment.'] : []),
         `Deliver to: ${receipt.address}`,
         '',
         'Shipping is not included; the household will call you to agree on it before sending.',

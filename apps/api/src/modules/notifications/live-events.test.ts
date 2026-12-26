@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { liveStream, sleep } from './live-events.controller';
+import { sleep } from '../../common/http/live-stream';
+import { liveStream } from './live-events.controller';
 
 const events = (lines: string[]) =>
   lines.flatMap((l) =>

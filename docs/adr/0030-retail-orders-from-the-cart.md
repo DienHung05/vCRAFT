@@ -27,9 +27,10 @@ so a cart of pieces from several households does not fit into it.
   one. The phone number of the order opens it too, under a rate limit; a wrong guess and an unknown code get the
   same answer.
 - Stock is taken when the order is placed. An unpaid online order holds it for 30 minutes per attempt, then
-  expires and gives it back; this runs inside the API, because production has no worker (ADR-0016). To keep a
+  expires and gives it back; this runs inside the API, so it does not depend on the worker. To keep a
   prankster from holding the stock, one phone number may have five orders that no household has accepted yet.
-- Cash on delivery and the online methods of ADR-0021 are offered; demo mode (ADR-0025) applies here as well.
+- Cash on delivery and the online methods of ADR-0021 are offered; demo mode (ADR-0025) applies here as well,
+  with normal payment wording throughout. The foot of a demo receipt only says that it is not a proof of payment.
 - A shipping fee is not part of the total: the household calls the buyer to agree on it before sending.
 - Money that arrives for a cancelled parcel, or twice, is recorded as **owed back**; the village board returns it
   outside the system and records that in Admin → Đơn mua lẻ.

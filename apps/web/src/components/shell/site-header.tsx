@@ -65,9 +65,9 @@ export async function SiteHeader() {
             <div className="hidden sm:block">
               <ThemeToggle />
             </div>
+            <CartLink />
             <LazyNotificationBell />
             <LazyAccountMenu compact />
-            <CartLink />
             {/* On phones the word gives way to the icon, so the row fits 360px next to the cart. */}
             <Disclosure
               className="lg:hidden"

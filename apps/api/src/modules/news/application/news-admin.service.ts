@@ -22,10 +22,12 @@ import { assertVersion } from '../../../common/domain/unwrap';
 import { AppError, forbidden, notFound } from '../../../common/errors/app-error';
 import { MediaService } from '../../media/application/media.service';
 import { newsDataOf } from '../news.mapper';
+import { NewsLive } from './news-live';
 import { newsTextOf, paragraphsOf, sanitizeNewsHtml } from './sanitize-news';
 
 /** `village` is a route under `/news`, and an id-shaped slug would be read as an id. */
-const RESERVED_SLUG = /^(village|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const RESERVED_SLUG =
+  /^(village|live|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
 interface AdminNewsCursor {
   t: string;
@@ -69,6 +71,7 @@ export class NewsAdminService {
   constructor(
     private readonly orm: MikroORM,
     private readonly media: MediaService,
+    private readonly live: NewsLive,
   ) {}
 
   async list(query: ListAdminNewsQuery): Promise<AdminNewsListDto> {
@@ -140,6 +143,7 @@ export class NewsAdminService {
       await em.flush();
       return news.id;
     });
+    this.live.poke();
     return this.get(id);
   }
 
@@ -183,6 +187,7 @@ export class NewsAdminService {
       queueKnowledgeChange(em, 'NEWS', news.id);
       await em.flush();
     });
+    this.live.poke();
     return this.get(id);
   }
 
@@ -200,6 +205,7 @@ export class NewsAdminService {
       queueKnowledgeChange(em, 'NEWS', news.id);
       await em.flush();
     });
+    this.live.poke();
   }
 
   private content(input: SaveNewsRequest) {

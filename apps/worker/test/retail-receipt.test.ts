@@ -24,13 +24,13 @@ describe('retail receipt mail', () => {
     expect(text).not.toContain('đã thanh toán');
   });
 
-  it('never presents a rehearsal payment as real money', () => {
+  it('never presents a demo payment as proof of payment', () => {
     const { text } = buildRetailReceipt(
       { ...receipt, locale: 'en', method: 'MOMO', paid: true, demo: true },
       'https://vcraft.click',
     );
     expect(text).toContain('MoMo wallet (paid)');
-    expect(text).toContain('rehearsal payment; no real money moved');
+    expect(text).toContain('This receipt is not a proof of payment');
     expect(text).toContain('https://vcraft.click/en/orders/VCM23456789A');
   });
 });

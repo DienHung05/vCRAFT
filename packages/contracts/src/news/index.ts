@@ -231,3 +231,10 @@ export const AdminNewsSchema = z.object({
 export type AdminNewsDto = z.infer<typeof AdminNewsSchema>;
 export const AdminNewsListSchema = cursorPageSchema(AdminNewsSchema);
 export type AdminNewsListDto = z.infer<typeof AdminNewsListSchema>;
+
+/**
+ * One message of `GET /news/live` (SSE): the public list is now at `version`. It is an opaque token that changes
+ * whenever a public item is published, edited or withdrawn; the reader then asks `GET /news` again.
+ */
+export const NewsLiveEventSchema = z.object({ version: z.string().min(1).max(64) });
+export type NewsLiveEvent = z.infer<typeof NewsLiveEventSchema>;
