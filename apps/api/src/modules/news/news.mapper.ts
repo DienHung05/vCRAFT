@@ -36,6 +36,7 @@ export function toNewsSummaryDto(news: News, cover: PublicImageDto | null): News
     sourceName: news.sourceName ?? null,
     sourceUrl: news.sourceUrl ?? null,
     sourcePublishedAt: news.sourcePublishedAt?.toISOString() ?? null,
+    aiWritten: news.origin === 'GENERATED',
   };
 }
 

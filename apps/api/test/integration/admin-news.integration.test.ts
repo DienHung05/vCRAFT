@@ -153,6 +153,14 @@ describe('Admin news', () => {
     // The origin is an admin-only field: no public DTO carries it.
     expect(JSON.stringify(detail.body)).not.toMatch(/origin|IMPORTED|GENERATED/);
     expect(JSON.stringify(list.body)).not.toMatch(/origin|IMPORTED|GENERATED/);
+    expect(card.aiWritten).toBe(false);
+
+    // Readers are told that AI wrote a generated item.
+    const generated = await create({ title: 'Bài tự động' });
+    await db.orm.em.fork().nativeUpdate(News, { id: generated.id }, { origin: 'GENERATED' });
+    const shown = await t.request({ method: 'GET', url: `/news/${generated.slug}` });
+    expect(shown.body.aiWritten).toBe(true);
+    expect(JSON.stringify(shown.body)).not.toMatch(/origin|GENERATED/);
 
     const put = (version: number, overrides: object) =>
       t.request({

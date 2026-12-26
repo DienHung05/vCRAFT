@@ -17,10 +17,11 @@ import {
   parseFillerArticle,
 } from './filler';
 import type { NewsLlm } from './llm';
-import { type CommonsCandidate, choosePhoto, type PhotoChoice, searchCommons } from './photos';
+import { type CommonsCandidate, choosePhoto, fetchCommonsFiles, type PhotoChoice } from './photos';
 import { relevance } from './relevance';
 import { fetchCapped } from './safe-fetch';
 import { storyText } from './text';
+import { PHOTO_VILLAGE, STORY_PHOTOS, TOPIC_PHOTOS, type VillagePhoto } from './village-photos';
 
 export interface NewsJobLogger {
   log(message: string): void;
@@ -35,14 +36,16 @@ export interface NewsImportDeps {
   logger: NewsJobLogger;
   fetchImpl?: typeof fetch;
   now?: Date;
-  /** Commons search; replaceable in tests so nothing touches the network. */
-  searchPhotos?: (query: string) => Promise<CommonsCandidate[]>;
+  /** Looks up named Commons files; replaceable in tests so nothing touches the network. */
+  loadPhotos?: (files: readonly string[]) => Promise<CommonsCandidate[]>;
 }
 
 export interface NewsImportReport {
   fetched: number;
   imported: number;
   generated: number;
+  /** Generated stories that got their cover, or a right one, in this run. */
+  covers: number;
   skipped: Record<string, number>;
   feedErrors: number;
 }
@@ -136,6 +139,12 @@ async function ingestPhoto(
   }
 }
 
+interface StoryPhoto {
+  photo: PhotoChoice | null;
+  altVi: string;
+  altEn: string;
+}
+
 interface NewStory {
   title: string;
   summary: string;
@@ -146,17 +155,17 @@ interface NewStory {
   origin: NewsOrigin;
   publishedAt: Date;
   source?: { name: string; url: string; publishedAt: Date | null };
-  photo: PhotoChoice | null;
-  altVi: string;
-  altEn: string;
+  /** Left out for a generated story: `coverGeneratedStories` adds it. */
+  cover?: (StoryPhoto & { photo: PhotoChoice; ownerId: string }) | null;
 }
 
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Store one story and its cover; the cover is skipped, never fatal, when no photo can be ingested. */
-async function saveStory(deps: NewsImportDeps, ownerId: string, story: NewStory): Promise<string> {
-  const assetId = story.photo ? await ingestPhoto(deps, story.photo, ownerId) : null;
+async function saveStory(deps: NewsImportDeps, story: NewStory): Promise<string> {
+  const { cover } = story;
+  const assetId = cover ? await ingestPhoto(deps, cover.photo, cover.ownerId) : null;
   const em = deps.orm.em.fork();
   const slug = await uniqueSlug(deps.orm, story.slugBase ?? story.title);
   const bodyHtml = story.body
@@ -179,18 +188,116 @@ async function saveStory(deps: NewsImportDeps, ownerId: string, story: NewStory)
   });
   if (news.status === 'PUBLISHED' && news.publishedAt && news.publishedAt <= new Date())
     news.indexedAt = new Date();
-  if (assetId)
+  if (assetId && cover)
     em.create(MediaLink, {
       media: em.getReference(MediaAsset, assetId),
       targetType: 'NEWS',
       targetId: news.id,
       role: 'COVER',
-      altText: story.altVi,
-      altEn: story.altEn,
+      altText: cover.altVi,
+      altEn: cover.altEn,
     });
   queueKnowledgeChange(em, 'NEWS', news.id);
   await em.flush();
   return news.id;
+}
+
+const loadPhotos = (deps: NewsImportDeps, picks: readonly VillagePhoto[]) => {
+  const files = picks.map((pick) => pick.file);
+  return deps.loadPhotos ? deps.loadPhotos(files) : fetchCommonsFiles(files, deps.fetchImpl);
+};
+
+/** The cover of every news item that has one, by news id. */
+async function newsCovers(deps: NewsImportDeps): Promise<Map<string, MediaLink>> {
+  const links = await deps.orm.em
+    .fork()
+    .find(MediaLink, { targetType: 'NEWS', role: 'COVER' }, { populate: ['media'] });
+  return new Map(links.map((link) => [link.targetId, link]));
+}
+
+/**
+ * The photo of an imported story: its own when the feed licence allows it, otherwise a picked view of the
+ * village it is about, one no other story shows while there is one left. A story about another place gets none.
+ */
+async function storyPhoto(
+  deps: NewsImportDeps,
+  item: FeedItem,
+  publisher: string,
+): Promise<StoryPhoto> {
+  const own = choosePhoto(item, publisher, []);
+  if (own)
+    return { photo: own, altVi: `Ảnh của bài “${item.title}”`, altEn: `Photo of “${item.title}”` };
+  const none = { photo: null, altVi: '', altEn: '' };
+  if (relevance(item, { ...deps.config, villages: [PHOTO_VILLAGE] }) !== 'relevant') return none;
+  try {
+    const used = new Set([...(await newsCovers(deps)).values()].map((l) => l.media.credit?.title));
+    const unused = STORY_PHOTOS.filter((pick) => !used.has(`File:${pick.file}`));
+    const picks = unused.length > 0 ? unused : STORY_PHOTOS;
+    const photo = choosePhoto(item, publisher, await loadPhotos(deps, picks));
+    const pick = picks.find((p) => `File:${p.file}` === photo?.title);
+    return photo && pick ? { photo, altVi: pick.altVi, altEn: pick.altEn } : none;
+  } catch (error) {
+    deps.logger.warn(`news import: no photo for "${item.title}": ${(error as Error).message}`);
+    return none;
+  }
+}
+
+/**
+ * Gives each generated story the photo picked for its topic: one that has no cover yet, because Commons did not
+ * answer when it was written, or that shows another picture. A story an administrator has saved (its version
+ * moved on) is left as they made it.
+ */
+async function coverGeneratedStories(deps: NewsImportDeps, ownerId: string): Promise<number> {
+  const { logger } = deps;
+  try {
+    const stories = await deps.orm.em
+      .fork()
+      .find(News, { origin: 'GENERATED', version: 1 }, { fields: ['slug'] });
+    if (stories.length === 0) return 0;
+    const covers = await newsCovers(deps);
+    const wrong = stories.flatMap(({ id, slug }) => {
+      const topic = FILLER_TOPICS.find(({ key }) => slug.startsWith(key));
+      const pick = topic && TOPIC_PHOTOS[topic.key];
+      return pick && covers.get(id)?.media.credit?.title !== `File:${pick.file}`
+        ? [{ id, pick }]
+        : [];
+    });
+    if (wrong.length === 0) return 0;
+    const found = await loadPhotos(
+      deps,
+      wrong.map(({ pick }) => pick),
+    );
+    let done = 0;
+    for (const { id, pick } of wrong) {
+      const candidates = found.filter((photo) => photo.title === `File:${pick.file}`);
+      const photo = choosePhoto(
+        { imageUrl: null, imageLicense: null, link: '', title: '' },
+        '',
+        candidates,
+      );
+      const assetId = photo && (await ingestPhoto(deps, photo, ownerId));
+      if (!assetId) {
+        logger.warn(`filler: no usable photo "${pick.file}"`);
+        continue;
+      }
+      const em = deps.orm.em.fork();
+      const place = { targetType: 'NEWS', targetId: id, role: 'COVER' } as const;
+      const cover = {
+        media: em.getReference(MediaAsset, assetId),
+        altText: pick.altVi,
+        altEn: pick.altEn,
+      };
+      const link = await em.findOne(MediaLink, place);
+      if (link) em.assign(link, cover);
+      else em.create(MediaLink, { ...place, ...cover });
+      await em.flush();
+      done++;
+    }
+    return done;
+  } catch (error) {
+    logger.warn(`filler: covers not checked: ${(error as Error).message}`);
+    return 0;
+  }
 }
 
 /**
@@ -204,13 +311,13 @@ export async function runNewsImport(deps: NewsImportDeps): Promise<NewsImportRep
     fetched: 0,
     imported: 0,
     generated: 0,
+    covers: 0,
     skipped: {},
     feedErrors: 0,
   };
   const { config, logger } = deps;
   const fetchImpl = deps.fetchImpl ?? fetch;
   const now = deps.now ?? new Date();
-  const search = deps.searchPhotos ?? ((query: string) => searchCommons(query, fetchImpl));
   try {
     const admin = await deps.orm.em.fork().findOne(AppUser, { role: 'ADMIN' }, { fields: ['id'] });
     if (!admin) {
@@ -256,18 +363,15 @@ export async function runNewsImport(deps: NewsImportDeps): Promise<NewsImportRep
       }
       try {
         const text = await storyText(deps.llm, item, publisher);
-        const subject = `${config.villages[0] ?? ''} ${config.crafts[0] ?? ''}`.trim();
-        const photo = choosePhoto(item, publisher, await search(subject));
-        await saveStory(deps, admin.id, {
+        const { photo, altVi, altEn } = await storyPhoto(deps, item, publisher);
+        await saveStory(deps, {
           title: item.title,
           ...text,
           category: 'GENERAL',
           origin: 'IMPORTED',
           publishedAt: item.publishedAt && item.publishedAt <= now ? item.publishedAt : now,
           source: { name: publisher, url: item.link, publishedAt: item.publishedAt },
-          photo,
-          altVi: `Ảnh về ${subject}`,
-          altEn: `Photo of ${config.villages[0] ?? 'the village'} ${config.crafts[0] ?? ''}`.trim(),
+          cover: photo && { photo, altVi, altEn, ownerId: admin.id },
         });
         known.push({ url: item.link, title: item.title });
         report.imported++;
@@ -277,22 +381,19 @@ export async function runNewsImport(deps: NewsImportDeps): Promise<NewsImportRep
       }
     }
 
-    report.generated = await runFiller(deps, admin.id, search);
+    report.generated = await runFiller(deps);
+    report.covers = await coverGeneratedStories(deps, admin.id);
   } catch (error) {
     logger.warn(`news import aborted: ${(error as Error).message}`);
   }
   logger.log(
-    `news import: fetched ${report.fetched}, imported ${report.imported}, generated ${report.generated}, skipped ${JSON.stringify(report.skipped)}, feed errors ${report.feedErrors}`,
+    `news import: fetched ${report.fetched}, imported ${report.imported}, generated ${report.generated}, covers ${report.covers}, skipped ${JSON.stringify(report.skipped)}, feed errors ${report.feedErrors}`,
   );
   return report;
 }
 
 /** Evergreen articles when fewer than the threshold of stories went live in the last 30 days; skipped without an LLM. */
-async function runFiller(
-  deps: NewsImportDeps,
-  ownerId: string,
-  search: (query: string) => Promise<CommonsCandidate[]>,
-): Promise<number> {
+async function runFiller(deps: NewsImportDeps): Promise<number> {
   const { config, llm, logger } = deps;
   const now = deps.now ?? new Date();
   if (!llm) return 0;
@@ -315,12 +416,7 @@ async function runFiller(
         logger.warn(`filler: unusable answer for "${topic.key}"`);
         continue;
       }
-      const photo = choosePhoto(
-        { imageUrl: null, imageLicense: null, link: '', title: article.title },
-        '',
-        await search(topic.photoQuery),
-      );
-      await saveStory(deps, ownerId, {
+      await saveStory(deps, {
         title: article.title,
         slugBase: topic.key,
         summary: article.summary,
@@ -328,9 +424,6 @@ async function runFiller(
         category: 'CRAFT_STORY',
         origin: 'GENERATED',
         publishedAt: now,
-        photo,
-        altVi: `Ảnh về ${topic.title}`,
-        altEn: `Photo for: ${topic.title}`,
       });
       created++;
     } catch (error) {

@@ -60,7 +60,7 @@ describe('SiteFooter', () => {
     const facebook = within(contact).getByRole('link', { name: /facebook\.com\/vcraft\.battrang/ });
     expect(href(facebook)).toBe('https://www.facebook.com/vcraft.battrang');
     expect(facebook.getAttribute('rel')).toContain('noopener');
-    expect(within(contact).getByText('Làng gốm Bát Tràng, Gia Lâm, Hà Nội')).toBeTruthy();
+    expect(within(contact).getByText('Làng gốm Bát Tràng, xã Bát Tràng, Hà Nội')).toBeTruthy();
   });
 
   it('links the real routes in a labelled footer navigation', async () => {

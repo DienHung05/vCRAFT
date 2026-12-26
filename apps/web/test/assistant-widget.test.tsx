@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { messages } from '@vcraft/i18n';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AssistantPanel, type AssistantPanelProps } from '@/features/assistant/assistant-panel';
@@ -9,8 +9,7 @@ import {
   freshThoughts,
   historyOf,
   loadConversation,
-  PAGE_KIND_NAMES,
-  pageKind,
+  saysHello,
   secondsLeft,
 } from '@/features/assistant/conversation';
 import { renderEn, renderVi } from './render';
@@ -93,27 +92,11 @@ describe('conversation helpers', () => {
     ).toMatch(/[0-9a-f-]{36}/);
   });
 
-  it.each([
-    ['/vi', 'home'],
-    ['/en', 'home'],
-    ['/vi/san-pham/binh-hut-loc', 'product'],
-    ['/en/products', 'catalog'],
-    ['/vi/nghe-nhan/gom-kim-lien', 'artisans'],
-    ['/en/cart', 'cart'],
-    ['/vi/dat-hang', 'cart'],
-    ['/vi/don-hang/VCM7K3D9QH', 'orders'],
-    ['/vi/huong-dan', 'help'],
-    ['/en/faq', 'help'],
-    ['/vi/studio/don-mua-le', 'household'],
-    ['/vi/admin', 'admin'],
-    ['/vi/dang-nhap', 'account'],
-    ['/vi/ghi-nhan-anh', 'other'],
-    ['/vi/ban-do', 'map'],
-    ['/en/trace/ABC123', 'trace'],
-    ['/vi/yeu-cau-bao-gia/moi', 'quote'],
-    ['/vi/tin-tuc', 'news'],
-  ] as const)('reads %s as the %s page', (path, kind) => {
-    expect(pageKind(path)).toBe(kind);
+  it('says hello only on the home page and on QR landings', () => {
+    for (const path of ['/vi', '/en', '/vi/', '/vi/truy-xuat/ABC123', '/en/trace/ABC123'])
+      expect(saysHello(path), path).toBe(true);
+    for (const path of ['/vi/san-pham', '/vi/truy-xuat', '/en/cart', '/vi/admin'])
+      expect(saysHello(path), path).toBe(false);
   });
 
   it('never repeats a thought line until all have been shown', () => {
@@ -132,17 +115,6 @@ describe('conversation helpers', () => {
 });
 
 describe('assistant copy', () => {
-  it('suggests exactly three short, different questions for every kind of page', () => {
-    for (const locale of ['vi', 'en'] as const) {
-      const quick = messages[locale].assistant.quick as Record<string, readonly string[]>;
-      expect(Object.keys(quick).sort()).toEqual([...PAGE_KIND_NAMES].sort());
-      for (const [page, questions] of Object.entries(quick)) {
-        expect(new Set(questions).size, `${locale} ${page}`).toBe(3);
-        for (const question of questions) expect(question.length, question).toBeLessThanOrEqual(45);
-      }
-    }
-  });
-
   it('has thirty short thought lines in each language and the same keys', () => {
     for (const locale of ['vi', 'en'] as const) {
       const thoughts = messages[locale].assistant.thoughts;
@@ -164,7 +136,6 @@ function panel(over: Partial<AssistantPanelProps> = {}) {
     onDelete: vi.fn(),
     messages: [],
     busy: false,
-    page: 'home',
     onSend: vi.fn(),
     onStop: vi.fn(),
     onRetry: vi.fn(),
@@ -201,20 +172,14 @@ describe('AssistantPanel', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('opens the suggestions on a fresh chat, folds them once it runs, and remembers the choice', () => {
-    window.localStorage.clear();
-    const fresh = renderVi(<AssistantPanel {...panel()} />);
-    const toggle = () => screen.getByRole('button', { name: 'Câu hỏi gợi ý' });
-    expect(toggle().getAttribute('aria-expanded')).toBe('true');
-    fireEvent.click(toggle());
-    expect(toggle().getAttribute('aria-expanded')).toBe('false');
-    fresh.unmount();
+  it('offers no ready-made questions on a fresh chat', () => {
     renderVi(<AssistantPanel {...panel()} />);
-    expect(toggle().getAttribute('aria-expanded')).toBe('false');
-    cleanup();
-    window.localStorage.clear();
-    renderVi(<AssistantPanel {...panel({ messages: [answered()] })} />);
-    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Lịch sử trò chuyện',
+      'Cuộc trò chuyện mới',
+      'Đóng trợ lý',
+      'Gửi',
+    ]);
   });
 
   it('renders bold text and drops heading marks', () => {
@@ -228,8 +193,8 @@ describe('AssistantPanel', () => {
     expect(document.body.textContent).not.toContain('**');
   });
 
-  it('sends on Enter, keeps Shift+Enter for a new line, and offers quick questions per page', () => {
-    const props = panel({ page: 'catalog' });
+  it('sends on Enter, and keeps Shift+Enter for a new line', () => {
+    const props = panel();
     renderVi(<AssistantPanel {...props} />);
     const input = screen.getByLabelText('Câu hỏi cho Cáo');
     fireEvent.change(input, { target: { value: 'Có bình hút lộc không?' } });
@@ -237,8 +202,6 @@ describe('AssistantPanel', () => {
     expect(props.onSend).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(props.onSend).toHaveBeenCalledWith('Có bình hút lộc không?');
-    fireEvent.click(screen.getByRole('button', { name: 'Gợi ý quà tặng gốm' }));
-    expect(props.onSend).toHaveBeenCalledWith('Gợi ý quà tặng gốm');
   });
 
   it('renders internal links and citation cards, but never external links', () => {
@@ -328,7 +291,6 @@ describe('AssistantPanel', () => {
       />,
     );
     expect(screen.getByText(/Ask again in 30 s/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Suggested questions' })).toBeNull();
     expect(document.activeElement).toBe(
       screen.getByRole('button', { name: 'Conversation history' }),
     );

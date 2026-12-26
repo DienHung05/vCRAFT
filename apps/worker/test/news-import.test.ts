@@ -9,6 +9,7 @@ import { parseFeed } from '../src/processors/news-import/feed';
 import {
   buildFillerPrompt,
   FILLER_RULES,
+  FILLER_TOPICS,
   fillerBody,
   needsFiller,
   parseFillerArticle,
@@ -16,11 +17,13 @@ import {
 import {
   type CommonsCandidate,
   choosePhoto,
+  fetchCommonsFiles,
   isReusableLicense,
   parseCommonsResponse,
 } from '../src/processors/news-import/photos';
 import { relevance } from '../src/processors/news-import/relevance';
 import { fallbackText } from '../src/processors/news-import/text';
+import { STORY_PHOTOS, TOPIC_PHOTOS } from '../src/processors/news-import/village-photos';
 
 const RSS = `<?xml version="1.0"?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
@@ -201,6 +204,64 @@ describe('licence-based photo choice', () => {
       }),
     ]);
     expect(parseCommonsResponse({})).toEqual([]);
+  });
+});
+
+describe('picked village photos', () => {
+  const page = (title: string, licenseUrl = 'https://creativecommons.org/licenses/by/4.0') => ({
+    title,
+    imageinfo: [
+      {
+        url: 'https://upload.wikimedia.org/o.jpg',
+        mime: 'image/jpeg',
+        descriptionurl: 'https://commons.wikimedia.org/wiki/File:X.jpg',
+        extmetadata: {
+          Artist: { value: 'Jane' },
+          LicenseShortName: { value: 'CC0' },
+          LicenseUrl: { value: licenseUrl },
+        },
+      },
+    ],
+  });
+  const answer = (...pages: object[]) =>
+    new Response(JSON.stringify({ query: { pages: Object.fromEntries(Object.entries(pages)) } }));
+
+  it('names a different photo for every topic and story view, each described in both languages', () => {
+    const all = [...Object.values(TOPIC_PHOTOS), ...STORY_PHOTOS];
+    expect(Object.keys(TOPIC_PHOTOS).sort()).toEqual(FILLER_TOPICS.map((t) => t.key).sort());
+    expect(new Set(all.map((p) => p.file)).size).toBe(all.length);
+    for (const photo of all) {
+      expect(photo.altVi, photo.file).toContain('Bát Tràng');
+      expect(photo.altEn, photo.file).toContain('Bát Tràng');
+    }
+  });
+
+  it('asks for all files at once, keeps the order asked and accepts the http CC0 deed', async () => {
+    const urls: string[] = [];
+    const found = await fetchCommonsFiles(['B.jpg', 'Missing.jpg', 'A.jpg'], async (url) => {
+      urls.push(String(url));
+      return answer(
+        page('File:A.jpg', 'http://creativecommons.org/publicdomain/zero/1.0/deed.en'),
+        page('File:B.jpg'),
+      );
+    });
+    expect(urls).toHaveLength(1);
+    expect(found.map((photo) => photo.title)).toEqual(['File:B.jpg', 'File:A.jpg']);
+    const none = { imageUrl: null, imageLicense: null, link: '', title: '' };
+    expect(choosePhoto(none, '', found.slice(1))?.licenseUrl).toMatch(/^https:/);
+  });
+
+  it('waits as told after a 429, asks once more, then gives up aloud', async () => {
+    const waits: number[] = [];
+    const wait = async (ms: number) => void waits.push(ms);
+    const busy = () => new Response('slow down', { status: 429, headers: { 'retry-after': '12' } });
+    const answers = [busy(), answer(page('File:A.jpg'))];
+    const found = await fetchCommonsFiles(['A.jpg'], async () => answers.shift() ?? busy(), wait);
+    expect(found).toHaveLength(1);
+    expect(waits).toEqual([13_000]);
+    await expect(fetchCommonsFiles(['A.jpg'], async () => busy(), wait)).rejects.toThrow('429');
+    const error = async () => new Response('{"error":{"code":"too-busy"}}');
+    await expect(fetchCommonsFiles(['A.jpg'], error, wait)).rejects.toThrow('too-busy');
   });
 });
 

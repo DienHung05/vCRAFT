@@ -12,7 +12,6 @@ function Chat() {
   return (
     <AssistantPanel
       {...assistant}
-      page="home"
       mascot={null}
       onSend={assistant.send}
       onStop={assistant.stop}

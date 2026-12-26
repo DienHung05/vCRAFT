@@ -7,7 +7,7 @@ import {
 
 /**
  * Pure pieces of the Fox assistant widget (FR-AST-01, 04 … 06, PLAN E15 UX): the SSE parser, the
- * conversation kept in `sessionStorage`, the page kinds that pick quick questions and the thought lines.
+ * conversation kept in `sessionStorage`, the pages where the Fox says hello and the thought lines.
  * No React here, so it is unit-tested on its own.
  */
 
@@ -88,22 +88,21 @@ export const HELLO_KEY = 'vcraft.assistant.hello-dismissed';
 /** At most this many source cards under one answer. */
 export const MAX_SOURCES = 3;
 
-/** What the visitor folded away with the arrow buttons; remembered on this device. */
-export type Foldable = 'sources' | 'questions';
-const foldKey = (what: Foldable) => `vcraft.assistant.${what}-hidden`;
+const SOURCES_FOLDED_KEY = 'vcraft.assistant.sources-hidden';
 
-export function isFolded(what: Foldable): boolean {
+/** Whether the visitor folded the sources away with the arrow; remembered on this device. */
+export function sourcesFolded(): boolean {
   try {
-    return localStorage.getItem(foldKey(what)) === '1';
+    return localStorage.getItem(SOURCES_FOLDED_KEY) === '1';
   } catch {
     return false;
   }
 }
 
-export function rememberFolded(what: Foldable, folded: boolean): void {
+export function rememberSourcesFolded(folded: boolean): void {
   try {
-    if (folded) localStorage.setItem(foldKey(what), '1');
-    else localStorage.removeItem(foldKey(what));
+    if (folded) localStorage.setItem(SOURCES_FOLDED_KEY, '1');
+    else localStorage.removeItem(SOURCES_FOLDED_KEY);
   } catch {
     // Storage is blocked: the choice lasts until the page is left.
   }
@@ -141,39 +140,9 @@ export function saveConversation(
   }
 }
 
-/** Localized paths (without the locale) of each kind of page, most specific first; the rest are `other`. */
-const PAGE_KINDS = [
-  ['home', /^\/$/],
-  ['product', /^\/(san-pham|products)\/./],
-  ['catalog', /^\/(san-pham|products|yeu-thich|favourites)$/],
-  ['artisans', /^\/(nghe-nhan|artisans)(\/|$)/],
-  ['map', /^\/(ban-do|map)(\/|$)/],
-  ['news', /^\/(tin-tuc|news)(\/|$)/],
-  ['trace', /^\/(truy-xuat|trace)\//],
-  ['cart', /^\/(gio-hang|cart|dat-hang|checkout)(\/|$)/],
-  ['orders', /^\/(don-hang|orders|thanh-toan|payment)(\/|$)/],
-  ['quote', /^\/(yeu-cau-bao-gia|quotes)(\/|$)/],
-  ['help', /^\/(huong-dan|guide|hoi-dap|faq|chinh-sach-quyen-rieng-tu|privacy-policy)(\/|$)/],
-  ['household', /^\/(dang-ky-nghe-nhan|register-household|studio)(\/|$)/],
-  ['admin', /^\/admin(\/|$)/],
-  [
-    'account',
-    /^\/(tai-khoan|account|dang-nhap|login|dang-ky|register|quen-mat-khau|forgot-password|dat-lai-mat-khau|reset-password|chon-ten-dang-nhap|choose-username|chap-nhan-loi-moi|accept-invitation)(\/|$)/,
-  ],
-] as const;
-
-/** Each kind has its three quick questions in the `assistant.quick` messages. */
-export type PageKind = (typeof PAGE_KINDS)[number][0] | 'other';
-export const PAGE_KIND_NAMES: readonly PageKind[] = [...PAGE_KINDS.map(([kind]) => kind), 'other'];
-
-/** Which page the widget sits on, from the localized pathname (`/vi/san-pham`, `/en/products`). */
-export function pageKind(pathname: string): PageKind {
-  const path = pathname.replace(/^\/(vi|en)(?=\/|$)/, '').replace(/\/+$/, '') || '/';
-  return PAGE_KINDS.find(([, pattern]) => pattern.test(path))?.[0] ?? 'other';
-}
-
-/** Pages where the Fox says hello once on its own (never opening the panel). */
-export const HELLO_PAGES: readonly PageKind[] = ['home', 'trace'];
+/** Pages where the Fox says hello once on its own (never opening the panel): home and QR landings. */
+export const saysHello = (pathname: string): boolean =>
+  /^\/(vi|en)(\/?|\/(truy-xuat|trace)\/.+)$/.test(pathname);
 export const HELLO_DELAY_MS = 8_000;
 
 /**

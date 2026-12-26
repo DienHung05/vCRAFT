@@ -5,32 +5,26 @@ export const FILLER_TOPICS = [
   {
     key: 'clay-preparation',
     title: 'How clay is prepared for pottery',
-    photoQuery: 'Bát Tràng clay pottery workshop',
   },
   {
     key: 'glaze-types',
     title: 'Glaze types used on Vietnamese ceramics',
-    photoQuery: 'Bát Tràng ceramic glaze',
   },
   {
     key: 'firing',
     title: 'Firing ceramics: from wood kilns to gas kilns',
-    photoQuery: 'Bát Tràng kiln firing',
   },
   {
     key: 'ceramic-care',
     title: 'Caring for ceramics at home',
-    photoQuery: 'Bát Tràng ceramic bowl',
   },
   {
     key: 'village-history',
     title: 'A short history of Bát Tràng pottery village',
-    photoQuery: 'Bát Tràng village',
   },
   {
     key: 'visitor-guide',
     title: 'Visitor guide to the permanent places of Bát Tràng',
-    photoQuery: 'Bát Tràng pottery market',
   },
 ] as const;
 export type FillerTopic = (typeof FILLER_TOPICS)[number];
@@ -45,6 +39,7 @@ export const FILLER_RULES = [
   'Do NOT invent events, dates, people, quotes, prices, orders or households. Do not name any specific person, workshop or household.',
   'Do not claim that anything happened recently and do not use phrases such as "this week", "recently" or "announced".',
   'Use only general, well-established knowledge about the craft. If you are unsure of a fact, leave it out.',
+  'Do not name a district (huyện, quận): Vietnam abolished that level on 1 July 2025. Bát Tràng is a commune (xã) of Hanoi.',
   'List the references the article is based on (published books, museum or encyclopaedia pages) in "references". Do not list a reference you are not sure exists.',
 ] as const;
 
