@@ -23,7 +23,7 @@ vCraft does not sell your data and does not use it for advertising.
 
 - While the account is active; sign-in history for 12 months, QR scans for 24 months.
 - Delivery details of a retail order are erased 24 months after the order ends.
-- The server remembers the Fox's answers for up to 24 hours to understand follow-up questions.
+- The server remembers the Fox's answers for up to 24 hours to understand follow-up questions. The question excerpts kept for statistics are deleted automatically after 30 days.
 - When you delete your account, personal details are deleted; orders and production journals are kept without your name. That is not possible while an order is in progress.
 
 ## Your rights
