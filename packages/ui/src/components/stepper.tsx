@@ -122,7 +122,7 @@ export function Stepper({
                 </div>
                 <span
                   className={cn(
-                    'text-small leading-snug',
+                    'text-balance text-small leading-snug',
                     isCurrent ? 'font-semibold text-ink' : done ? 'text-ink' : 'text-ash',
                   )}
                 >

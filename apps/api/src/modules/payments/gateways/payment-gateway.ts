@@ -5,7 +5,8 @@ import type { PaymentKind, PaymentProvider } from '@vcraft/domain';
 export interface PaymentSnapshot {
   id: string;
   referenceCode: string;
-  kind: PaymentKind;
+  /** `RETAIL`: the whole of a cart order (ADR-0030). */
+  kind: PaymentKind | 'RETAIL';
   amountVnd: number;
   expiresAt: Date;
   /** Shown to the buyer on the provider's page. */

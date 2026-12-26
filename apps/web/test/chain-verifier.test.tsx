@@ -30,7 +30,7 @@ function card(code: string, log: LogEntry[], extra: { householdVerified?: boolea
 }
 
 describe('the trust line of the story card (FR-TRC-05)', () => {
-  it('đang kiểm rồi báo nhật ký còn nguyên, không nhắc dấu băm, giải thích nằm trong mục mở rộng', async () => {
+  it('đang kiểm rồi báo nhật ký còn nguyên, không nhắc dấu băm, không có mục giải thích mở rộng', async () => {
     const { code, log } = await sample();
     renderVi(card(code, log));
     expect(document.querySelector('[data-state="checking"]')).not.toBeNull();
@@ -39,12 +39,7 @@ describe('the trust line of the story card (FR-TRC-05)', () => {
     expect(screen.getAllByText('Nhật ký được giữ nguyên từ ngày ghi').length).toBeGreaterThan(0);
     expect(screen.getByText('Mở đầu câu chuyện.')).toBeTruthy();
     expect(screen.queryByText(/băm|\bSHA\b|\bhash/i)).toBeNull();
-    const details = document.querySelector('details');
-    expect(details).not.toBeNull();
-    expect(within(details as HTMLElement).getByText('Kiểm chứng thế nào?')).toBeTruthy();
-    expect(
-      within(details as HTMLElement).getByText(/Điều đó không chứng minh các công đoạn/),
-    ).toBeTruthy();
+    expect(document.querySelector('details')).toBeNull();
     expect(document.querySelector('[data-chain-alert]')).toBeNull();
   });
 
@@ -73,10 +68,9 @@ describe('the trust line of the story card (FR-TRC-05)', () => {
     expect(within(alert).getByRole('link', { name: 'Xem mốc 4' }).getAttribute('href')).toBe(
       '#log-4',
     );
-    // The warning comes before the kicker, not hidden in the disclosure.
+    // The warning comes before the kicker.
     const section = document.querySelector('#story') as HTMLElement;
     expect(section.firstElementChild).toBe(alert);
-    expect(alert.closest('details')).toBeNull();
     expect(screen.queryByText('Nhật ký được giữ nguyên từ ngày ghi')).toBeNull();
     expect(document.querySelector('.animate-stamp')).toBeNull();
   });

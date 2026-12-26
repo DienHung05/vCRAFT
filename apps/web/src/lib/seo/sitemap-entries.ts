@@ -48,6 +48,8 @@ export const STATIC_PAGES: SitemapPage[] = [
   { href: '/nghe-nhan' },
   { href: '/ban-do' },
   { href: '/tin-tuc' },
+  { href: '/huong-dan' },
+  { href: '/hoi-dap' },
   { href: '/ghi-nhan-anh' },
   { href: '/chinh-sach-quyen-rieng-tu' },
 ];

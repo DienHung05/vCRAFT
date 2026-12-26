@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from '@/i18n/navigation';
-import { setRememberPreference } from '@/lib/auth/remember';
+import { offerToSavePassword, setRememberPreference } from '@/lib/auth/remember';
 import { browserSupabase } from '@/lib/auth/supabase-browser';
 import { type AuthErrorKey, authErrorKey } from './auth-errors';
 import { CheckboxField, FormAlert, PasswordField, STANDALONE_LINK, TextField } from './fields';
@@ -53,7 +53,7 @@ export function SignInForm({
   } = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
     mode: 'onTouched',
-    defaultValues: { identifier: '', password: '' },
+    // No `defaultValues`: an empty default would wipe what the password manager filled in before hydration.
   });
 
   // The kiln card reacts to the outcome: a failure crackles and shakes the card.
@@ -88,6 +88,7 @@ export function SignInForm({
         if (!supabase) return failWith('unconfigured');
         const installed = await supabase.auth.setSession(session);
         if (installed.error) return failWith(authErrorKey(installed.error));
+        if (remember) offerToSavePassword(identifier, password);
         const destination = `/auth/continue?locale=${locale}${next ? `&next=${encodeURIComponent(next)}` : ''}`;
         // The seal stamps first (the destination is prerendered meanwhile), then the navigation
         // (a cross-document view transition) follows.
@@ -128,6 +129,7 @@ export function SignInForm({
 
       <CheckboxField
         label={t('signIn.remember')}
+        hint={t('signIn.rememberHint')}
         checked={remember}
         onChange={(event) => setRemember(event.target.checked)}
       />

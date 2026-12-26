@@ -7,6 +7,9 @@ export type NotificationHref =
   | { pathname: '/admin/dieu-phoi/[code]'; params: { code: string } }
   | { pathname: '/admin/thanh-toan' }
   | { pathname: '/admin/duyet-ho/[id]'; params: { id: string } }
+  | { pathname: '/don-hang' }
+  | { pathname: '/studio/don-mua-le' }
+  | { pathname: '/admin/don-mua-le' }
   | { pathname: '/studio/ho-so' }
   | { pathname: '/tin-tuc/[slug]'; params: { slug: string } };
 
@@ -35,6 +38,12 @@ export function notificationHref(target: NotificationTargetDto | null): Notifica
       return target.id ? { pathname: '/admin/duyet-ho/[id]', params: { id: target.id } } : null;
     case 'STUDIO_APPLICATION':
       return { pathname: '/studio/ho-so' };
+    case 'BUYER_RETAIL_ORDERS':
+      return { pathname: '/don-hang' };
+    case 'STUDIO_RETAIL':
+      return { pathname: '/studio/don-mua-le' };
+    case 'ADMIN_RETAIL_ORDERS':
+      return { pathname: '/admin/don-mua-le' };
     case 'NEWS_ARTICLE':
       return target.id ? { pathname: '/tin-tuc/[slug]', params: { slug: target.id } } : null;
   }

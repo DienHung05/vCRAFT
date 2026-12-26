@@ -1,9 +1,29 @@
-# Quote request and order statuses
+# Order and quotation request statuses
 
-A quote request moves through these statuses: Draft (you are still editing), Sent (waiting for household offers), Bidding (offers have arrived; the acceptance deadline is seven days after the bidding closing date), Accepted (the order exists), In production, Delivered, Cancelled (you or the village board cancelled, with a reason) and Expired (the bidding deadline passed with no offer, or the 7-day accept window closed).
+## Retail orders
 
-A household's quotation has these statuses: Submitted (the household is offering), Accepted (you accepted that quotation), Rejected (another quotation was chosen), Withdrawn (the household pulled it back) and Lapsed.
+- **Awaiting payment**: vCraft holds the pieces and waits for the online payment, up to 30 minutes per attempt.
+- **Placed**: the order has reached the pottery households.
+- **Expired**: no money arrived, so the pieces are on sale again; you can order again.
+- **Cancelled**: by you or by the household.
 
-Each household's share of the order (allocation) has: Proposed (waiting for the household to confirm), Confirmed, Declined (the household declined, which cancels an order not yet in production), In progress, Done and Cancelled. The household reports the completed quantity for its allocation; when it reaches the ordered quantity the allocation is done.
+Each household in the order has its own status: **Waiting for the household**, **Being packed**, **On its way**, **Delivered** or **Cancelled** (with the reason). See them under [My orders](/en/orders).
 
-Online payment (bank transfer, VietQR, VNPay, MoMo) is in a sandbox phase under ADR-0021 and is not a shipped feature yet; orders are currently followed through production and delivery statuses. You see the latest state of a request on /en/quotes.
+## Quotation requests
+
+- **Draft**: you are still writing it.
+- **Sent**: waiting for households to quote.
+- **Bidding**: offers have come in; after bidding closes you have 7 days to choose.
+- **Accepted**: the order exists and the households are confirming their shares.
+- **In production**, **Delivered**.
+- **Cancelled**: with the reason. **Expired**: no quotation, or none chosen within 7 days.
+
+See them under [My quotation requests](/en/quotes).
+
+## Each household's share of a bulk order
+
+**Proposed**, **Confirmed**, **Declined**, **In production**, **Completed** or **Cancelled**. Households report how many pieces are done; the share completes at the full quantity. You confirm receipt and can rate the household, and edit the rating for 30 days.
+
+## Payments
+
+A payment can be **Pending**, **Paid**, **Failed**, **Expired**, **Cancelled** or **Refunded**. If the page says **rehearsal**, no real money moves.

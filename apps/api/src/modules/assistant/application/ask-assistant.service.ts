@@ -38,7 +38,7 @@ import {
 } from './guardrails';
 import { offlineAnswer, offlineList } from './offline-answer';
 import { chatMessages, classifierPrompt } from './prompt';
-import { siteHelpQuery } from './site-help';
+import { guideFits, siteHelpQuery } from './site-help';
 import { getCurrentDatetime, getWeather, TOOL_TIMEOUT_MS, weatherFallback } from './tools';
 
 /** Runtime settings of the assistant, read from the environment by `AssistantModule`. */
@@ -61,6 +61,10 @@ export const ASSISTANT_CONFIG = Symbol('ASSISTANT_CONFIG');
 
 const RETRIEVAL_LIMIT = 4;
 const MIN_SIMILARITY = 0.3;
+/** Source cards under an answer; more than this pushes the answer itself out of the small chat panel. */
+const MAX_CITATIONS = 3;
+// Room for a complete sentence or two: at 150 some answers stopped in the middle of one.
+const SMALL_TALK_TOKENS = 300;
 // The model has this long to start answering before the visitor gets a friendly timeout.
 const ANSWER_TIMEOUT_MS = 30_000;
 // Classification is one short call; past this the visitor gets the offline answer instead of waiting.
@@ -334,19 +338,28 @@ export class AskAssistantService {
     }
     // Only expand after classification and blocked-intent checks. A guide question never bypasses guards.
     const guideMatches =
-      intent === 'site_help'
-        ? await this.retrieve(
-            siteHelpQuery(message, input.pagePath, input.locale),
-            input.locale,
-            true,
-          )
+      intent === 'site_help' || intent === 'trace'
+        ? (
+            await this.retrieve(
+              siteHelpQuery(
+                message,
+                input.pagePath,
+                input.locale,
+                intent === 'trace' ? 'trace' : null,
+              ),
+              input.locale,
+              true,
+            )
+          ).filter((m) => guideFits(m.sourceId, message, input.pagePath))
         : [];
     const offTopic = intent === 'off_topic';
     const context =
       intent === 'chitchat' || offTopic ? [] : guideMatches.length ? guideMatches : matches;
-    const citations = [...context.map(citationOf), ...toolResults.flatMap((t) => t.citations)]
+    // Records a lookup returned are what the answer is about; the loosely related matches would only add noise.
+    const looked = toolResults.flatMap((t) => t.citations);
+    const citations = (looked.length ? looked : context.map(citationOf))
       .filter((c, i, all) => all.findIndex((o) => o.url === c.url) === i)
-      .slice(0, 8);
+      .slice(0, MAX_CITATIONS);
 
     const filter = new StreamingOutputFilter(canary, this.config.allowedOrigins);
     const messages = chatMessages(safeInput, message, canary, {
@@ -355,7 +368,8 @@ export class AskAssistantService {
       page,
       offTopic,
     });
-    const maxTokens = intent === 'chitchat' || offTopic ? 150 : this.config.maxAnswerTokens;
+    const maxTokens =
+      intent === 'chitchat' || offTopic ? SMALL_TALK_TOKENS : this.config.maxAnswerTokens;
     // Keep the speculative answer only when it was built from exactly this prompt.
     const early = await speculation;
     const final = early?.key === JSON.stringify([messages, maxTokens]) ? early : null;
@@ -425,7 +439,7 @@ export class AskAssistantService {
       plan.kind === 'catalog'
         ? this.tools.searchCatalog(plan.query, locale, message)
         : this.tools.openWorkshops(new Date(), locale);
-    const citations = (await lookup.catch(() => null))?.citations.slice(0, 3) ?? [];
+    const citations = (await lookup.catch(() => null))?.citations.slice(0, MAX_CITATIONS) ?? [];
     return { text: offlineList(plan.kind, citations, locale), citations };
   }
 

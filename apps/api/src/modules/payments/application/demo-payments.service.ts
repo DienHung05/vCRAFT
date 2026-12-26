@@ -2,10 +2,13 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { MikroORM } from '@mikro-orm/core';
 import { Injectable, Logger } from '@nestjs/common';
 import type { DemoPaymentViewDto } from '@vcraft/contracts';
-import { Payment } from '@vcraft/database';
+import { Payment, RetailPayment } from '@vcraft/database';
 import { notFound } from '../../../common/errors/app-error';
 import { paymentsConfig } from '../payments.config';
 import { PaymentsService } from './payments.service';
+
+/** A payment of an order (ADR-0021) or of a retail order (ADR-0030): the confirm page treats them alike. */
+type DemoPayment = Payment | RetailPayment;
 
 /** Constant-time comparison that does not leak the length of the secret. */
 function sameToken(given: string, expected: string): boolean {
@@ -70,19 +73,27 @@ export class DemoPaymentsService {
     return toView(await this.load(referenceCode));
   }
 
-  private async load(referenceCode: string): Promise<Payment> {
-    const payment = await this.orm.em.fork().findOne(Payment, { referenceCode });
+  private async load(referenceCode: string): Promise<DemoPayment> {
+    const payment = await this.lookup(referenceCode);
     if (!payment) throw notFound();
     return payment;
   }
 
-  private async find(referenceCode: string, token: string): Promise<Payment> {
+  private async lookup(referenceCode: string): Promise<DemoPayment | null> {
+    const em = this.orm.em.fork();
+    return (
+      (await em.findOne(Payment, { referenceCode })) ??
+      (await em.findOne(RetailPayment, { referenceCode }))
+    );
+  }
+
+  private async find(referenceCode: string, token: string): Promise<DemoPayment> {
     const reject = (reason: string) => {
       this.logger.warn(`demo link refused for ref ${referenceCode}: ${reason}`);
       return notFound();
     };
     if (!paymentsConfig().demo) throw reject('demo mode is off');
-    const payment = await this.orm.em.fork().findOne(Payment, { referenceCode });
+    const payment = await this.lookup(referenceCode);
     if (payment?.checkout?.type !== 'DEMO') throw reject('no demo payment');
     const expected = tokenOf(payment.checkout.confirmUrl);
     if (!expected || !sameToken(token, expected)) throw reject('wrong token');
@@ -90,14 +101,14 @@ export class DemoPaymentsService {
   }
 }
 
-function toView(payment: Payment): DemoPaymentViewDto {
+function toView(payment: DemoPayment): DemoPaymentViewDto {
   const timedOut =
     payment.status === 'PENDING' && (payment.expiresAt?.getTime() ?? 0) <= Date.now();
   return {
     referenceCode: payment.referenceCode,
     amountVnd: payment.amountVnd,
     method: payment.method as DemoPaymentViewDto['method'],
-    kind: payment.kind,
+    kind: payment instanceof RetailPayment ? 'RETAIL' : payment.kind,
     status: timedOut ? 'EXPIRED' : payment.status,
     expiresAt: payment.expiresAt?.toISOString() ?? null,
   };

@@ -3,6 +3,8 @@ import {
   Product,
   purgeLoginEvents,
   purgeTraceScans,
+  RetailOrder,
+  scrubOldRetailOrders,
   TraceScan,
 } from '@vcraft/database';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -11,7 +13,7 @@ import { startTestDatabase, type TestDatabase } from './support/test-database.js
 
 const DAY_MS = 86_400_000;
 
-/** GH#419: sign-in history is kept 12 months and QR scans 24 months. */
+/** GH#419: sign-in history is kept 12 months, QR scans and retail delivery details 24 months. */
 describe('Data retention jobs', () => {
   let db: TestDatabase;
   let t: TestApp;
@@ -111,5 +113,40 @@ describe('Data retention jobs', () => {
     expect(await purgeTraceScans(db.orm, now)).toBe(1);
     const left = await db.orm.em.fork().find(TraceScan, {});
     expect(left.map((scan) => scan.id)).toEqual([recent.id]);
+  });
+
+  it('removes the delivery details of retail orders older than 24 months and keeps the sale', async () => {
+    const now = new Date();
+    const em = db.orm.em.fork();
+    const [old, recent] = (['A', 'B'] as const).map((label) =>
+      em.create(RetailOrder, {
+        code: `VCM${label.repeat(9)}`,
+        accessKeyHash: label.repeat(64),
+        status: 'PLACED',
+        method: 'COD',
+        totalVnd: 100_000,
+        contactName: 'Mai',
+        contactPhone: '0912345678',
+        addressLine: 'Số 12, ngõ 5',
+        ward: 'Bát Tràng',
+        province: 'Hà Nội',
+        consentPolicyVersion: '2026-12-26',
+      }),
+    ) as [RetailOrder, RetailOrder];
+    await em.flush();
+    const at = (days: number) => ({ createdAt: new Date(now.getTime() - days * DAY_MS) });
+    await em.nativeUpdate(RetailOrder, { id: old.id }, at(760));
+    await em.nativeUpdate(RetailOrder, { id: recent.id }, at(600));
+
+    expect(await scrubOldRetailOrders(db.orm, now)).toBe(1);
+    expect(await scrubOldRetailOrders(db.orm, now)).toBe(0);
+    const left = db.orm.em.fork();
+    expect(await left.findOneOrFail(RetailOrder, old.id)).toMatchObject({
+      contactName: '',
+      contactPhone: '',
+      addressLine: '',
+      totalVnd: 100_000,
+    });
+    expect((await left.findOneOrFail(RetailOrder, recent.id)).contactName).toBe('Mai');
   });
 });

@@ -66,6 +66,14 @@ export interface VectorStore {
   ): Promise<KnowledgeMatch[]>;
 }
 
+/** A store that can tell what it holds for one source, in chunk order. */
+export interface StoredContent {
+  storedChunks(
+    sourceType: KnowledgeSource,
+    sourceId: string,
+  ): Promise<Pick<KnowledgeChunk, 'url' | 'title' | 'content'>[]>;
+}
+
 /** Turns text into embeddings (OpenAI in production, a deterministic fake in tests and offline). */
 export interface Embedder {
   embed(texts: readonly string[]): Promise<number[][]>;

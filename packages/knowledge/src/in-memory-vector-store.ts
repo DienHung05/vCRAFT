@@ -1,4 +1,10 @@
-import type { KnowledgeChunk, KnowledgeMatch, KnowledgeSource, VectorStore } from './types';
+import type {
+  KnowledgeChunk,
+  KnowledgeMatch,
+  KnowledgeSource,
+  StoredContent,
+  VectorStore,
+} from './types';
 
 export function cosineSimilarity(a: readonly number[], b: readonly number[]): number {
   let dot = 0;
@@ -15,7 +21,7 @@ export function cosineSimilarity(a: readonly number[], b: readonly number[]): nu
 }
 
 /** The index in process memory: tests, CI and the offline demo when Supabase is unreachable (ADR-13). */
-export class InMemoryVectorStore implements VectorStore {
+export class InMemoryVectorStore implements VectorStore, StoredContent {
   private readonly chunks = new Map<string, KnowledgeChunk[]>();
 
   async replaceSource(
@@ -28,6 +34,10 @@ export class InMemoryVectorStore implements VectorStore {
 
   async deleteSource(sourceType: KnowledgeSource, sourceId: string): Promise<void> {
     this.chunks.delete(`${sourceType}:${sourceId}`);
+  }
+
+  async storedChunks(sourceType: KnowledgeSource, sourceId: string): Promise<KnowledgeChunk[]> {
+    return this.chunks.get(`${sourceType}:${sourceId}`) ?? [];
   }
 
   async search(

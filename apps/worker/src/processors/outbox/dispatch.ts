@@ -72,6 +72,12 @@ export function createOutboxDispatcher(
         });
         return;
       }
+      case 'retail.order.placed': {
+        await queues.mail.add('retail-receipt', event.payload, {
+          jobId: `mail-retail-${event.id}`,
+        });
+        return;
+      }
       default:
         return;
     }

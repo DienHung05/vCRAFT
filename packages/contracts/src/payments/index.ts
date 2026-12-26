@@ -131,7 +131,8 @@ export const DemoPaymentViewSchema = z.strictObject({
   referenceCode: z.string(),
   amountVnd: VndSchema,
   method: OnlinePaymentMethodSchema,
-  kind: PaymentKindSchema,
+  /** `RETAIL` is the whole of a cart order (ADR-0030). */
+  kind: z.enum([...PAYMENT_KINDS, 'RETAIL']),
   status: PaymentStatusSchema,
   expiresAt: IsoDateTimeSchema.nullable(),
 });

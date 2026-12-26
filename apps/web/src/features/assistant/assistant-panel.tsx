@@ -1,11 +1,19 @@
 'use client';
 
 import { ASSISTANT_MESSAGE_MAX } from '@vcraft/contracts';
+import { cn } from '@vcraft/ui';
 import {
+  Amphora,
   ArrowLeft,
+  BookOpen,
   Check,
+  ChevronDown,
+  CircleHelp,
   Copy,
   History,
+  House,
+  MapPin,
+  Newspaper,
   RotateCcw,
   Send,
   Square,
@@ -16,28 +24,141 @@ import {
   X,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
-import { type ChatMessage, type PageKind, secondsLeft } from './conversation';
+import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import {
+  type ChatMessage,
+  isFolded,
+  MAX_SOURCES,
+  type PageKind,
+  rememberFolded,
+  secondsLeft,
+} from './conversation';
 import type { ArchivedConversation } from './conversation-archive';
 import styles from './pending-indicator.module.css';
 
-/** Internal markdown links (`[label](/vi/...)`) become anchors; everything else stays plain text. */
+/**
+ * The little markdown an answer may hold: internal links (`[label](/vi/...)`) and `**bold**`. Heading marks
+ * are dropped; everything else stays plain text.
+ */
 function renderText(text: string): ReactNode[] {
+  const clean = text.replace(/^#{1,6}\s+/gm, '');
   const parts: ReactNode[] = [];
   // Whitespace inside the parentheses is tolerated, as in the server-side link filter (`[text]( /path )`).
-  const link = /\[([^\]]+)\]\(\s*(\/(?!\/)[^)\s]*)\s*\)/g;
+  const mark = /\[([^\]]+)\]\(\s*(\/(?!\/)[^)\s]*)\s*\)|\*\*([^*\n]+)\*\*/g;
   let last = 0;
-  for (const match of text.matchAll(link)) {
-    parts.push(text.slice(last, match.index));
+  for (const match of clean.matchAll(mark)) {
+    parts.push(clean.slice(last, match.index));
     parts.push(
-      <a key={match.index} href={match[2]} className="text-clay underline underline-offset-2">
-        {match[1]}
-      </a>,
+      match[2] ? (
+        <a key={match.index} href={match[2]} className="text-clay underline underline-offset-2">
+          {match[1]?.replaceAll('**', '')}
+        </a>
+      ) : (
+        <strong key={match.index} className="font-semibold">
+          {match[3]}
+        </strong>
+      ),
     );
-    last = (match.index ?? 0) + match[0].length;
+    last = match.index + match[0].length;
   }
-  parts.push(text.slice(last));
+  parts.push(clean.slice(last));
   return parts;
+}
+
+/**
+ * A titled group with an arrow that folds it away, so suggestions do not crowd the conversation. The content
+ * stays mounted and only its height changes; while folded it is out of the tab order.
+ */
+function Fold({
+  title,
+  open,
+  onToggle,
+  className,
+  children,
+}: {
+  title: string;
+  open: boolean;
+  onToggle: () => void;
+  className?: string;
+  children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <div className={className}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={onToggle}
+        className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-input px-1 text-small text-ink/70 transition-colors hover:text-ink"
+      >
+        {title}
+        <ChevronDown
+          aria-hidden
+          className={cn(
+            'size-4 transition-transform duration-200 ease-out motion-reduce:transition-none',
+            !open && '-rotate-90',
+          )}
+        />
+      </button>
+      <div
+        id={id}
+        inert={!open}
+        className={cn(
+          'grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
+          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+const SOURCE_ICONS = {
+  FAQ: CircleHelp,
+  PRODUCT: Amphora,
+  HOUSEHOLD: House,
+  NEWS: Newspaper,
+  VILLAGE: MapPin,
+  PAGE: BookOpen,
+} as const;
+
+/** The pages an answer rests on: at most three one-line links the visitor can fold away. */
+function Sources({ citations }: { citations: NonNullable<ChatMessage['citations']> }) {
+  const t = useTranslations('assistant');
+  const [open, setOpen] = useState(() => !isFolded('sources'));
+  return (
+    <Fold
+      title={t('sources')}
+      open={open}
+      onToggle={() => {
+        rememberFolded('sources', open);
+        setOpen(!open);
+      }}
+    >
+      <ul
+        className="divide-y divide-ink/8 overflow-hidden rounded-input ring-1 ring-ink/10 ring-inset"
+        aria-label={t('sources')}
+      >
+        {citations.slice(0, MAX_SOURCES).map((c) => {
+          const Icon = SOURCE_ICONS[c.type];
+          return (
+            <li key={c.url}>
+              <a
+                href={c.url}
+                className="flex min-h-10 items-center gap-2 px-3 py-1.5 text-small transition-colors hover:bg-ink/6"
+              >
+                <Icon className="size-4 shrink-0 text-clay" aria-hidden />
+                <span className="sr-only">{t(`source.${c.type}`)} </span>
+                <span className="min-w-0 truncate font-medium">{c.title}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </Fold>
+  );
 }
 
 function useNow(active: boolean): number {
@@ -151,7 +272,7 @@ function Bubble({ message, now, tools }: { message: ChatMessage; now: number; to
     body =
       message.blockReason === 'RATE_LIMITED' && wait > 0
         ? t('blocked.RATE_LIMITED_WAIT', { seconds: wait })
-        : t(`blocked.${message.blockReason ?? 'DISABLED'}`);
+        : renderText(t(`blocked.${message.blockReason ?? 'DISABLED'}`));
   if (message.status === 'error') body = message.text ? body : t('error');
   return (
     <li className="mr-8 flex flex-col gap-2 self-start">
@@ -162,19 +283,7 @@ function Bubble({ message, now, tools }: { message: ChatMessage; now: number; to
         )}
       </div>
       {message.citations && message.citations.length > 0 && (
-        <ul className="flex flex-col gap-1" aria-label={t('sources')}>
-          {message.citations.map((c) => (
-            <li key={c.url}>
-              <a
-                href={c.url}
-                className="block rounded-input px-3 py-2 text-small ring-1 ring-ink/8 transition-colors hover:bg-ink/6"
-              >
-                <span className="block text-ink/60">{t(`source.${c.type}`)}</span>
-                <span className="block font-medium">{c.title}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Sources citations={message.citations} />
       )}
       {tools}
     </li>
@@ -222,6 +331,8 @@ export function AssistantPanel({
   const back = useRef<HTMLButtonElement>(null);
   const historyButton = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState('');
+  const [questionsOpen, setQuestionsOpen] = useState(() => !isFolded('questions'));
+  const [askMore, setAskMore] = useState(false);
   const list = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const last = messages.at(-1);
@@ -246,6 +357,7 @@ export function AssistantPanel({
     if (!draft.trim() || busy || locked) return;
     onSend(draft);
     setDraft('');
+    setAskMore(false);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -254,6 +366,14 @@ export function AssistantPanel({
     }
   };
   const chips = t.raw(`quick.${page}`) as string[];
+  // Open on a fresh chat unless folded before; once the conversation runs they wait behind the arrow.
+  const started = messages.length > 0;
+  const showQuestions = started ? askMore : questionsOpen;
+  const toggleQuestions = () => {
+    if (started) return setAskMore(!askMore);
+    rememberFolded('questions', questionsOpen);
+    setQuestionsOpen(!questionsOpen);
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -391,20 +511,32 @@ export function AssistantPanel({
             ))}
           </ol>
 
-          {messages.length === 0 && (
-            <ul className="flex flex-wrap gap-2 px-3 pb-2" aria-label={t('quickLabel')}>
-              {chips.map((chip) => (
-                <li key={chip}>
-                  <button
-                    type="button"
-                    className="rounded-chip px-3 py-1.5 text-small ring-1 ring-ink/15 transition-colors hover:bg-ink/6"
-                    onClick={() => onSend(chip)}
-                  >
-                    {chip}
-                  </button>
-                </li>
-              ))}
-            </ul>
+          {/* Nothing can be asked while the limit runs, so there is nothing to suggest either. */}
+          {locked ? null : (
+            <Fold
+              title={t('quickLabel')}
+              open={showQuestions}
+              onToggle={toggleQuestions}
+              className="px-3 pb-1"
+            >
+              <ul className="flex flex-wrap gap-2 p-px pb-2" aria-label={t('quickLabel')}>
+                {chips.map((chip) => (
+                  <li key={chip}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      className="rounded-chip px-3 py-1.5 text-left text-small ring-1 ring-ink/15 transition-colors hover:bg-ink/6 disabled:opacity-50"
+                      onClick={() => {
+                        setAskMore(false);
+                        onSend(chip);
+                      }}
+                    >
+                      {chip}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Fold>
           )}
 
           <form

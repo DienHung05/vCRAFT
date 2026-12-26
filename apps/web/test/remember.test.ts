@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clearRememberPreference,
+  offerToSavePassword,
   REMEMBER_COOKIE,
   readRememberPreference,
   setRememberPreference,
@@ -46,6 +47,29 @@ describe('readRememberPreference', () => {
     expect(readRememberPreference([{ name: REMEMBER_COOKIE, value: '0' }])).toBe(false);
     expect(readRememberPreference([{ name: REMEMBER_COOKIE, value: '' }])).toBe(true);
     expect(readRememberPreference([{ name: REMEMBER_COOKIE, value: '1' }])).toBe(true);
+  });
+});
+
+describe('offerToSavePassword', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("hands the password to the browser's own password manager and ignores a refusal", () => {
+    const store = vi.fn(async () => {
+      throw new Error('declined');
+    });
+    vi.stubGlobal('navigator', { credentials: { store } });
+    vi.stubGlobal(
+      'PasswordCredential',
+      class {
+        constructor(readonly data: { id: string; password: string }) {}
+      },
+    );
+    offerToSavePassword('mai', 'mat-khau-mau');
+    expect(store).toHaveBeenCalledWith({ data: { id: 'mai', password: 'mat-khau-mau' } });
+  });
+
+  it('does nothing where the browser has no such API', () => {
+    expect(() => offerToSavePassword('mai', 'mat-khau-mau')).not.toThrow();
   });
 });
 

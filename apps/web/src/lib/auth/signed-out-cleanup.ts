@@ -1,3 +1,4 @@
+import { clearSavedOrders } from '@/features/retail/saved-orders';
 import { clearRememberPreference } from './remember';
 
 /** Every browser-kept RFQ draft key starts with this; the user id follows (GH#420). */
@@ -24,10 +25,11 @@ export function clearRfqDrafts(): void {
 }
 
 /**
- * Forgets what this browser kept for the signed-in person: the remember-me marker and RFQ drafts (with
- * their delivery address and customer contact). Called on every sign-out and after account deletion.
+ * Forgets what this browser kept for the signed-in person: the remember-me marker, RFQ drafts (with their
+ * delivery address and customer contact) and the links to retail orders. Called on every sign-out and after account deletion.
  */
 export function clearSignedInBrowserData(): void {
   clearRememberPreference();
   clearRfqDrafts();
+  clearSavedOrders();
 }

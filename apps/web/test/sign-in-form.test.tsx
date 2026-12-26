@@ -148,7 +148,9 @@ describe('SignInForm remember me', () => {
 
   it('shows the checkbox ticked by default', () => {
     renderVi(<SignInForm next={null} />);
-    expect((screen.getByLabelText('Ghi nhớ đăng nhập') as HTMLInputElement).checked).toBe(true);
+    expect(
+      (screen.getByLabelText('Ghi nhớ đăng nhập và mật khẩu') as HTMLInputElement).checked,
+    ).toBe(true);
   });
 
   it('writes the session marker before signing in when it is unticked', async () => {
@@ -158,7 +160,7 @@ describe('SignInForm remember me', () => {
       return { error: null, session: { access_token: 'access', refresh_token: 'refresh' } };
     });
     renderVi(<SignInForm next={null} />);
-    fireEvent.click(screen.getByLabelText('Ghi nhớ đăng nhập'));
+    fireEvent.click(screen.getByLabelText('Ghi nhớ đăng nhập và mật khẩu'));
     await fill('buyer@vidu.vn', 'matkhau2026');
     await waitFor(() => expect(signInWithPassword).toHaveBeenCalled());
     expect(markerAtSignIn).toBe('0');
@@ -179,7 +181,7 @@ describe('SignInForm remember me', () => {
 
   it('hands the choice to the Google button', async () => {
     renderVi(<SignInForm next={null} />);
-    fireEvent.click(screen.getByLabelText('Ghi nhớ đăng nhập'));
+    fireEvent.click(screen.getByLabelText('Ghi nhớ đăng nhập và mật khẩu'));
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục với Google' }));
     await waitFor(() => expect(marker()).toBe('0'));
   });

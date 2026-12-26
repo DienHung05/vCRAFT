@@ -249,6 +249,20 @@ Xác thực dùng **Supabase Auth** làm nhà cung cấp danh tính (IdP) bên n
 | FR-ORD-10 | Admin tạo RFQ **thay mặt khách ngoài hệ thống** (đơn nhận qua điện thoại), lưu tên, điện thoại và email tùy chọn của khách riêng với tài khoản Admin. Admin tạo là chủ bản ghi và người điều phối, thực hiện chốt, nhận hàng, đánh giá và hủy thay khách; không tự tạo tài khoản cho khách, không ghi nhận đồng ý thay khách. Thông tin khách chỉ trả cho Admin; thao tác tạo ghi nhật ký `rfq.create` với Admin thực hiện và mã RFQ, không sao chép thông tin liên hệ vào nhật ký.                                                                                                                                                           | C       | —                                                  |
 | FR-ORD-11 | Chủ RFQ đánh giá từng hộ đã hoàn thành phần việc sau khi `DELIVERED`: 1–5 sao, nhận xét tùy chọn tối đa 1.000 ký tự; mỗi RFQ và hộ có một đánh giá, sửa trong 30 ngày từ lần đầu. Nhận xét chỉ chủ RFQ đọc được; công khai điểm trung bình và số đánh giá, điểm dùng cho ghép RFQ theo BR-05.                                                                                                                                                                                  | C       | —                                                  |
 
+### 3.9b Mua lẻ — `FR-SHOP`
+
+Quyết định: [ADR-0030](../adr/0030-retail-orders-from-the-cart.md).
+
+| ID | Yêu cầu |
+| --- | --- |
+| FR-SHOP-01 | Trang sản phẩm có giá và còn hàng cho **Mua** ngay hoặc **Thêm vào giỏ hàng**; sản phẩm chưa có giá hoặc hết hàng dẫn sang yêu cầu báo giá; sản phẩm đã bán không có nút mua. |
+| FR-SHOP-02 | Giỏ hàng nằm trong trình duyệt, tối đa 20 món khác nhau, mỗi món tối đa 20 cái; icon ở thanh đầu trang hiện số lượng. Giá và tồn kho luôn đọc lại từ máy chủ. |
+| FR-SHOP-03 | Đặt hàng 4 bước, không cần tài khoản: thông tin nhận hàng → phương thức thanh toán → xác nhận → biên nhận. |
+| FR-SHOP-04 | Trả khi nhận hàng, hoặc trực tuyến theo ADR-0021. Đơn trực tuyến giữ hàng 30 phút cho mỗi lần thanh toán, quá hạn thì trả hàng về kho. |
+| FR-SHOP-05 | Đơn tách thành một kiện cho mỗi hộ. Hộ nhận đơn, gửi, giao hoặc hủy (kèm lý do) trong Studio. |
+| FR-SHOP-06 | Biên nhận mở bằng liên kết riêng, số điện thoại của đơn hoặc tài khoản; in hoặc lưu PDF được. Khách hủy được khi chưa hộ nào chuẩn bị hàng. |
+| FR-SHOP-07 | Tiền của kiện đã hủy được ghi là cần hoàn; Ban quản lý ghi nhận sau khi đã hoàn ngoài hệ thống. |
+
 ### 3.10 Tin tức cộng đồng — `FR-NEWS`
 
 | ID         | Yêu cầu                                                                                                                                                                           | Ưu tiên | Tiêu chí chấp nhận                       |

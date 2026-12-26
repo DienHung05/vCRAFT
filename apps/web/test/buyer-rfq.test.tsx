@@ -234,7 +234,7 @@ describe('RfqForm', () => {
     await waitFor(() => expect(createRequest).toHaveBeenCalledTimes(1), { timeout: 2000 });
     // Consent is recorded server-side once, before the first save of the address.
     expect(recordConsent).toHaveBeenCalledTimes(1);
-    expect(recordConsent).toHaveBeenCalledWith('RFQ_CONTACT', '2026-12-24');
+    expect(recordConsent).toHaveBeenCalledWith('RFQ_CONTACT', '2026-12-26');
     expect(recordConsent.mock.invocationCallOrder[0]).toBeLessThan(
       createRequest.mock.invocationCallOrder[0] ?? 0,
     );

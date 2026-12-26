@@ -85,6 +85,30 @@ export function historyOf(messages: readonly ChatMessage[]) {
 export const CONVERSATION_KEY = 'vcraft.assistant.conversation';
 export const HELLO_KEY = 'vcraft.assistant.hello-dismissed';
 
+/** At most this many source cards under one answer. */
+export const MAX_SOURCES = 3;
+
+/** What the visitor folded away with the arrow buttons; remembered on this device. */
+export type Foldable = 'sources' | 'questions';
+const foldKey = (what: Foldable) => `vcraft.assistant.${what}-hidden`;
+
+export function isFolded(what: Foldable): boolean {
+  try {
+    return localStorage.getItem(foldKey(what)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function rememberFolded(what: Foldable, folded: boolean): void {
+  try {
+    if (folded) localStorage.setItem(foldKey(what), '1');
+    else localStorage.removeItem(foldKey(what));
+  } catch {
+    // Storage is blocked: the choice lasts until the page is left.
+  }
+}
+
 export function newConversation(): Conversation {
   return { id: crypto.randomUUID(), messages: [], seenThoughts: [] };
 }
@@ -117,17 +141,35 @@ export function saveConversation(
   }
 }
 
-export type PageKind = 'home' | 'catalog' | 'map' | 'trace' | 'quote' | 'other';
+/** Localized paths (without the locale) of each kind of page, most specific first; the rest are `other`. */
+const PAGE_KINDS = [
+  ['home', /^\/$/],
+  ['product', /^\/(san-pham|products)\/./],
+  ['catalog', /^\/(san-pham|products|yeu-thich|favourites)$/],
+  ['artisans', /^\/(nghe-nhan|artisans)(\/|$)/],
+  ['map', /^\/(ban-do|map)(\/|$)/],
+  ['news', /^\/(tin-tuc|news)(\/|$)/],
+  ['trace', /^\/(truy-xuat|trace)\//],
+  ['cart', /^\/(gio-hang|cart|dat-hang|checkout)(\/|$)/],
+  ['orders', /^\/(don-hang|orders|thanh-toan|payment)(\/|$)/],
+  ['quote', /^\/(yeu-cau-bao-gia|quotes)(\/|$)/],
+  ['help', /^\/(huong-dan|guide|hoi-dap|faq|chinh-sach-quyen-rieng-tu|privacy-policy)(\/|$)/],
+  ['household', /^\/(dang-ky-nghe-nhan|register-household|studio)(\/|$)/],
+  ['admin', /^\/admin(\/|$)/],
+  [
+    'account',
+    /^\/(tai-khoan|account|dang-nhap|login|dang-ky|register|quen-mat-khau|forgot-password|dat-lai-mat-khau|reset-password|chon-ten-dang-nhap|choose-username|chap-nhan-loi-moi|accept-invitation)(\/|$)/,
+  ],
+] as const;
 
-/** Which public page the widget sits on, from the localized pathname (`/vi/san-pham`, `/en/products`). */
+/** Each kind has its three quick questions in the `assistant.quick` messages. */
+export type PageKind = (typeof PAGE_KINDS)[number][0] | 'other';
+export const PAGE_KIND_NAMES: readonly PageKind[] = [...PAGE_KINDS.map(([kind]) => kind), 'other'];
+
+/** Which page the widget sits on, from the localized pathname (`/vi/san-pham`, `/en/products`). */
 export function pageKind(pathname: string): PageKind {
-  const rest = pathname.replace(/^\/(vi|en)(?=\/|$)/, '') || '/';
-  if (rest === '/') return 'home';
-  if (/^\/(san-pham|products)(\/|$)/.test(rest)) return 'catalog';
-  if (/^\/(ban-do|map)(\/|$)/.test(rest)) return 'map';
-  if (/^\/(truy-xuat|trace)\//.test(rest)) return 'trace';
-  if (/^\/(yeu-cau-bao-gia|quotes)(\/|$)/.test(rest)) return 'quote';
-  return 'other';
+  const path = pathname.replace(/^\/(vi|en)(?=\/|$)/, '').replace(/\/+$/, '') || '/';
+  return PAGE_KINDS.find(([, pattern]) => pattern.test(path))?.[0] ?? 'other';
 }
 
 /** Pages where the Fox says hello once on its own (never opening the panel). */

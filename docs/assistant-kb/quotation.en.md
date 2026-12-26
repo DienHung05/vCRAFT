@@ -1,9 +1,28 @@
-# Ordering in bulk with a quote request
+# Bulk orders with a quotation request
 
-To order many pieces, for example 5,000 cups with a logo, sign in with a buyer account and open "Quote requests" → "New request" at /en/quotes/new. Describe the design, quantity, unit, delivery place, the date you need it, the bidding deadline and your budget if you have one. The request starts as a draft; press Submit to send it to the households.
+Use a quotation request when you need many pieces, a printed logo, gifts or your own design, for example 5,000 cups with a logo.
 
-You can invite households yourself or ask the village board to coordinate: the board invites suitable households, combines their offers into one cooperative quotation and sends it to you to compare. Other approved households also see an anonymous summary of the request (category, quantity, deadlines) and can make an offer.
+## Send a request
 
-Each household's offer stays private; you only see the combined quotation. Once you accept one, the households confirm their shares, the order goes into production and you follow progress on the request page.
+1. [Sign in](/en/login) with a buyer account whose email is confirmed.
+2. Open [Create a quotation request](/en/quotes/new) and give the type of goods, the design, quantity, unit, delivery place, the date you need them, the bidding deadline and a budget if you have one.
+3. Put logo printing, glaze colours or packing under **Special requirements**; attach up to 3 images or PDFs, 15 MB each.
+4. Choose households to invite, or ask the village board to coordinate, then press **Send**.
 
-If the bidding deadline passes with no offer, the request expires; with offers, you have 7 days to choose.
+The bidding deadline must be at least 24 hours after sending. If you choose no household, the system invites up to 10 that make this type of goods.
+
+## Who sees your request
+
+Invited households see all of it. Other approved households see only an anonymous summary (type, quantity, deadlines) and may still quote. One household's price is never shown to another.
+
+## Choose a quotation
+
+- After bidding closes you have 7 days to choose one.
+- The households then confirm their share and start production. Follow it under [My quotation requests](/en/quotes).
+- With no quotation, or none chosen within 7 days, the request expires; you can start again from a copy.
+
+## Cancelling, delivery, payment
+
+- You can cancel yourself until you choose a quotation; after that only the village board can.
+- Each quotation states its delivery terms; shipping is agreed separately unless the quotation says it is included.
+- The deposit and the balance are paid on the order page with the methods that are open.

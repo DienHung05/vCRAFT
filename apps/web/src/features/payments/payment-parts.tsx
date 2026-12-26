@@ -157,8 +157,14 @@ export function PaymentSummary({ payment }: { payment: PaymentDto }) {
   );
 }
 
+/** What the checkout needs to know of a payment, whether of a quotation order or of a retail order. */
+export type PayablePayment = Pick<
+  PaymentDto,
+  'method' | 'amountVnd' | 'referenceCode' | 'checkout'
+>;
+
 /** How to pay a pending payment: the bank panel with its QR, or the link to the wallet's page. */
-export function PaymentCheckout({ payment }: { payment: PaymentDto }) {
+export function PaymentCheckout({ payment }: { payment: PayablePayment }) {
   const bank = useTranslations('payments.bank');
   const money = useMoney();
   const checkout = payment.checkout;
@@ -166,8 +172,8 @@ export function PaymentCheckout({ payment }: { payment: PaymentDto }) {
 
   if (checkout.type === 'BANK_TRANSFER') {
     return (
-      <section aria-labelledby={`bank-${payment.id}`} className="flex flex-col gap-4">
-        <h3 id={`bank-${payment.id}`} className="text-h4">
+      <section aria-labelledby={`bank-${payment.referenceCode}`} className="flex flex-col gap-4">
+        <h3 id={`bank-${payment.referenceCode}`} className="text-h4">
           {bank('title')}
         </h3>
         <p className="text-ash">{bank('scan')}</p>
@@ -215,15 +221,15 @@ export function PaymentCheckout({ payment }: { payment: PaymentDto }) {
  * Demo payment mode (ADR-0025): a QR of the link to our own confirm page, to scan with a phone.
  * Uses the normal checkout wording; the QR never contains a real bank or wallet payload.
  */
-function DemoCheckout({ payment, confirmUrl }: { payment: PaymentDto; confirmUrl: string }) {
+function DemoCheckout({ payment, confirmUrl }: { payment: PayablePayment; confirmUrl: string }) {
   const t = useTranslations('payments.demo');
   const method = useTranslations('payments.method');
   const short = useTranslations('payments.methodShort');
   const money = useMoney();
   const wallet = payment.method === 'VNPAY' || payment.method === 'MOMO';
   return (
-    <section aria-labelledby={`demo-${payment.id}`} className="flex flex-col gap-4">
-      <h3 id={`demo-${payment.id}`} className="text-h4">
+    <section aria-labelledby={`demo-${payment.referenceCode}`} className="flex flex-col gap-4">
+      <h3 id={`demo-${payment.referenceCode}`} className="text-h4">
         {wallet ? t('titleWallet', { method: short(payment.method) }) : t('title')}
       </h3>
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
@@ -267,7 +273,7 @@ function RedirectCheckout({
   url,
   deeplink,
 }: {
-  payment: PaymentDto;
+  payment: PayablePayment;
   url: string;
   deeplink: string | null;
 }) {
@@ -276,8 +282,8 @@ function RedirectCheckout({
   const coarse = useCoarsePointer();
   const method = short(payment.method);
   return (
-    <section aria-labelledby={`redirect-${payment.id}`} className="flex flex-col gap-3">
-      <h3 id={`redirect-${payment.id}`} className="text-h4">
+    <section aria-labelledby={`redirect-${payment.referenceCode}`} className="flex flex-col gap-3">
+      <h3 id={`redirect-${payment.referenceCode}`} className="text-h4">
         {redirect('title', { method })}
       </h3>
       <p className="text-ash">{redirect('text')}</p>

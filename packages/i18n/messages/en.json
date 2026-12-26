@@ -59,7 +59,10 @@
     "theme": "Switch light/dark theme",
     "themeToDark": "Switch to dark theme",
     "themeToLight": "Switch to light theme",
-    "favourites": "Favourites"
+    "favourites": "Favourites",
+    "guide": "User guide",
+    "faq": "Frequently asked questions",
+    "orders": "My orders"
   },
   "indexPages": {
     "products": {
@@ -280,7 +283,6 @@
     "soldOut": "Sold out",
     "soldNote": "This one-of-a-kind piece has found its owner. You can still follow its journey.",
     "tags": "Product tags",
-    "ctaRfq": "Request a quote",
     "ctaWorkshop": "See the workshop",
     "journey": "The piece's journey",
     "journeySummary": "{count, plural, one {# log entry} other {# log entries}}, from {from} to {to}.",
@@ -324,11 +326,9 @@
     "verifiedSeal": "vCraft verification seal",
     "integrity": {
       "householdVerified": "Household verified by the management board",
-      "match": "This code matches a product from {household}.",
       "checkingTitle": "Checking the journal…",
       "checkingText": "Your browser is cross-checking every entry itself.",
       "okTitle": "This journal hasn't been changed since it was written",
-      "okText": "Your browser cross-checked {count, plural, one {# entry} other {# entries}} and all of them match what was written.",
       "brokenTitle": "This journal shows signs of tampering",
       "brokenAt": "Entry {n} ({stage}) failed the check.",
       "brokenLink": "Go to entry {n}",
@@ -338,11 +338,7 @@
         "seq": "The entry numbers are broken or out of order."
       },
       "unavailableTitle": "Can't check on this browser",
-      "unavailableText": "Checking needs the page to be opened over HTTPS. The journal below is not confirmed intact.",
-      "emptyTitle": "No journal to check",
-      "emptyText": "This product has no production entries yet.",
-      "howTitle": "How is this checked?",
-      "sentence": "Each entry is sealed the moment it is written and tied to the entry before it. Your browser recomputes those seals itself, so anything edited, deleted or reordered shows up. This does not prove the stages happened as written, nor who physically made the piece."
+      "emptyTitle": "No journal to check"
     },
     "scans": "{count, plural, one {# scan} other {# scans}}",
     "timelineTitle": "A journey through fire",
@@ -732,7 +728,8 @@
       "pending": "{count} applications waiting",
       "progress": "Order progress",
       "users": "Accounts",
-      "payments": "Payments"
+      "payments": "Payments",
+      "retail": "Retail orders"
     },
     "accounts": {
       "title": "Accounts",
@@ -1474,6 +1471,30 @@
       "cancel": "Cancel",
       "reallocated": "Reallocated. The households were notified.",
       "reallocateFailed": "The reallocation did not go through. Reload the page and try again."
+    },
+    "retail": {
+      "title": "Retail orders",
+      "lead": "Orders placed directly from product pages, and the money that has to go back.",
+      "filters": "Filter orders",
+      "status": "Status",
+      "all": "All",
+      "refundDue": "Refund due",
+      "loading": "Loading retail orders",
+      "failed": "The retail orders could not be loaded.",
+      "signIn": "Sign in with an administrator account to see the orders.",
+      "empty": "No order matches",
+      "emptyHint": "Change the filters to see other orders.",
+      "more": "Show more",
+      "pieces": "{count, plural, one {# piece} other {# pieces}}",
+      "owed": "{amount} to return",
+      "refund": "Mark as refunded",
+      "refundTitle": "Record a refund of {amount}?",
+      "refundText": "Record this only after you have sent the money to the buyer outside the system. The buyer sees it on the receipt.",
+      "refundNote": "Transaction code or note",
+      "refundShort": "Write at least 3 characters.",
+      "back": "Go back",
+      "refundDone": "Refund recorded.",
+      "refundFailed": "That could not be recorded. Try again in a few minutes."
     }
   },
   "exhibition": {
@@ -1603,7 +1624,8 @@
     "retry": "Retry",
     "kind": {
       "DEPOSIT": "Deposit",
-      "BALANCE": "Balance"
+      "BALANCE": "Balance",
+      "RETAIL": "Retail order"
     },
     "method": {
       "SEPAY_TRANSFER": "Bank transfer (VietQR)",
@@ -1884,7 +1906,11 @@
       "PAYMENT_REFUNDED": "A payment for the order was marked refunded.",
       "PAYMENT_UNAPPLIED": "Money arrived that matches no waiting payment and needs a refund or manual handling.",
       "PAYMENT_REFUND_DUE": "A cancelled order has a paid amount to give back.",
-      "NEWS_PUBLISHED": "The management board published important news."
+      "NEWS_PUBLISHED": "The management board published important news.",
+      "RETAIL_ORDER_PLACED": "Your household has a new retail order.",
+      "RETAIL_PARCEL_UPDATED": "There is a delivery update for your order.",
+      "RETAIL_ORDER_CANCELLED": "A retail order was cancelled.",
+      "RETAIL_REFUND_DUE": "A cancelled retail order needs a refund."
     }
   },
   "account": {
@@ -2214,7 +2240,7 @@
       "lead": "Sign in to follow your quotation requests or manage your household profile.",
       "submit": "Sign in",
       "submitting": "Signing in…",
-      "remember": "Remember me",
+      "remember": "Remember my sign-in and password",
       "forgot": "Forgot password?",
       "noAccount": "No account yet?",
       "registerLink": "Register as a buyer",
@@ -2225,7 +2251,8 @@
       "needSignIn": "Sign in to open that page.",
       "notice": {
         "linkInvalid": "The verification link has expired or was already used. Sign in if you already verified, or register again to get a new email."
-      }
+      },
+      "rememberHint": "Your browser will ask to save the password. Leave this off on a shared computer."
     },
     "register": {
       "title": "Register as a buyer",
@@ -2941,6 +2968,53 @@
       "details": "Read the notice",
       "areaPromptText": "Choose your workshop's area to receive only the power-cut notices for it. For now you receive every notice.",
       "areaPromptLink": "Choose the workshop area"
+    },
+    "retail": {
+      "title": "Retail orders",
+      "lead": "Buyers order these directly from the product page. Call the buyer to agree on shipping cost and date before sending.",
+      "open": "To do",
+      "closed": "Done",
+      "tabs": "Filter orders",
+      "loading": "Loading retail orders",
+      "failed": "The retail orders could not be loaded.",
+      "signIn": "Sign in with the household's account to see its orders.",
+      "empty": "No orders to work on",
+      "emptyHint": "When a buyer presses Buy now, the order appears here and you are notified.",
+      "emptyClosed": "No finished orders yet",
+      "products": "See the household's products",
+      "more": "Show more",
+      "placedAt": "Ordered {time}",
+      "collect": "Collect {amount} on delivery",
+      "paid": "The buyer paid {amount}",
+      "call": "Call {phone}",
+      "address": "Deliver to",
+      "note": "Message from the buyer",
+      "accept": "Accept order",
+      "ship": "Mark as sent",
+      "deliver": "Mark as delivered",
+      "cancel": "Cancel",
+      "working": "Saving…",
+      "shipTitle": "Order {code} is on its way?",
+      "shipNote": "Carrier and tracking number",
+      "shipHint": "The buyer sees this on the receipt. Leave it empty if you deliver yourself.",
+      "cancelTitle": "Cancel order {code}?",
+      "cancelReason": "Reason",
+      "cancelHint": "The buyer will read this reason. The pieces go back into stock.",
+      "cancelShort": "Write at least 3 characters.",
+      "back": "Go back",
+      "done": {
+        "ACCEPT": "Order accepted.",
+        "SHIP": "The buyer was told that the parcel is on its way.",
+        "DELIVER": "Delivery recorded.",
+        "CANCEL": "The order was cancelled and the buyer was told."
+      },
+      "stale": "The order just changed. The list was reloaded; check it and try again.",
+      "actionFailed": "That could not be saved. Try again in a few minutes."
+    },
+    "orderTabs": {
+      "label": "Kind of order",
+      "bulk": "Bulk",
+      "retail": "Retail"
     }
   },
   "media": {
@@ -2980,7 +3054,7 @@
   "privacy": {
     "title": "Privacy policy",
     "lead": "What personal information you give vCraft, what it is used for, who can see it and how you stay in control of it. This page is kept short so it reads well on a phone.",
-    "updated": "Last updated: 24 December 2026",
+    "updated": "Last updated: 26 December 2026",
     "toc": "On this page",
     "backToTop": "Back to top",
     "sections": {
@@ -2995,30 +3069,32 @@
           "account": "Account: email, full name and role. Your password is hashed and stored by Supabase Auth; vCraft cannot read it.",
           "household": "Artisan household registration: the representative's details, citizen ID number, photos of documents (ID card, proof of residence), workshop address and location, workshop photos.",
           "quote": "Quotation requests: order details, budget, delivery address and contact details linked to your account.",
+          "retail": "Retail orders: name, phone number, delivery address, email and note if you give them, the pieces you bought and how you pay. You can buy without an account. vCraft never receives card numbers or bank passwords; online payment happens at the provider.",
           "usage": "Notifications, email preferences, the consents you gave (what, which policy version, when) and the audit trail of administrative actions.",
           "technical": "Technical data: IP addresses are stored only as salted hashes; system logs contain no passwords, tokens or ID numbers."
         }
       },
       "purpose": {
         "title": "What we use it for",
-        "text": "To create and protect your account; to verify and approve artisan households; to send, receive and coordinate quotation requests, quotations and orders; to send the notifications you chose; and to prevent fraud and keep the system safe. We do not sell your data and do not use it for advertising."
+        "text": "To create and protect your account; to verify and approve artisan households; to send, receive and coordinate quotation requests, quotations and orders; to deliver the pieces you buy and return money when it is due; to send the notifications you chose; and to prevent fraud and keep the system safe. We do not sell your data and do not use it for advertising."
       },
       "basis": {
         "title": "Basis: your consent",
-        "text": "We process personal data on the basis of your consent, in line with Vietnam's Decree 13/2023/ND-CP on personal data protection. You give it by ticking the confirmation box when you register, register a household or send a quotation request. You can withdraw consent at any time; withdrawing does not affect processing that already took place. Each consent is recorded: what you agreed to, under which version of the policy, and when."
+        "text": "We process personal data on the basis of your consent, in line with Vietnam's Decree 13/2023/ND-CP on personal data protection. You give it by ticking the confirmation box when you register, register a household, send a quotation request or place an order. You can withdraw consent at any time; withdrawing does not affect processing that already took place. Each consent is recorded: what you agreed to, under which version of the policy, and when."
       },
       "sharing": {
         "title": "Who can see your data",
         "items": {
           "documents": "Identity document photos sit in a private store; only administrators can open them, through a signed link valid for 5 minutes. The ID number is encrypted at field level: you only ever see it masked, an administrator sees the full number only by asking for it while reviewing the application, and every such view is written to the audit log.",
           "quote": "Every approved household sees an anonymous summary of a quotation request: category, quantity and deadlines. The full request is visible only to invited households, households that have sent an offer and, if you ask for coordination, the Management Board. One household's quote is never shown to another.",
+          "retail": "The delivery details of a retail order are shown only to the households with goods in it and to the Management Board. Anyone with the order's private link, or with both the order code and the phone number, can open the receipt.",
           "hosting": "Infrastructure providers (Supabase for authentication, the database and file storage; an email delivery service) process data on our behalf.",
           "public": "The public information of an approved household (household name, story, products, showroom location) is visible to everyone."
         }
       },
       "retention": {
         "title": "How long we keep it",
-        "text": "While your account is active. When you delete your account yourself on the Account page, your email, name, consents, notifications, email choices and every file you uploaded (identity papers included) are deleted, and the household profile, workshops, makers and news are taken down. Orders, quotations and the production journal of products are kept without your name, because other people rely on those records; delivery addresses on past requests are erased. An account with an order in progress cannot be deleted until the order is finished or the Management Board cancels it. Sign-in history is kept for 12 months and QR scan records for 24 months, then deleted automatically."
+        "text": "While your account is active. When you delete your account yourself on the Account page, your email, name, consents, notifications, email choices and every file you uploaded (identity papers included) are deleted, and the household profile, workshops, makers and news are taken down. Orders, quotations and the production journal of products are kept without your name, because other people rely on those records; delivery addresses on past requests are erased. An account with an order in progress cannot be deleted until the order is finished or the Management Board cancels it. The name, phone number, email, address and note of a retail order are erased 24 months after the order ends, or as soon as you delete the account that placed it. Sign-in history is kept for 12 months and QR scan records for 24 months, then deleted automatically."
       },
       "security": {
         "title": "How we protect it",
@@ -3026,11 +3102,11 @@
       },
       "cookies": {
         "title": "Cookies",
-        "text": "We use only the cookies needed for your session and the interface language, and no advertising cookies. The sign-in and registration forms may load Cloudflare Turnstile to block automation."
+        "text": "We use only the cookies needed for your session and the interface language, and no advertising cookies. Your cart and the links to orders you placed live in this browser's storage. The sign-in and registration forms may load Cloudflare Turnstile to block automation."
       },
       "rights": {
         "title": "Your rights",
-        "text": "You have the right to know, access, correct, download, restrict, object to, withdraw consent for and request deletion of your personal data, and to lodge a complaint. You can correct your details yourself in Account and Studio, download all of your data and delete your account yourself on <account>the Account page</account>. For anything else, or when you cannot delete yet (for example an order is in progress), send a request to the Management Board through <contact>the village Management Board's contact channel</contact>."
+        "text": "You have the right to know, access, correct, download, restrict, object to, withdraw consent for and request deletion of your personal data, and to lodge a complaint. You can correct your details yourself in Account and Studio, download all of your data and delete your account yourself on <account>the Account page</account>. For anything else, or when you cannot delete yet (for example an order is in progress), or if you bought without an account, send a request to the Management Board through <contact>the village Management Board's contact channel</contact>."
       },
       "changes": {
         "title": "When the policy changes",
@@ -3044,7 +3120,8 @@
         "account": "my email and full name to create and manage my account",
         "household": "my personal details, ID number and document photos to verify my artisan household",
         "quote": "my delivery address and contact details to send my quotation request to the households",
-        "artisan": "the artisan's name and photo to show publicly on the household page (the artisan has agreed)"
+        "artisan": "the artisan's name and photo to show publicly on the household page (the artisan has agreed)",
+        "retail": "my name, phone number, address and email (if given) to deliver this order"
       }
     },
     "account": {
@@ -3053,7 +3130,7 @@
       "link": "Read the Privacy policy",
       "download": {
         "title": "Download your data",
-        "text": "A JSON file with your account, your household or quotation requests, notifications, consents and links to the files you uploaded. Links to identity papers expire after 5 minutes.",
+        "text": "A JSON file with your account, your household or quotation requests and retail orders, notifications, consents and links to the files you uploaded. Links to identity papers expire after 5 minutes.",
         "button": "Download my data",
         "working": "Preparing…",
         "done": "Your data file was downloaded.",
@@ -3174,27 +3251,68 @@
     },
     "quick": {
       "home": [
-        "What makes Bát Tràng special?",
-        "How do bulk orders work?",
-        "Which workshops are open now?"
+        "How do I use vCraft?",
+        "Which workshops are open now?",
+        "What makes Bát Tràng special?"
       ],
-      "catalog": ["Pottery gift ideas", "Blue glaze vs crackle glaze?", "Do you have money jars?"],
+      "catalog": [
+        "Suggest a ceramic gift",
+        "How do blue and crackle glaze differ?",
+        "Do you have prosperity vases?"
+      ],
+      "product": ["How do I buy this piece?", "How much is shipping?", "Is it microwave safe?"],
+      "artisans": [
+        "Which artisan households are there?",
+        "How do I visit a workshop?",
+        "How are households verified?"
+      ],
       "map": [
         "Which workshops are open now?",
         "How do I get to Bát Tràng?",
-        "Weather in Bát Tràng today?"
+        "What is the weather there today?"
+      ],
+      "news": [
+        "What is new in the village?",
+        "What does clay cost today?",
+        "When is the next power cut?"
       ],
       "trace": [
         "What does this QR code tell me?",
         "Who made this piece?",
-        "How do I know it's genuine?"
+        "How do I know it is genuine?"
+      ],
+      "cart": ["How can I pay?", "How much is shipping?", "Do I need an account to buy?"],
+      "orders": [
+        "When will my order arrive?",
+        "How do I cancel an order?",
+        "What if a piece arrives broken?"
       ],
       "quote": [
-        "What goes into a quote request?",
-        "How soon will I get quotes?",
-        "Can you print a logo on pottery?"
+        "What goes in a quotation request?",
+        "How long do quotations take?",
+        "Can you print a logo?"
       ],
-      "other": ["What is vCraft?", "How do bulk orders work?", "What makes Bát Tràng special?"]
+      "help": [
+        "How do I buy a few pieces?",
+        "How do bulk orders work?",
+        "Who do I contact for help?"
+      ],
+      "household": [
+        "Which documents do I need?",
+        "How do I publish a product?",
+        "How do I handle a retail order?"
+      ],
+      "admin": [
+        "How do I approve a household?",
+        "How does coordination work?",
+        "How do I refund a retail order?"
+      ],
+      "account": [
+        "I forgot my password",
+        "No verification email yet?",
+        "Where do I register a household?"
+      ],
+      "other": ["How do I use vCraft?", "Frequently asked questions", "How do bulk orders work?"]
     },
     "thoughts": [
       "Bát Tràng has made pottery since the 1300s…",
@@ -3228,5 +3346,249 @@
       "Masters can throw vases a metre tall…",
       "Fox is rummaging through the shelves…"
     ]
+  },
+  "cart": {
+    "label": "Cart",
+    "labelCount": "Cart, {count, plural, one {# piece} other {# pieces}}",
+    "buy": "Buy now",
+    "add": "Add to cart",
+    "added": "Added to your cart",
+    "view": "View cart",
+    "askQuote": "Ask the household for a price",
+    "quantity": "Quantity",
+    "decrease": "One less: {name}",
+    "increase": "One more: {name}",
+    "allInCart": "Your cart already holds every piece that is left.",
+    "failed": "Your browser could not save the cart. You can still press Buy now to order this piece.",
+    "title": "Cart",
+    "lead": "Pieces are held for you only once you confirm the order.",
+    "loading": "Loading your cart",
+    "loadFailed": "Your cart could not be loaded.",
+    "empty": "Your cart is empty",
+    "emptyHint": "Pick a piece you like, then press “Add to cart”.",
+    "browse": "Browse products",
+    "from": "From {household}",
+    "remove": "Remove {name} from the cart",
+    "removeShort": "Remove",
+    "removed": "{name} was removed from the cart.",
+    "undo": "Undo",
+    "each": "{price} each",
+    "left": "Only {count} left",
+    "gone": "This piece is no longer on sale.",
+    "goneCount": "{count, plural, one {# piece is} other {# pieces are}} no longer on sale and not part of the order.",
+    "clearGone": "Remove them",
+    "summary": "Order summary",
+    "subtotal": "Pieces",
+    "pieces": "{count, plural, one {# piece} other {# pieces}}",
+    "shipping": "Shipping",
+    "shippingLater": "The household calls you",
+    "shippingNote": "The pottery household calls you to agree on the cost and the date before sending.",
+    "parcels": "From {count, plural, one {# household} other {# households}}; each one sends its own parcel.",
+    "total": "Total for the pieces",
+    "checkout": "Place order",
+    "continue": "Browse more products",
+    "bulk": "Need more than {max} of one product? <link>Send a quotation request</link> for a better price."
+  },
+  "checkout": {
+    "title": "Place order",
+    "stepsLabel": "Checkout steps",
+    "stepOf": "Step {current} of {total}: {label}",
+    "steps": {
+      "contact": "Delivery details",
+      "method": "Payment method",
+      "confirm": "Confirm payment",
+      "receipt": "Receipt"
+    },
+    "nothing": "Nothing to order yet",
+    "nothingHint": "The chosen pieces are no longer on sale, or your cart is empty.",
+    "toCart": "Back to the cart",
+    "contact": {
+      "lead": "The pottery household uses these details to call you and send the pieces. You need no account.",
+      "name": "Recipient's full name",
+      "phone": "Phone number",
+      "phoneHint": "The household calls this number to agree on a delivery date.",
+      "email": "Email",
+      "emailHint": "So vCraft can send a copy of the receipt when possible.",
+      "province": "Province or city",
+      "provincePick": "Choose a province or city",
+      "ward": "Ward or commune",
+      "wardPick": "Choose a ward or commune",
+      "wardFirst": "Choose the province first",
+      "addressLine": "Street address",
+      "addressPlaceholder": "House number, street, hamlet or building",
+      "note": "Note for the household",
+      "notePlaceholder": "For example: gift wrap, deliver in office hours",
+      "optional": "optional",
+      "errors": {
+        "name": "Enter the recipient's name.",
+        "phone": "Enter a Vietnamese phone number, such as 0912 345 678.",
+        "email": "This email looks wrong. Correct it or leave it empty.",
+        "province": "Choose a province or city.",
+        "ward": "Choose a ward or commune.",
+        "addressLine": "Enter the house number, street or hamlet.",
+        "note": "The note is longer than 500 characters."
+      },
+      "next": "Choose how to pay"
+    },
+    "method": {
+      "lead": "Choose how you want to pay for the pieces.",
+      "loading": "Loading the payment methods",
+      "loadFailed": "The payment methods could not be loaded.",
+      "hint": {
+        "COD": "Pay the courier when you receive the pieces.",
+        "SEPAY_TRANSFER": "Scan the VietQR code with a banking app. The order is confirmed when the money arrives.",
+        "VNPAY": "Domestic ATM cards, international cards, Internet Banking or VNPAY-QR.",
+        "MOMO": "Pay with the MoMo wallet on your phone."
+      },
+      "below": "For orders from {min}",
+      "above": "For orders up to {max}",
+      "demo": "Online payment is running as a rehearsal: no real money moves.",
+      "demoBadge": "Rehearsal",
+      "hold": "If you pay online, vCraft holds the pieces for {minutes} minutes while you pay.",
+      "next": "Review and confirm"
+    },
+    "confirm": {
+      "lead": "One last check before you order.",
+      "shipTo": "Deliver to",
+      "payBy": "Pay by",
+      "items": "Pieces",
+      "edit": "Edit",
+      "editContact": "Edit the delivery details",
+      "editMethod": "Edit the payment method",
+      "submitCod": "Confirm order",
+      "submitOnline": "Order and pay",
+      "submitting": "Placing your order…"
+    },
+    "back": "Back",
+    "summary": "Your order",
+    "showSummary": "Show your order"
+  },
+  "retail": {
+    "method": {
+      "COD": "Cash on delivery (COD)",
+      "SEPAY_TRANSFER": "Bank transfer (VietQR)",
+      "VNPAY": "VNPay",
+      "MOMO": "MoMo wallet"
+    },
+    "status": {
+      "AWAITING_PAYMENT": "Awaiting payment",
+      "PLACED": "Placed",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "parcel": {
+      "NEW": "Waiting for the household",
+      "PREPARING": "Being packed",
+      "SHIPPED": "On its way",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "errors": {
+      "RETAIL_OUT_OF_STOCK": "A piece just sold out or there are not enough left. Your order was updated; check it and try again.",
+      "RETAIL_PRICE_CHANGED": "The price of a piece just changed. Check the new total, then confirm.",
+      "RETAIL_TOO_MANY_OPEN_ORDERS": "This phone number has several unfinished orders. Pay for or cancel an earlier one, then order again.",
+      "RETAIL_ORDER_CLOSED": "This order is closed and can no longer be changed.",
+      "PAYMENT_METHOD_UNAVAILABLE": "This payment method is not available right now. Choose another one.",
+      "PAYMENT_AMOUNT_OUT_OF_RANGE": "This amount is outside the limits of the chosen method. Choose another one.",
+      "SERVICE_UNAVAILABLE": "The payment provider did not answer. Try again or choose another method.",
+      "RATE_LIMITED": "That was a little fast. Wait a few minutes, then try again.",
+      "default": "That did not work. Check your connection and try again; you will not be charged or ordered for twice."
+    },
+    "order": {
+      "title": "Receipt",
+      "titleOrder": "Order details",
+      "loading": "Loading the order",
+      "loadFailed": "The order could not be loaded.",
+      "code": "Order code",
+      "copyCode": "Copy the order code",
+      "orderedAt": "Ordered",
+      "method": "Payment",
+      "contact": "Recipient",
+      "note": "Note",
+      "items": "Pieces",
+      "total": "Total for the pieces",
+      "shippingNote": "Shipping is not included. The pottery household calls you to agree on it before sending.",
+      "thanks": "Thank you, your order is placed",
+      "thanksCod": "The pottery households have your order. You pay {total} on delivery.",
+      "thanksPaid": "vCraft has received your payment and told the pottery households.",
+      "thanksDemo": "The rehearsal payment was confirmed. No real money moved.",
+      "emailed": "A copy of the receipt will go to {email} when the mail service is running. Save this page to be sure.",
+      "placed": "Your order",
+      "awaiting": "Pay to complete your order",
+      "awaitingHint": "vCraft holds the pieces for you until {time}.",
+      "timeLeft": "{time} left",
+      "cancelled": "Order cancelled",
+      "expired": "Order expired",
+      "expiredHint": "No payment arrived while the pieces were held, so they are on sale again.",
+      "reason": "Reason: {reason}",
+      "paid": "Paid",
+      "paidAt": "Paid at {time}",
+      "payOnDelivery": "Pay on delivery",
+      "refundDue": "The village board will return {amount} to you.",
+      "refunded": "{amount} was returned.",
+      "payFailed": "The last payment did not go through. The pieces are still held; try again or choose another method.",
+      "retryPay": "Pay again",
+      "changeMethod": "Choose another payment method",
+      "switchTo": "Use this method",
+      "demo": "Rehearsal",
+      "demoNote": "This order used a rehearsal payment and is not a proof of payment.",
+      "print": "Print or save as PDF",
+      "copyLink": "Copy private link",
+      "linkCopied": "Link copied. Anyone with it can see this order.",
+      "cancel": "Cancel order",
+      "cancelTitle": "Cancel this order?",
+      "cancelText": "The pieces go back on sale at once. This cannot be undone.",
+      "cancelRefund": "The village board will return what you paid.",
+      "keep": "Keep the order",
+      "cancelDone": "The order was cancelled.",
+      "more": "Browse more products",
+      "all": "All my orders",
+      "nextTitle": "What happens next",
+      "next1": "The pottery household calls {phone} to agree on the shipping cost and date.",
+      "next2": "It packs and sends the pieces; the status updates on this page.",
+      "next3": "Receive and check the pieces, then scan the QR code to see who made them.",
+      "shipped": "Shipping: {note}",
+      "trace": "See its origin",
+      "unlockTitle": "See order {code}",
+      "unlockText": "Enter the phone number used for the order to open the receipt.",
+      "phone": "Phone number on the order",
+      "unlock": "Open receipt",
+      "unlocking": "Opening…",
+      "unlockWrong": "This order code and phone number do not match. Check them again."
+    },
+    "list": {
+      "title": "My orders",
+      "lead": "The pieces you bought on vCraft.",
+      "loading": "Loading your orders",
+      "loadFailed": "Your orders could not be loaded.",
+      "empty": "No orders yet",
+      "emptyHint": "Orders placed on this device or with your account show up here.",
+      "more": "Show older orders",
+      "pieces": "{count, plural, one {# piece} other {# pieces}}",
+      "open": "Open order {code}",
+      "findTitle": "Find an order",
+      "findText": "Ordered on another device? Enter the order code and phone number.",
+      "code": "Order code",
+      "codeHint": "12 characters, starting with VCM",
+      "codeWrong": "An order code has 12 characters and starts with VCM.",
+      "find": "Find order",
+      "quotes": "Bulk orders are under <link>My quotation requests</link>."
+    }
+  },
+  "help": {
+    "guide": {
+      "title": "User guide",
+      "lead": "How to browse, buy and order pottery on vCraft, with a part for pottery households.",
+      "toc": "Contents"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "lead": "Short answers to common questions about buying pottery on vCraft.",
+      "toc": "Topics"
+    },
+    "toFaq": "Read the frequently asked questions",
+    "toGuide": "Read the user guide",
+    "stillTitle": "Not found your answer?",
+    "stillText": "Ask the Fox in the corner of the screen, or call the village board on <phone></phone> during working hours."
   }
 }
