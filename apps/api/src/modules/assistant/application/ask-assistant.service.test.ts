@@ -59,6 +59,11 @@ const tools = {
     ],
   }),
   openWorkshops: async () => null,
+  referencedItem: async (path: string) => ({
+    name: 'referenced_item',
+    result: `The question is about the vase at ${path}, made by the household "Bích Hợp".`,
+    citations: [{ title: 'Vase', url: path, type: 'PRODUCT' as const }],
+  }),
   pageContext: async (pagePath: string) =>
     pagePath === '/vi/san-pham/chen-tong'
       ? 'This page is the product "Chén tống" (category TABLEWARE), made by the household "Gốm Bích Hợp", village Bát Tràng: /vi/nghe-nhan/gom-bich-hop.'
@@ -338,6 +343,25 @@ describe('AskAssistantService', () => {
       expect(llm.lastPrompt.at(-1)?.content).toBe(followUp.message);
       search.mockRestore();
       embed.mockRestore();
+    });
+
+    it('looks an item up by the link in its own answer, not by a name other households share', async () => {
+      llm.chunks = ['[Bình của Bích Hợp](/vi/san-pham/binh-bich-hop). ', 'Bạn xem nhé.'];
+      await collect(service.ask(request(first), 'ip'));
+      llm.classified = { intent: 'catalog', query: 'bình', about: '/vi/san-pham/binh-bich-hop' };
+      const events = await collect(service.ask(followUp, 'ip'));
+      expect(llm.lastPrompt[0]?.content).toContain('made by the household "Bích Hợp"');
+      const cited = events.flatMap((e) => (e.type === 'citations' ? e.citations : []));
+      expect(cited[0]?.url).toBe('/vi/san-pham/binh-bich-hop');
+    });
+
+    it('ignores a link that is in none of its own answers', async () => {
+      const lookup = vi.spyOn(tools, 'referencedItem');
+      await collect(service.ask(request(first), 'ip'));
+      llm.classified = { intent: 'catalog', query: '', about: '/vi/san-pham/other' };
+      await collect(service.ask(followUp, 'ip'));
+      expect(lookup).not.toHaveBeenCalled();
+      lookup.mockRestore();
     });
 
     it('ignores a rewrite when there is no earlier turn', async () => {

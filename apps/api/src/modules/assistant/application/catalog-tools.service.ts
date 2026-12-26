@@ -144,6 +144,26 @@ export class CatalogToolsService {
    * products of approved households are named, as on the public pages. Any other path gives null.
    */
   async pageContext(pagePath: string, locale: 'vi' | 'en'): Promise<string | null> {
+    const record = await this.recordAt(pagePath, locale);
+    return record && `This page is ${record.line}`;
+  }
+
+  /** The product or household an earlier answer linked to, looked up again by its link, not by its name. */
+  async referencedItem(path: string, locale: 'vi' | 'en'): Promise<ToolResult | null> {
+    const record = await this.recordAt(path, locale);
+    return (
+      record && {
+        name: 'referenced_item',
+        result: `The question is about ${record.line}${record.price ? ` Price: ${record.price}.` : ''}`,
+        citations: [record.citation],
+      }
+    );
+  }
+
+  private async recordAt(
+    pagePath: string,
+    locale: 'vi' | 'en',
+  ): Promise<{ line: string; price?: string; citation: CitationDto } | null> {
     const match = RECORD_PAGE.exec(pagePath);
     const kind = match?.[1];
     const key = match?.[2];
@@ -154,7 +174,14 @@ export class CatalogToolsService {
         const household = await em.findOne(Household, { slug: key, status: 'APPROVED' });
         if (!household) return null;
         const village = household.village ? ` in the village ${oneLine(household.village)}` : '';
-        return `This page is the household "${oneLine(household.name)}"${village}.`;
+        return {
+          line: `the household "${oneLine(household.name)}"${village}.`,
+          citation: {
+            title: household.name.slice(0, 200),
+            url: `${PATHS[locale].household}/${household.slug}`,
+            type: 'HOUSEHOLD' as const,
+          },
+        };
       }
       const where =
         kind === 'truy-xuat' || kind === 'trace' ? { traceCode: key.toUpperCase() } : { slug: key };
@@ -166,7 +193,15 @@ export class CatalogToolsService {
       if (!product) return null;
       const { household } = product;
       const village = household.village ? `, village ${oneLine(household.village)}` : '';
-      return `This page is the product "${oneLine(product.name)}" (category ${product.category}), made by the household "${oneLine(household.name)}"${village}: ${PATHS[locale].household}/${household.slug}.`;
+      return {
+        line: `the product "${oneLine(product.name)}" (category ${product.category}), made by the household "${oneLine(household.name)}"${village}: ${PATHS[locale].household}/${household.slug}.`,
+        price: price(product.priceVnd, locale),
+        citation: {
+          title: product.name.slice(0, 200),
+          url: `${PATHS[locale].product}/${product.slug}`,
+          type: 'PRODUCT' as const,
+        },
+      };
     });
   }
 
