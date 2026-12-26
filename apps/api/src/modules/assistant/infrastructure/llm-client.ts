@@ -18,6 +18,8 @@ export interface Classification {
   intent: AssistantIntent;
   /** A short catalogue search query when the intent is `catalog`, else empty. */
   query: string;
+  /** A follow-up question rewritten so it can be searched without the conversation; absent when not needed. */
+  standalone?: string;
 }
 
 export interface ChatMessage {

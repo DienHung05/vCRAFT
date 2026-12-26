@@ -3075,6 +3075,7 @@
           "quote": "Yêu cầu báo giá: nội dung đơn hàng, ngân sách, địa chỉ nhận hàng và thông tin liên hệ gắn với tài khoản của bạn.",
           "retail": "Đơn mua lẻ: họ tên, số điện thoại, địa chỉ nhận hàng, email và ghi chú nếu bạn điền, món đã mua và cách thanh toán. Bạn mua được mà không cần tài khoản. vCraft không nhận số thẻ hay mật khẩu ngân hàng; thanh toán trực tuyến diễn ra ở nhà cung cấp.",
           "usage": "Thông báo, lựa chọn email, các sự đồng ý bạn đã đưa ra (nội dung, phiên bản chính sách, thời điểm) và nhật ký các thao tác quản trị.",
+          "assistant": "Trò chuyện với trợ lý Cáo: câu hỏi và câu trả lời. Để thống kê, chúng tôi lưu phần đầu câu hỏi sau khi che số điện thoại, email và số giấy tờ, kèm địa chỉ IP dạng băm, không gắn với tài khoản của bạn. Đừng nhập thông tin cá nhân vào ô chat.",
           "technical": "Dữ liệu kỹ thuật: địa chỉ IP chỉ lưu dạng băm có muối; nhật ký hệ thống không chứa mật khẩu, mã thông báo hay số CCCD."
         }
       },
@@ -3092,13 +3093,13 @@
           "documents": "Ảnh giấy tờ xác minh nằm trong kho riêng tư; chỉ quản trị viên xem được, qua liên kết ký có hạn 5 phút. Số CCCD được mã hóa ở mức trường: bạn chỉ thấy dạng che, quản trị viên chỉ xem số đầy đủ khi bấm xem trong lúc duyệt hồ sơ, và mỗi lần xem đều được ghi vào nhật ký kiểm toán.",
           "quote": "Mọi hộ đã được duyệt thấy bản tóm tắt ẩn danh của yêu cầu báo giá: nhóm hàng, số lượng và các thời hạn. Nội dung đầy đủ chỉ hiện với hộ được mời, hộ đã gửi chào giá và, khi bạn nhờ điều phối, Ban quản lý. Giá chào của một hộ không hiện cho hộ khác.",
           "retail": "Thông tin nhận hàng của đơn mua lẻ chỉ hiện với các hộ có hàng trong đơn và Ban quản lý. Người có liên kết riêng của đơn, hoặc biết cả mã đơn và số điện thoại đã đặt, xem được biên nhận.",
-          "hosting": "Nhà cung cấp hạ tầng (Supabase cho xác thực, cơ sở dữ liệu và lưu trữ tệp; dịch vụ gửi email) xử lý dữ liệu thay mặt chúng tôi.",
+          "hosting": "Nhà cung cấp hạ tầng (Supabase cho xác thực, cơ sở dữ liệu và lưu trữ tệp; dịch vụ gửi email) xử lý dữ liệu thay mặt chúng tôi. Khi bạn hỏi Cáo, câu hỏi và các lượt trò chuyện gần nhất được gửi tới OpenAI để tạo câu trả lời.",
           "public": "Thông tin công khai của hộ đã được duyệt (tên hộ, câu chuyện, sản phẩm, vị trí phòng trưng bày) hiển thị cho mọi người."
         }
       },
       "retention": {
         "title": "Chúng tôi giữ dữ liệu bao lâu",
-        "text": "Trong thời gian tài khoản còn hoạt động. Khi bạn tự xóa tài khoản trong trang Tài khoản, email, họ tên, các sự đồng ý, thông báo, lựa chọn email và mọi tệp bạn đã tải lên (kể cả ảnh giấy tờ) bị xóa; hồ sơ hộ, xưởng, người làm và tin của hộ được gỡ bỏ. Đơn hàng, chào giá và nhật ký sản xuất của sản phẩm vẫn được giữ, không còn gắn với tên bạn, vì người khác dựa vào những bản ghi đó; địa chỉ nhận hàng ở các yêu cầu cũ bị xóa. Tài khoản còn đơn hàng đang thực hiện chưa thể xóa cho tới khi đơn xong hoặc Ban quản lý hủy đơn. Tên, số điện thoại, email, địa chỉ và ghi chú của đơn mua lẻ bị xóa 24 tháng sau khi đơn kết thúc, hoặc ngay khi bạn xóa tài khoản đã đặt đơn. Lịch sử đăng nhập được giữ 12 tháng và bản ghi lượt quét QR được giữ 24 tháng, sau đó tự động xóa."
+        "text": "Trong thời gian tài khoản còn hoạt động. Khi bạn tự xóa tài khoản trong trang Tài khoản, email, họ tên, các sự đồng ý, thông báo, lựa chọn email và mọi tệp bạn đã tải lên (kể cả ảnh giấy tờ) bị xóa; hồ sơ hộ, xưởng, người làm và tin của hộ được gỡ bỏ. Đơn hàng, chào giá và nhật ký sản xuất của sản phẩm vẫn được giữ, không còn gắn với tên bạn, vì người khác dựa vào những bản ghi đó; địa chỉ nhận hàng ở các yêu cầu cũ bị xóa. Tài khoản còn đơn hàng đang thực hiện chưa thể xóa cho tới khi đơn xong hoặc Ban quản lý hủy đơn. Tên, số điện thoại, email, địa chỉ và ghi chú của đơn mua lẻ bị xóa 24 tháng sau khi đơn kết thúc, hoặc ngay khi bạn xóa tài khoản đã đặt đơn. Lịch sử đăng nhập được giữ 12 tháng và bản ghi lượt quét QR được giữ 24 tháng, sau đó tự động xóa. Câu trả lời của Cáo được máy chủ nhớ tối đa 24 giờ kể từ câu trả lời gần nhất để hiểu câu hỏi nối tiếp."
       },
       "security": {
         "title": "Chúng tôi bảo vệ dữ liệu thế nào",
@@ -3106,7 +3107,7 @@
       },
       "cookies": {
         "title": "Cookie",
-        "text": "Chúng tôi chỉ dùng cookie cần thiết cho phiên đăng nhập và ngôn ngữ giao diện, không dùng cookie quảng cáo. Giỏ hàng và liên kết tới các đơn bạn đã đặt nằm trong bộ nhớ của trình duyệt này. Biểu mẫu đăng nhập và đăng ký có thể tải Cloudflare Turnstile để chặn tự động hóa."
+        "text": "Chúng tôi chỉ dùng cookie cần thiết cho phiên đăng nhập và ngôn ngữ giao diện, không dùng cookie quảng cáo. Giỏ hàng và liên kết tới các đơn bạn đã đặt nằm trong bộ nhớ của trình duyệt này. Tối đa 20 cuộc trò chuyện gần nhất với Cáo cũng tự lưu ở đây; trên máy dùng chung, hãy xóa chúng trong mục Lịch sử trò chuyện. Biểu mẫu đăng nhập và đăng ký có thể tải Cloudflare Turnstile để chặn tự động hóa."
       },
       "rights": {
         "title": "Quyền của bạn",
