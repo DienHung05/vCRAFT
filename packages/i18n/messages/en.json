@@ -116,6 +116,7 @@
       "liveAdded": "{count, plural, one {# new story just arrived} other {# new stories just arrived}}",
       "sourceLine": "Source: {name}, {date}",
       "sourceLineNoDate": "Source: {name}",
+      "aiWritten": "Written by AI, for reference only.",
       "emptyHint": "News from the village and from each household will show up here once it is published."
     },
     "rfq": {
@@ -143,7 +144,7 @@
     "facebook": "Facebook",
     "newTab": "(opens in a new tab)",
     "address": "Address",
-    "addressValue": "Bát Tràng ceramics village, Gia Lâm, Hanoi",
+    "addressValue": "Bát Tràng ceramics village, Bát Tràng commune, Hanoi",
     "hours": "Support hours",
     "hoursValue": "Monday to Saturday, {open} to {close} (Vietnam time)",
     "rights": "© {year} vCraft. All rights reserved.",
@@ -2353,7 +2354,7 @@
         "name": "Workshop name",
         "namePlaceholder": "Minh Hai Kiln",
         "address": "Address",
-        "addressPlaceholder": "Hamlet 3, Bat Trang, Gia Lam, Hanoi",
+        "addressPlaceholder": "Hamlet 3, Bat Trang commune, Hanoi",
         "purpose": "The workshop is used for",
         "purposes": {
           "PRODUCTION": "Production",
@@ -3236,7 +3237,6 @@
     "thinking": "Fox is thinking…",
     "error": "Fox tripped up. Please try again.",
     "sources": "Sources",
-    "quickLabel": "Suggested questions",
     "source": {
       "FAQ": "FAQ",
       "PRODUCT": "Product",
@@ -3253,71 +3253,6 @@
       "RATE_LIMITED_WAIT": "That's a lot of questions! Fox needs a short break. Ask again in {seconds} s.",
       "BUDGET_EXHAUSTED": "Fox is asleep. See you tomorrow 💤",
       "DISABLED": "Fox is resting. Try the FAQ or send a quote request."
-    },
-    "quick": {
-      "home": [
-        "How do I use vCraft?",
-        "Which workshops are open now?",
-        "What makes Bát Tràng special?"
-      ],
-      "catalog": [
-        "Suggest a ceramic gift",
-        "How do blue and crackle glaze differ?",
-        "Do you have prosperity vases?"
-      ],
-      "product": ["How do I buy this piece?", "How much is shipping?", "Is it microwave safe?"],
-      "artisans": [
-        "Which artisan households are there?",
-        "How do I visit a workshop?",
-        "How are households verified?"
-      ],
-      "map": [
-        "Which workshops are open now?",
-        "How do I get to Bát Tràng?",
-        "What is the weather there today?"
-      ],
-      "news": [
-        "What is new in the village?",
-        "What does clay cost today?",
-        "When is the next power cut?"
-      ],
-      "trace": [
-        "What does this QR code tell me?",
-        "Who made this piece?",
-        "How do I know it is genuine?"
-      ],
-      "cart": ["How can I pay?", "How much is shipping?", "Do I need an account to buy?"],
-      "orders": [
-        "When will my order arrive?",
-        "How do I cancel an order?",
-        "What if a piece arrives broken?"
-      ],
-      "quote": [
-        "What goes in a quotation request?",
-        "How long do quotations take?",
-        "Can you print a logo?"
-      ],
-      "help": [
-        "How do I buy a few pieces?",
-        "How do bulk orders work?",
-        "Who do I contact for help?"
-      ],
-      "household": [
-        "Which documents do I need?",
-        "How do I publish a product?",
-        "How do I handle a retail order?"
-      ],
-      "admin": [
-        "How do I approve a household?",
-        "How does coordination work?",
-        "How do I refund a retail order?"
-      ],
-      "account": [
-        "I forgot my password",
-        "No verification email yet?",
-        "Where do I register a household?"
-      ],
-      "other": ["How do I use vCraft?", "Frequently asked questions", "How do bulk orders work?"]
     },
     "thoughts": [
       "Bát Tràng has made pottery since the 1300s…",

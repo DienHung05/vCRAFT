@@ -97,7 +97,7 @@ export class News extends BaseEntity {
   @Property({ type: 'datetime', length: 3, nullable: true })
   sourcePublishedAt?: Date | null;
 
-  /** Admin-only provenance (manual, feed import or LLM filler). Never part of a public DTO. */
+  /** Provenance (manual, feed import or LLM filler). Public DTOs only say whether AI wrote the item. */
   @Property({ type: 'string', length: 20 })
   origin: Opt<NewsOrigin> = 'MANUAL';
 

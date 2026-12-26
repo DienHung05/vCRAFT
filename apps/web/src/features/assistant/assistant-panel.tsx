@@ -27,11 +27,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import {
   type ChatMessage,
-  isFolded,
   MAX_SOURCES,
-  type PageKind,
-  rememberFolded,
+  rememberSourcesFolded,
   secondsLeft,
+  sourcesFolded,
 } from './conversation';
 import type { ArchivedConversation } from './conversation-archive';
 import styles from './pending-indicator.module.css';
@@ -66,25 +65,23 @@ function renderText(text: string): ReactNode[] {
 }
 
 /**
- * A titled group with an arrow that folds it away, so suggestions do not crowd the conversation. The content
+ * A titled group with an arrow that folds it away, so it does not crowd the conversation. The content
  * stays mounted and only its height changes; while folded it is out of the tab order.
  */
 function Fold({
   title,
   open,
   onToggle,
-  className,
   children,
 }: {
   title: string;
   open: boolean;
   onToggle: () => void;
-  className?: string;
   children: ReactNode;
 }) {
   const id = useId();
   return (
-    <div className={className}>
+    <div>
       <button
         type="button"
         aria-expanded={open}
@@ -127,13 +124,13 @@ const SOURCE_ICONS = {
 /** The pages an answer rests on: at most three one-line links the visitor can fold away. */
 function Sources({ citations }: { citations: NonNullable<ChatMessage['citations']> }) {
   const t = useTranslations('assistant');
-  const [open, setOpen] = useState(() => !isFolded('sources'));
+  const [open, setOpen] = useState(() => !sourcesFolded());
   return (
     <Fold
       title={t('sources')}
       open={open}
       onToggle={() => {
-        rememberFolded('sources', open);
+        rememberSourcesFolded(open);
         setOpen(!open);
       }}
     >
@@ -297,7 +294,6 @@ export interface AssistantPanelProps {
   onDelete: (id: string) => void;
   messages: readonly ChatMessage[];
   busy: boolean;
-  page: PageKind;
   onSend: (text: string) => void;
   onStop: () => void;
   onRetry: () => void;
@@ -308,7 +304,7 @@ export interface AssistantPanelProps {
   mascot: ReactNode;
 }
 
-/** The chat itself: header, messages, quick questions and the input (FR-AST-04, 05). */
+/** The chat itself: header, messages and the input (FR-AST-04, 05). */
 export function AssistantPanel({
   archive,
   onHistory,
@@ -316,7 +312,6 @@ export function AssistantPanel({
   onDelete,
   messages,
   busy,
-  page,
   onSend,
   onStop,
   onRetry,
@@ -331,8 +326,6 @@ export function AssistantPanel({
   const back = useRef<HTMLButtonElement>(null);
   const historyButton = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState('');
-  const [questionsOpen, setQuestionsOpen] = useState(() => !isFolded('questions'));
-  const [askMore, setAskMore] = useState(false);
   const list = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const last = messages.at(-1);
@@ -357,22 +350,12 @@ export function AssistantPanel({
     if (!draft.trim() || busy || locked) return;
     onSend(draft);
     setDraft('');
-    setAskMore(false);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       submit();
     }
-  };
-  const chips = t.raw(`quick.${page}`) as string[];
-  // Open on a fresh chat unless folded before; once the conversation runs they wait behind the arrow.
-  const started = messages.length > 0;
-  const showQuestions = started ? askMore : questionsOpen;
-  const toggleQuestions = () => {
-    if (started) return setAskMore(!askMore);
-    rememberFolded('questions', questionsOpen);
-    setQuestionsOpen(!questionsOpen);
   };
 
   return (
@@ -510,34 +493,6 @@ export function AssistantPanel({
               />
             ))}
           </ol>
-
-          {/* Nothing can be asked while the limit runs, so there is nothing to suggest either. */}
-          {locked ? null : (
-            <Fold
-              title={t('quickLabel')}
-              open={showQuestions}
-              onToggle={toggleQuestions}
-              className="px-3 pb-1"
-            >
-              <ul className="flex flex-wrap gap-2 p-px pb-2" aria-label={t('quickLabel')}>
-                {chips.map((chip) => (
-                  <li key={chip}>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      className="rounded-chip px-3 py-1.5 text-left text-small ring-1 ring-ink/15 transition-colors hover:bg-ink/6 disabled:opacity-50"
-                      onClick={() => {
-                        setAskMore(false);
-                        onSend(chip);
-                      }}
-                    >
-                      {chip}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Fold>
-          )}
 
           <form
             className="flex items-end gap-2 border-ink/8 border-t px-3 py-2"

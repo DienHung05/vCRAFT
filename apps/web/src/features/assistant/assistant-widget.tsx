@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AssistantPanelProps } from './assistant-panel';
-import { freshThoughts, HELLO_DELAY_MS, HELLO_KEY, HELLO_PAGES, pageKind } from './conversation';
+import { freshThoughts, HELLO_DELAY_MS, HELLO_KEY, saysHello } from './conversation';
 import { useAssistant } from './use-assistant';
 
 const MOBILE = '(max-width: 639px)';
@@ -70,7 +70,7 @@ export function AssistantWidget() {
   const t = useTranslations('assistant');
   const locale = useLocale() === 'en' ? 'en' : 'vi';
   const pathname = usePathname() || `/${locale}`;
-  const page = pageKind(pathname);
+  const greets = saysHello(pathname);
   const mobile = useMediaQuery(MOBILE);
   const [open, setOpen] = useState(false);
   // Stays true after the first open so the sheet keeps its close animation and the chat state.
@@ -90,10 +90,10 @@ export function AssistantWidget() {
 
   // One proactive hello per browser, only on the home page and QR landings; it never opens the panel.
   useEffect(() => {
-    if (!HELLO_PAGES.includes(page) || readFlag(HELLO_KEY)) return;
+    if (!greets || readFlag(HELLO_KEY)) return;
     const timer = setTimeout(() => setHello(true), HELLO_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [page]);
+  }, [greets]);
   const dismissHello = useCallback(() => {
     setHello(false);
     writeFlag(HELLO_KEY);
@@ -135,7 +135,6 @@ export function AssistantWidget() {
     onDelete: assistant.removeFromArchive,
     messages,
     busy,
-    page,
     onSend: assistant.send,
     onStop: assistant.stop,
     onRetry: assistant.retry,

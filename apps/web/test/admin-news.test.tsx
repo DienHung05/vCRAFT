@@ -74,6 +74,7 @@ const ARTICLE: NewsDetailDto = {
   sourceName: null,
   sourceUrl: null,
   sourcePublishedAt: null,
+  aiWritten: false,
   cover: {
     mediaId: ID,
     url: 'https://cdn.test/a.webp',
@@ -103,6 +104,7 @@ const ARTICLE: NewsDetailDto = {
       sourceName: null,
       sourceUrl: null,
       sourcePublishedAt: null,
+      aiWritten: false,
       cover: null,
     },
   ],

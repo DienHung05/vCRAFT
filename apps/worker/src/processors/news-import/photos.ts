@@ -8,7 +8,7 @@ export interface PhotoChoice {
   license: string;
   licenseUrl: string;
   sourceUrl: string;
-  /** Where the choice came from: the story's own image or a Commons search. */
+  /** Where the choice came from: the story's own image or a picked Commons file. */
   origin: 'feed' | 'commons';
   description: string;
 }
@@ -112,7 +112,11 @@ export function parseCommonsResponse(body: unknown): CommonsCandidate[] {
       mime: info.mime,
       author: plain(meta.Artist?.value),
       license: plain(meta.LicenseShortName?.value),
-      licenseUrl: plain(meta.LicenseUrl?.value),
+      // Commons gives the CC0 deed as http://, which every open-licence check here would refuse.
+      licenseUrl: plain(meta.LicenseUrl?.value).replace(
+        /^http:\/\/(?=creativecommons\.org\/)/,
+        'https://',
+      ),
       sourceUrl: info.descriptionurl,
       description: plain(meta.ImageDescription?.value),
     });
@@ -120,31 +124,42 @@ export function parseCommonsResponse(body: unknown): CommonsCandidate[] {
   return out;
 }
 
-/** Search Wikimedia Commons for photos of a subject; a failure returns no candidates. */
-export async function searchCommons(
-  query: string,
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * The named Commons files, in the order asked and all in one request: the API answers 429 after a few calls in
+ * a row. It is asked once more after the wait it names (at most a minute). Throws when there is no answer, so
+ * the caller can log why a story has no photo.
+ */
+export async function fetchCommonsFiles(
+  files: readonly string[],
   fetchImpl: typeof fetch = fetch,
+  wait: (ms: number) => Promise<void> = sleep,
 ): Promise<CommonsCandidate[]> {
+  const titles = files.map((file) => `File:${file}`);
   const params = new URLSearchParams({
     action: 'query',
     format: 'json',
-    generator: 'search',
-    gsrnamespace: '6',
-    gsrlimit: '8',
-    gsrsearch: `${query} filetype:bitmap`,
+    titles: titles.join('|'),
     prop: 'imageinfo',
     iiprop: 'url|mime|extmetadata',
     iiurlwidth: '1280',
     origin: '*',
   });
-  try {
-    const res = await fetchImpl(`${COMMONS_API}?${params}`, {
+  const ask = () =>
+    fetchImpl(`${COMMONS_API}?${params}`, {
       headers: { 'user-agent': 'vCraftNewsImport/1.0 (village news; contact via site)' },
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) return [];
-    return parseCommonsResponse(await res.json());
-  } catch {
-    return [];
+  let res = await ask();
+  if (res.status === 429) {
+    const seconds = Number(res.headers.get('retry-after')) || 30;
+    await wait(Math.min(seconds + 1, 60) * 1000);
+    res = await ask();
   }
+  if (!res.ok) throw new Error(`Commons answered http ${res.status}`);
+  const body = (await res.json()) as { error?: { code?: string } };
+  if (body.error) throw new Error(`Commons answered ${body.error.code}`);
+  const found = parseCommonsResponse(body);
+  return titles.flatMap((title) => found.find((photo) => photo.title === title) ?? []);
 }

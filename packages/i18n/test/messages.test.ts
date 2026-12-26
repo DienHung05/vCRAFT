@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { messages } from '../src';
 
-// A list (the assistant's thought lines, quick questions) flattens to `key.0`, `key.1`, ….
+// A list (the assistant's thought lines) flattens to `key.0`, `key.1`, ….
 type Tree = { [key: string]: string | Tree | readonly string[] };
 
 /** Duỗi cây từ điển thành `đường.dẫn → chuỗi`. */

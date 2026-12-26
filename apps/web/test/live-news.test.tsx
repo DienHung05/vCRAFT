@@ -48,6 +48,7 @@ const story = (slug: string, day: string): NewsSummaryDto => ({
   sourceName: null,
   sourceUrl: null,
   sourcePublishedAt: null,
+  aiWritten: false,
   cover: null,
 });
 const page = (...data: NewsSummaryDto[]): NewsPageDto => ({
