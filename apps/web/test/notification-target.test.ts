@@ -40,6 +40,13 @@ describe('notificationHref', () => {
     expect(localized(href as NotificationHref, 'en')).toBe('/en/admin/payments');
   });
 
+  it('opens the retail pages', () => {
+    const urls = (['BUYER_RETAIL_ORDERS', 'STUDIO_RETAIL', 'ADMIN_RETAIL_ORDERS'] as const).map(
+      (page) => localized(notificationHref({ page, id: null }) as NotificationHref, 'vi'),
+    );
+    expect(urls).toEqual(['/vi/don-hang', '/vi/studio/don-mua-le', '/vi/admin/don-mua-le']);
+  });
+
   it('has no destination without a target, or when a request page lacks its id', () => {
     expect(notificationHref(null)).toBeNull();
     expect(notificationHref({ page: 'BUYER_RFQ', id: null })).toBeNull();

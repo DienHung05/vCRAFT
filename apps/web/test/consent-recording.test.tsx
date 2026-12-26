@@ -27,7 +27,7 @@ vi.mock('@/lib/auth/supabase-browser', () => ({
   browserSupabase: () => null,
 }));
 
-const POLICY = '2026-12-24';
+const POLICY = '2026-12-26';
 
 beforeEach(() => {
   for (const fn of Object.values(account)) fn.mockReset();

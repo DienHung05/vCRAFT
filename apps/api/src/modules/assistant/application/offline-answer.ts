@@ -11,7 +11,16 @@ export type OfflineAnswer =
   | { kind: 'catalog'; query: string }
   | { kind: 'open_workshops' };
 
-type Topic = 'trace' | 'household' | 'payment' | 'ordering' | 'accounts' | 'making' | 'news';
+type Topic =
+  | 'trace'
+  | 'household'
+  | 'quotation'
+  | 'payment'
+  | 'shop'
+  | 'accounts'
+  | 'making'
+  | 'news'
+  | 'help';
 
 const OPEN_WORKSHOPS =
   /\b(xuong|workshops?|showrooms?)\b.{0,40}\b(mo cua|open)\b|\b(open|mo cua)\b.{0,40}\b(xuong|workshops?|showrooms?)\b/;
@@ -23,10 +32,14 @@ const TOPICS: readonly (readonly [Topic, RegExp])[] = [
     'household',
     /\b(dang ky (ho|nghe nhan|xuong|ban)|ban hang|mo gian hang|register (a |my )?(household|workshop)|become a seller|sell (on|my)|studio)\b/,
   ],
+  [
+    'quotation',
+    /\b(mua si|ban si|bao gia|so luong|hang loat|bulk|wholesale|quotes?|quotations?)\b|\b(dat|order)\b.{0,20}\b\d{2,}\b/,
+  ],
   ['payment', /\b(thanh toan|chuyen khoan|dat coc|vietqr|vnpay|momo|pay|payment|deposit)\b/],
   [
-    'ordering',
-    /\b(dat|dat hang|don hang|mua si|ban si|bao gia|so luong|order|orders|bulk|wholesale|quote|quotation)\b/,
+    'shop',
+    /\b(gio hang|cart|checkout|dat|dat hang|dat mua|don hang|don mua|mua hang|cach mua|mua (the nao|o dau)|bien nhan|giao hang|orders?|how (do|can|to) .{0,12}buy|receipt|deliver(y|ed)?|shipping)\b/,
   ],
   [
     'accounts',
@@ -35,6 +48,10 @@ const TOPICS: readonly (readonly [Topic, RegExp])[] = [
   [
     'making',
     /\b(cong doan|quy trinh|cach lam|lam ra|lam (gom|the nao)|nguyen lieu|clay|nung|trang men|how .{0,40}made|making|process|firing|glaz(e|ing))\b/,
+  ],
+  [
+    'help',
+    /\b(huong dan|cach dung|cach su dung|hoi dap|thuong gap|ho tro|lien he|doi tra|tra hang|bi vo|guide|faqs?|help|support|contact|returns?|refund|broken)\b/,
   ],
   ['news', /\b(tin tuc|su kien|le hoi|news|events?|festival)\b/],
 ];
@@ -65,16 +82,18 @@ const TEXTS: Record<'vi' | 'en', Record<Topic | 'default', string>> = {
     household:
       'Hộ sản xuất đăng ký ở trang [Đăng ký nghệ nhân](/vi/dang-ky-nghe-nhan). Ban quản lý làng duyệt xong thì hộ đăng sản phẩm và nhận yêu cầu báo giá.',
     payment:
-      'Sau khi chốt chào giá, bạn mở đơn trong [Yêu cầu báo giá](/vi/yeu-cau-bao-gia) để xem các cách thanh toán.',
-    ordering:
+      'Mua lẻ: bạn chọn cách trả tiền ở bước 2 khi đặt hàng từ [giỏ hàng](/vi/gio-hang). Đơn số lượng lớn: sau khi chốt chào giá, bạn mở đơn trong [Yêu cầu báo giá](/vi/yeu-cau-bao-gia) để thanh toán.',
+    shop: 'Mở một [sản phẩm](/vi/san-pham) có giá, bấm Mua hoặc Thêm vào giỏ hàng, rồi đặt trong [giỏ hàng](/vi/gio-hang). Không cần tài khoản. Đơn đã đặt nằm ở [Đơn mua của tôi](/vi/don-hang).',
+    quotation:
       'Bạn mở trang [Gửi yêu cầu báo giá](/vi/yeu-cau-bao-gia/moi), ghi số lượng và hạn giao. Các hộ trong làng sẽ chào giá để bạn so sánh.',
     accounts:
       'Bạn [đăng nhập](/vi/dang-nhap), [tạo tài khoản](/vi/dang-ky) hoặc [đặt lại mật khẩu](/vi/quen-mat-khau) ở các trang này.',
     making:
       'Một món gốm đi từ nhào đất, tạo hình, trang trí, tráng men tới nung lò. Bạn xem ảnh và ngày làm thật trong [nhật ký của một chiếc cốc](/vi/truy-xuat/DF6P3WZE).',
     news: 'Chuyện mới trong làng có ở trang [Tin tức](/vi/tin-tuc).',
+    help: 'Bạn xem [Hướng dẫn sử dụng](/vi/huong-dan) hoặc [Hỏi đáp thường gặp](/vi/hoi-dap). Số điện thoại và email hỗ trợ có ở cuối mỗi trang.',
     default:
-      'Bạn có thể xem [sản phẩm](/vi/san-pham), [nghệ nhân](/vi/nghe-nhan), [bản đồ làng](/vi/ban-do) hoặc [gửi yêu cầu báo giá](/vi/yeu-cau-bao-gia/moi).',
+      'Bạn có thể xem [sản phẩm](/vi/san-pham), [nghệ nhân](/vi/nghe-nhan), [bản đồ làng](/vi/ban-do) hoặc [hướng dẫn sử dụng](/vi/huong-dan).',
   },
   en: {
     trace:
@@ -82,16 +101,18 @@ const TEXTS: Record<'vi' | 'en', Record<Topic | 'default', string>> = {
     household:
       'Households sign up at [Register a household](/en/register-household). Once the village board approves, they can publish products and receive quote requests.',
     payment:
-      'After you accept a quotation, open the order in [Quote requests](/en/quotes) to see the ways to pay.',
-    ordering:
+      'Single pieces: pick how to pay in step 2 when you order from your [cart](/en/cart). Bulk orders: after you accept a quotation, open the order in [Quote requests](/en/quotes) to pay.',
+    shop: 'Open a [product](/en/products) with a price, press Buy now or Add to cart, then order from your [cart](/en/cart). No account needed. Orders you placed are in [My orders](/en/orders).',
+    quotation:
       'Open [Send a quote request](/en/quotes/new) and give the quantity and deadline. Households in the village send you offers to compare.',
     accounts:
       'You can [sign in](/en/login), [create an account](/en/register) or [reset your password](/en/forgot-password).',
     making:
       "A piece goes from kneading clay through shaping, decorating and glazing to the kiln. See real photos and dates in [one cup's journal](/en/trace/DF6P3WZE).",
     news: 'Village stories are on the [News](/en/news) page.',
+    help: 'See the [user guide](/en/guide) or the [FAQ](/en/faq). The support phone and email are at the bottom of every page.',
     default:
-      'You can browse [products](/en/products), [artisans](/en/artisans), the [village map](/en/map) or [send a quote request](/en/quotes/new).',
+      'You can browse [products](/en/products), [artisans](/en/artisans), the [village map](/en/map) or the [user guide](/en/guide).',
   },
 };
 

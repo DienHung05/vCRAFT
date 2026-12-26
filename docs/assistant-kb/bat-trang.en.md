@@ -1,7 +1,23 @@
-# Bát Tràng pottery village
+# Bát Tràng pottery village and its glazes
 
-Bát Tràng is an old pottery village on the Red River, now in Bát Tràng commune, Hà Nội, about 15 km from the city centre. It has made ceramics for centuries and is known for blue-and-white, crackle and brown glazes.
+Bát Tràng is an old pottery village on the Red River, in Bát Tràng commune, Hà Nội, about 15 km from the centre. It has made ceramics for centuries.
 
-Bát Tràng pottery is shaped, dried, painted, glazed and fired at about 1,200 to 1,300 °C. Today most households fire in gas kilns.
+## Getting there
 
-Visitors can go to showrooms and to workshops that welcome guests; the village map on vCraft shows which ones are open and their hours. The Bát Tràng ceramics market gathers many households' pieces.
+From central Hà Nội go by motorbike, car or bus; route 47A from Long Biên usually runs to Bát Tràng, so check the route before you go. The [village map](/en/map) shows which workshops are open and the visiting hours of each day.
+
+## How the pottery is made
+
+The clay is shaped, dried, painted, glazed and fired at about 1,200 to 1,300 °C. Most households now fire in gas kilns.
+
+## The glazes
+
+- **Blue-and-white (men lam)**: painted with cobalt blue under a clear glaze; blue lines on a white ground.
+- **Crackle glaze (men rạn)**: a net of fine cracks, because glaze and clay body shrink differently as they cool. It is intended, not a flaw.
+- **Brown glaze (men nâu)**: a deep, earthy brown from iron oxide.
+
+## Use and care
+
+- Wash with warm water and a soft sponge, dry fully before storing, and avoid sudden heat or cold.
+- Crackle glaze can take colour along the cracks: rinse before use, do not leave tea or coffee standing in it, and wash it right after use.
+- Pieces with gold, silver or metal rims do not go in the microwave. For others ask the household that made them, as it depends on the glaze and firing.

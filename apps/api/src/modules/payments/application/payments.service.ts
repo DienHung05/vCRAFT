@@ -22,6 +22,7 @@ import {
   Payment,
   type PaymentCheckoutData,
   QuotationRequest,
+  RetailPayment,
   UnappliedPayment,
 } from '@vcraft/database';
 import {
@@ -53,6 +54,7 @@ import {
   paymentsConfig,
 } from '../payments.config';
 import { toPaymentDto } from './payment-view';
+import { RetailSettlementService } from './retail-settlement.service';
 
 /** The system is the actor of provider-driven changes; nobody is excluded from its notices. */
 const SYSTEM_ACTOR = 'system';
@@ -127,6 +129,7 @@ export class PaymentsService {
     private readonly vnpay: VnpayGateway,
     private readonly momo: MomoGateway,
     private readonly demo: DemoGateway,
+    private readonly retail: RetailSettlementService,
   ) {}
 
   // --- reads ---
@@ -346,7 +349,7 @@ export class PaymentsService {
     if (!snapshot) throw new Error('unreachable: no payment recorded');
     let checkout: PaymentCheckoutData;
     try {
-      checkout = await this.gatewayFor(input.method).createCheckout(snapshot);
+      checkout = await this.startCheckout(input.method, snapshot);
     } catch (error) {
       this.logger.warn(
         `payment ${snapshot.referenceCode} (${input.method}) could not be started: ${error instanceof Error ? error.message : error}`,
@@ -423,7 +426,9 @@ export class PaymentsService {
         { referenceCode: event.referenceCode },
         { lockMode: LockMode.PESSIMISTIC_WRITE, populate: ['order', 'order.buyer'] },
       );
-      if (!payment || payment.provider !== event.provider) {
+      // A code no order payment carries may belong to a retail order (ADR-0030).
+      if (!payment) return this.retail.reconcile(em, event, now);
+      if (payment.provider !== event.provider) {
         return { outcome: 'UNKNOWN_REFERENCE', paymentId: null };
       }
       const seen =
@@ -514,7 +519,10 @@ export class PaymentsService {
    */
   async syncWithProvider(referenceCode: string, now = new Date()): Promise<ReconcileResult | null> {
     try {
-      const payment = await this.orm.em.fork().findOne(Payment, { referenceCode });
+      const em = this.orm.em.fork();
+      const payment =
+        (await em.findOne(Payment, { referenceCode })) ??
+        (await em.findOne(RetailPayment, { referenceCode }));
       if (!payment) return null;
       // A demo payment never reaches a provider (ADR-0025): only its confirm page settles it.
       if (payment.checkout?.type === 'DEMO') return null;
@@ -829,7 +837,26 @@ export class PaymentsService {
         );
   }
 
-  private methodOptions(config: PaymentsConfig): OrderPaymentsDto['methodOptions'] {
+  /** Where the browser goes after a wallet's page: the payment's status page, or the retail order's receipt. */
+  async returnPath(referenceCode: string): Promise<string> {
+    const retail = await this.orm.em
+      .fork()
+      .findOne(RetailPayment, { referenceCode }, { populate: ['order'] });
+    if (!retail) return `/vi/thanh-toan/${encodeURIComponent(referenceCode)}`;
+    return retail.order.locale === 'en'
+      ? `/en/orders/${retail.order.code}`
+      : `/vi/don-hang/${retail.order.code}`;
+  }
+
+  /** Asks the gateway of the method (or the demo stand-in) how the buyer pays. */
+  startCheckout(
+    method: CreatePaymentRequest['method'],
+    snapshot: PaymentSnapshot,
+  ): Promise<PaymentCheckoutData> {
+    return this.gatewayFor(method).createCheckout(snapshot);
+  }
+
+  methodOptions(config: PaymentsConfig): OrderPaymentsDto['methodOptions'] {
     const limits = methodLimits(config);
     return availableMethods(config).map((method) => ({
       method,

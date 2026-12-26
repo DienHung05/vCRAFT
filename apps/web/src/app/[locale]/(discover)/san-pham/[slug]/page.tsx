@@ -10,6 +10,7 @@ import { ImageSlot } from '@/components/image-slot';
 import { UsdRateNote, UsdReference } from '@/components/usd-reference';
 import { JourneySummary } from '@/experience/journey/journey-summary';
 import { Reveal } from '@/experience/motion/reveal';
+import { BuyButtons } from '@/features/cart/buy-buttons';
 import { fetchProduct, fetchProducts, fetchSlugRedirect } from '@/features/catalog/exhibition-api';
 import { presetKindOf } from '@/features/catalog/preset-figure';
 import { ProductCard, productImageTransition } from '@/features/catalog/product-card';
@@ -79,7 +80,7 @@ export default async function ProductPage({ params }: PageProps<'/[locale]/san-p
     return <DataUnavailable heading={errors('title')} />;
   }
   const { product, household, journal } = result.data;
-  const [t, common, stages, categories, preset, format, siblings, trace] = await Promise.all([
+  const [t, common, stages, categories, preset, format, siblings, trace, cart] = await Promise.all([
     getTranslations('product'),
     getTranslations('common'),
     getTranslations('stages'),
@@ -88,6 +89,7 @@ export default async function ProductPage({ params }: PageProps<'/[locale]/san-p
     getFormatter(),
     fetchProducts({ household: household.slug, limit: 5 }),
     getTranslations('trace'),
+    getTranslations('cart'),
   ]);
   const log = toLogEntries(journal);
   const first = log[0];
@@ -294,20 +296,35 @@ export default async function ProductPage({ params }: PageProps<'/[locale]/san-p
             </ul>
           ) : null}
 
-          <div className="flex flex-wrap gap-3">
-            {/* A sold piece cannot start a new quotation request. */}
-            {sold ? null : (
-              <Link href="/yeu-cau-bao-gia" className={buttonVariants({ size: 'lg' })}>
-                {t('ctaRfq')}
+          <div className="flex flex-col gap-3">
+            {/* A sold piece can neither be bought nor start a quotation request. */}
+            {sold ? null : product.priceVnd > 0 && product.stock > 0 ? (
+              <BuyButtons productId={product.id} name={name} stock={product.stock} />
+            ) : (
+              <Link
+                href={{
+                  pathname: '/yeu-cau-bao-gia/moi',
+                  query: { product: product.traceCode },
+                }}
+                className={buttonVariants({ size: 'lg' })}
+              >
+                {cart('askQuote')}
               </Link>
             )}
-            <Link
-              href={{ pathname: '/nghe-nhan/[slug]', params: { slug: household.slug } }}
-              className={buttonVariants({ variant: 'secondary', size: 'lg' })}
-            >
-              {t('ctaWorkshop')}
-            </Link>
-            <FavouriteButton productId={product.id} name={name} variant="labelled" />
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href={{ pathname: '/nghe-nhan/[slug]', params: { slug: household.slug } }}
+                className={cn(buttonVariants({ variant: 'ghost' }), 'flex-1 ring-1 ring-ink/15')}
+              >
+                {t('ctaWorkshop')}
+              </Link>
+              <FavouriteButton
+                productId={product.id}
+                name={name}
+                variant="labelled"
+                className="h-11"
+              />
+            </div>
           </div>
 
           {/* Nhật ký rút gọn 1 dòng ⇒ landing truy xuất (BRAND §9). */}

@@ -55,7 +55,7 @@ export class PaymentReturnController {
       `${provider} return ${referenceCode ? 'signature ok' : 'signature not verified'}`,
     );
     const target = referenceCode
-      ? `${appUrl}/vi/thanh-toan/${encodeURIComponent(referenceCode)}`
+      ? `${appUrl}${await this.payments.returnPath(referenceCode)}`
       : `${appUrl}/vi/yeu-cau-bao-gia`;
     return reply.status(302).header('Location', target).send(undefined);
   }

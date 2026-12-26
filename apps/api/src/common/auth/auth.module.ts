@@ -23,6 +23,6 @@ import {
     { provide: AuthAdmin, useClass: SupabaseAuthAdmin },
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
-  exports: [IdentityVerifier, PasswordAuthService, AuthAdmin],
+  exports: [IdentityVerifier, PasswordAuthService, AuthAdmin, AuthRateLimit],
 })
 export class AuthModule {}

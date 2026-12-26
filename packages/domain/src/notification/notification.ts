@@ -45,16 +45,36 @@ export const PAYMENT_NOTICE_KINDS = [
 ] as const;
 export type PaymentNoticeKind = (typeof PAYMENT_NOTICE_KINDS)[number];
 
+/**
+ * Retail order notices (ADR-0030). The subject is the retail order id.
+ *
+ * | Loại                     | Người nhận                                                   |
+ * | ------------------------ | ------------------------------------------------------------ |
+ * | `RETAIL_ORDER_PLACED`    | Hộ có món trong đơn (paid, or cash on delivery)              |
+ * | `RETAIL_PARCEL_UPDATED`  | Người mua có tài khoản: a household packed, shipped, delivered |
+ * | `RETAIL_ORDER_CANCELLED` | Hộ: the buyer called it off; người mua: a household did       |
+ * | `RETAIL_REFUND_DUE`      | Ban quản lý: paid money of a cancelled order to give back     |
+ */
+export const RETAIL_NOTICE_KINDS = [
+  'RETAIL_ORDER_PLACED',
+  'RETAIL_PARCEL_UPDATED',
+  'RETAIL_ORDER_CANCELLED',
+  'RETAIL_REFUND_DUE',
+] as const;
+export type RetailNoticeKind = (typeof RETAIL_NOTICE_KINDS)[number];
+
 export const NOTIFICATION_TYPES = [
   ...QUOTATION_NOTICE_KINDS,
   ...HOUSEHOLD_NOTICE_KINDS,
   ...PAYMENT_NOTICE_KINDS,
+  ...RETAIL_NOTICE_KINDS,
   'NEWS_PUBLISHED',
 ] as const;
 export type NotificationType =
   | QuotationNoticeKind
   | HouseholdNoticeKind
   | PaymentNoticeKind
+  | RetailNoticeKind
   | 'NEWS_PUBLISHED';
 
 export function isNotificationType(value: unknown): value is NotificationType {
@@ -96,6 +116,8 @@ export const NOTIFICATION_TYPES_BY_ROLE: Record<AccountRole, readonly Notificati
     'PAYMENT_REFUND_DUE',
     // The coordinator confirms receipt on the buyer's behalf (GH#248 s5-12).
     'ORDER_RECEIVED',
+    'RETAIL_PARCEL_UPDATED',
+    'RETAIL_ORDER_CANCELLED',
   ],
   HOUSEHOLD: [
     'HOUSEHOLD_APPROVED',
@@ -114,6 +136,8 @@ export const NOTIFICATION_TYPES_BY_ROLE: Record<AccountRole, readonly Notificati
     'ORDER_CANCELLED',
     'PRODUCTION_STARTED',
     'ORDER_RECEIVED',
+    'RETAIL_ORDER_PLACED',
+    'RETAIL_ORDER_CANCELLED',
     'NEWS_PUBLISHED',
   ],
   ADMIN: [
@@ -129,6 +153,7 @@ export const NOTIFICATION_TYPES_BY_ROLE: Record<AccountRole, readonly Notificati
     'PAYMENT_PAID',
     'PAYMENT_UNAPPLIED',
     'PAYMENT_REFUND_DUE',
+    'RETAIL_REFUND_DUE',
     // An administrator who owns a request made for an off-platform customer is its buyer too (GH#248 s5-10).
     'QUOTATION_RECEIVED',
     'BIDDING_CLOSED',
@@ -151,6 +176,12 @@ export const NOTIFICATION_TARGET_PAGES = [
   'ADMIN_HOUSEHOLD_REVIEW',
   /** Hộ: trạng thái hồ sơ đã nộp (kết quả duyệt). */
   'STUDIO_APPLICATION',
+  /** Buyer: the list of their retail orders (no id). */
+  'BUYER_RETAIL_ORDERS',
+  /** Hộ: the retail parcels to pack (no id). */
+  'STUDIO_RETAIL',
+  /** Admin: every retail order (no id). */
+  'ADMIN_RETAIL_ORDERS',
   /** News article, addressed by the news id. */
   'NEWS_ARTICLE',
 ] as const;
@@ -161,6 +192,12 @@ export interface NotificationTarget {
   /** Mã yêu cầu báo giá; `null` với trang không cần mã (trạng thái hồ sơ). */
   id: string | null;
 }
+
+const RETAIL_PAGE: Record<AccountRole, NotificationTargetPage> = {
+  BUYER: 'BUYER_RETAIL_ORDERS',
+  HOUSEHOLD: 'STUDIO_RETAIL',
+  ADMIN: 'ADMIN_RETAIL_ORDERS',
+};
 
 const REQUEST_PAGE: Record<AccountRole, NotificationTargetPage> = {
   BUYER: 'BUYER_RFQ',
@@ -188,6 +225,9 @@ export function notificationTarget(
   // Payment notices for admins go to the payments page: direct orders have no coordination screen (GH#457).
   if (role === 'ADMIN' && (PAYMENT_NOTICE_KINDS as readonly string[]).includes(type)) {
     return { page: 'ADMIN_PAYMENTS', id: null };
+  }
+  if ((RETAIL_NOTICE_KINDS as readonly string[]).includes(type)) {
+    return { page: RETAIL_PAGE[role], id: null };
   }
   if (!subjectId) return null;
   if (type === 'NEWS_PUBLISHED') return { page: 'NEWS_ARTICLE', id: subjectId };

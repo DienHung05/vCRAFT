@@ -333,14 +333,14 @@ describe('AskAssistantService', () => {
   it('stops answering once the daily token budget is spent', async () => {
     config.dailyTokens = 100;
     service = build();
-    await collect(service.ask(request('Làm sao đặt hàng?'), 'ip'));
+    await collect(service.ask(request('Làm sao đặt hàng số lượng lớn?'), 'ip'));
     const events = await collect(service.ask(request('Còn phí vận chuyển?'), 'ip'));
     expect(events.at(-1)).toEqual({ type: 'blocked', reason: 'BUDGET_EXHAUSTED' });
   });
 
   it('applies no rate limit or token budget by default', async () => {
     for (let i = 0; i < 80; i++) {
-      const events = await collect(service.ask(request('Làm sao đặt hàng?'), 'ip'));
+      const events = await collect(service.ask(request('Làm sao đặt hàng số lượng lớn?'), 'ip'));
       expect(events.at(-1)).toMatchObject({ type: 'done' });
     }
     expect(db.rows.some((r) => r.blocked === true)).toBe(false);
@@ -372,7 +372,7 @@ describe('AskAssistantService', () => {
   it('still greets without a model, but cannot answer real questions', async () => {
     service = build({ llm: null });
     expect(text(await collect(service.ask(request('hello'), 'ip')))).toContain('tớ là Cáo!');
-    const events = await collect(service.ask(request('Làm sao đặt hàng?'), 'ip'));
+    const events = await collect(service.ask(request('Làm sao đặt hàng số lượng lớn?'), 'ip'));
     expect(events.at(-1)).toEqual({ type: 'blocked', reason: 'DISABLED' });
   });
 
@@ -384,7 +384,7 @@ describe('AskAssistantService', () => {
     });
 
     it('still points to the right page and logs the turn as failed', async () => {
-      const events = await collect(service.ask(request('Làm sao đặt hàng?'), 'ip'));
+      const events = await collect(service.ask(request('Làm sao đặt hàng số lượng lớn?'), 'ip'));
       expect(text(events)).toContain('](/vi/yeu-cau-bao-gia/moi)');
       expect(events.at(-1)).toMatchObject({ type: 'done' });
       expect(db.rows[0]).toMatchObject({ blockReason: 'UPSTREAM', answered: false });
@@ -408,7 +408,7 @@ describe('AskAssistantService', () => {
     llm.stream = async function* () {
       throw new Error('429');
     };
-    const events = await collect(service.ask(request('Làm sao đặt hàng?'), 'ip'));
+    const events = await collect(service.ask(request('Làm sao đặt hàng số lượng lớn?'), 'ip'));
     expect(text(events)).toContain('](/vi/yeu-cau-bao-gia/moi)');
     expect(events.at(-1)).toMatchObject({ type: 'done' });
   });
@@ -421,7 +421,7 @@ describe('AskAssistantService', () => {
       };
       throw new Error('reset');
     };
-    const events = await collect(service.ask(request('Làm sao đặt hàng?'), 'ip'));
+    const events = await collect(service.ask(request('Làm sao đặt hàng số lượng lớn?'), 'ip'));
     expect(events.at(-1)).toEqual({ type: 'error', code: 'UPSTREAM' });
   });
 

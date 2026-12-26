@@ -292,6 +292,7 @@ Quy tắc: Controller **mỏng** → Application service **điều phối** → 
 | `village-map`     | Ghim theo bbox, trạng thái mở cửa                                                                                                                                  | FR-MAP              |
 | `rfq` / `bids`    | Máy trạng thái RFQ, ghép hộ, chào giá kín                                                                                                                          | FR-RFQ              |
 | `orders`          | Đơn hàng, phân bổ, chia đơn, tiến độ                                                                                                                               | FR-ORD              |
+| `retail`          | Đơn mua lẻ từ giỏ hàng: đặt, thanh toán, hết hạn, kiện hàng của hộ, ghi nhận hoàn tiền (ADR-0030)                                                                  | FR-SHOP             |
 | `news`            | Tin tức, giá vật liệu, lịch cúp điện                                                                                                                               | FR-NEWS             |
 | `notifications`   | Thông báo in-app, SSE hub, email                                                                                                                                   | FR-NOTI             |
 | `media`           | Upload, kiểm tra, đẩy job xử lý, URL ký                                                                                                                            | FR-MEDIA            |

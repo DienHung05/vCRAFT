@@ -12,6 +12,7 @@ import { AllocationCard } from '@/features/orders/allocation-card';
 import { Link } from '@/i18n/navigation';
 import { useQuotationClient } from '@/lib/api/use-quotation-client';
 import { notify } from '@/lib/notify';
+import { OrderTabs } from './order-tabs';
 
 /** The household's shares across orders (FR-ORD-05 … 07). */
 export function StudioAllocations({
@@ -89,6 +90,7 @@ function Allocations({
 
   return (
     <div className="mx-auto flex max-w-editorial flex-col gap-6 px-gutter py-8">
+      <OrderTabs current="bulk" />
       <header className="flex flex-col gap-2">
         <h1 className="text-h2">{t('title')}</h1>
         <p className="text-ash">{t('lead')}</p>

@@ -126,6 +126,16 @@ export const ERROR_CATALOG = {
   /** The provider webhook did not carry valid credentials or a valid signature. */
   PAYMENT_WEBHOOK_REJECTED: { status: 401, title: 'Payment webhook rejected' },
 
+  // --- RETAIL: orders from the cart (ADR-0030) ---
+  /** A product is no longer on sale, or fewer pieces are left than the cart asks for; `errors[]` names them. */
+  RETAIL_OUT_OF_STOCK: { status: 409, title: 'Not enough pieces left' },
+  /** A price differs from the one the buyer saw; `errors[]` names the products. */
+  RETAIL_PRICE_CHANGED: { status: 409, title: 'Price has changed' },
+  /** The phone number already has several orders no household has accepted yet. */
+  RETAIL_TOO_MANY_OPEN_ORDERS: { status: 409, title: 'Too many open orders' },
+  /** The order is past the point where this action is possible (paid, expired, being packed). */
+  RETAIL_ORDER_CLOSED: { status: 409, title: 'Order can no longer be changed' },
+
   // --- IDEMPOTENCY: BR-L5 ---
   IDEMPOTENCY_KEY_REQUIRED: { status: 400, title: 'Idempotency-Key header required' },
   /** Cùng key nhưng payload khác (so `requestHash`). */

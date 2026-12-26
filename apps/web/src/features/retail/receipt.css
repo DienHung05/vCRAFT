@@ -1,0 +1,42 @@
+/* The receipt is a slip of paper: its lower edge is cut in small scallops. */
+.receipt-slip {
+  --scallop: 0.5rem;
+  padding-bottom: calc(var(--scallop) * 2);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop)) no-repeat,
+    radial-gradient(circle at 50% 0, #000 calc(var(--scallop) - 0.5px), transparent var(--scallop))
+    bottom / calc(var(--scallop) * 2) var(--scallop) repeat-x;
+}
+
+/* The warm shadow, drawn around the cut edge (a box shadow would be masked away). */
+.receipt-shadow {
+  filter: drop-shadow(0 1px 1px rgb(28 24 20 / 0.08)) drop-shadow(0 10px 18px rgb(120 60 30 / 0.12));
+}
+
+/* Printing or saving as PDF keeps the slip alone, black on white. */
+@media print {
+  /* The attribute selector only adds weight: the dark theme's own selector must lose here. */
+  :root[lang]:has([data-receipt]) {
+    --color-paper: #fff;
+    --color-surface: #fff;
+    --color-ink: #000;
+    --color-ash: #444;
+    --color-glaze: #000;
+    --color-clay: #a8482a;
+    --color-seal: #c2261c;
+    --color-celadon: #5e8a7d;
+    --color-lacquer: #8c6a24;
+    color-scheme: light;
+  }
+  body:has([data-receipt]) > :not(main, :has([data-receipt])),
+  body:has([data-receipt]) :is([data-print-hide], .side-ornaments) {
+    display: none !important;
+  }
+  .receipt-shadow {
+    filter: none;
+  }
+  .receipt-slip {
+    padding-bottom: 0;
+    mask: none;
+  }
+}

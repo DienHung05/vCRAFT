@@ -1,9 +1,29 @@
-# Trạng thái yêu cầu báo giá và đơn hàng
+# Trạng thái đơn hàng và yêu cầu báo giá
 
-Một yêu cầu báo giá đi qua các trạng thái: Nháp (bạn đang soạn), Đã gửi (chờ hộ chào giá), Đang chào giá (đã có đề xuất; hạn chấp nhận báo giá là bảy ngày sau ngày đóng chào giá), Đã chấp nhận (đơn hàng đã hình thành), Đang sản xuất, Đã giao hàng, Đã hủy (bạn hoặc Ban quản lý hủy, kèm lý do) và Hết hạn (quá hạn chào giá mà không có đề xuất, hoặc quá 7 ngày không chốt).
+## Đơn mua lẻ
 
-Chào giá của hộ có các trạng thái: Đã gửi (hộ đang đề xuất), Được chấp nhận (bạn chốt chào giá đó), Bị từ chối (chào giá khác được chọn), Đã rút (hộ tự rút) và Hết hiệu lực.
+- **Chờ thanh toán**: vCraft đang giữ hàng và chờ khoản thanh toán trực tuyến, tối đa 30 phút cho mỗi lần thanh toán.
+- **Đã đặt**: đơn đã đến các hộ làm gốm.
+- **Hết hạn**: chưa nhận được tiền nên hàng được bày bán lại; bạn có thể đặt lại.
+- **Đã hủy**: bạn hoặc hộ đã hủy.
 
-Phân bổ cho từng hộ trong đơn: Đề xuất (chờ hộ xác nhận), Đã xác nhận, Đã từ chối (hộ không nhận, đơn chưa sản xuất bị hủy), Đang sản xuất, Hoàn thành và Đã hủy. Hộ báo số lượng đã xong theo từng phân bổ; đủ số lượng thì phân bổ hoàn thành.
+Mỗi hộ trong đơn có tình trạng riêng: **Chờ hộ xác nhận**, **Đang chuẩn bị**, **Đang giao**, **Đã giao** hoặc **Đã hủy** (kèm lý do). Xem ở [Đơn mua của tôi](/vi/don-hang).
 
-Thanh toán trực tuyến (chuyển khoản, VietQR, VNPay, MoMo) đang ở giai đoạn thử nghiệm theo ADR-0021 và chưa phải tính năng đã triển khai; đơn hàng hiện được theo dõi qua trạng thái sản xuất và giao hàng. Bạn xem trạng thái mới nhất của yêu cầu tại /vi/yeu-cau-bao-gia.
+## Yêu cầu báo giá
+
+- **Nháp**: bạn đang soạn.
+- **Đã gửi**: chờ hộ chào giá.
+- **Đang chào giá**: đã có đề xuất; sau khi đóng nhận, bạn có 7 ngày để chọn.
+- **Đã chấp nhận**: đơn hàng đã hình thành, chờ các hộ xác nhận phần của mình.
+- **Đang sản xuất**, **Đã giao hàng**.
+- **Đã hủy**: kèm lý do. **Hết hạn**: không có chào giá, hoặc quá 7 ngày không chọn.
+
+Xem ở [Yêu cầu báo giá của tôi](/vi/yeu-cau-bao-gia).
+
+## Phần của từng hộ trong đơn số lượng lớn
+
+**Đề xuất**, **Đã xác nhận**, **Đã từ chối**, **Đang sản xuất**, **Hoàn thành** hoặc **Đã hủy**. Hộ báo số lượng đã xong; đủ số lượng thì phần đó hoàn thành. Bạn xác nhận đã nhận hàng và có thể đánh giá hộ, sửa đánh giá trong 30 ngày.
+
+## Thanh toán
+
+Khoản thanh toán có thể **Đang chờ**, **Đã thanh toán**, **Không thành công**, **Hết hạn**, **Đã hủy** hoặc **Đã hoàn tiền**. Nếu trang ghi **diễn tập**, không có tiền thật được chuyển.

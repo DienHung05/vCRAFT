@@ -22,6 +22,7 @@ import { PaymentsModule } from './modules/payments/payments.module';
 import { ConsentModule } from './modules/privacy/consent.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
 import { ProductionLogsModule } from './modules/production-logs/production-logs.module';
+import { RetailModule } from './modules/retail/retail.module';
 import { RfqModule } from './modules/rfq/rfq.module';
 import { UsersModule } from './modules/users/users.module';
 
@@ -47,6 +48,7 @@ import { UsersModule } from './modules/users/users.module';
     PaymentsModule,
     PrivacyModule,
     ProductionLogsModule,
+    RetailModule,
     RfqModule,
     UsersModule,
   ],

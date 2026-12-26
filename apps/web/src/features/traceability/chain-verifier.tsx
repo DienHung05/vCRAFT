@@ -105,18 +105,15 @@ export function ChainBrokenAlert({
 }
 
 /**
- * The compact trust line at the foot of the story card: the seal and one plain sentence, the household badge,
- * and a "how is this checked" disclosure that holds the honest explanation. The seal only closes when the
- * browser really confirmed the journal (BRAND §6.3 #2). A broken journal is not shown here; see
- * `ChainBrokenAlert`.
+ * The compact trust line at the foot of the story card: the seal, one plain sentence and the household badge.
+ * The seal only closes when the browser really confirmed the journal (BRAND §6.3 #2). A broken journal is not
+ * shown here; see `ChainBrokenAlert`. How the check works is explained in the FAQ (docs/assistant-kb).
  */
 export function JourneyTrust({
   state,
-  household,
   householdVerified = false,
 }: {
   state: ChainState;
-  household: string;
   householdVerified?: boolean | undefined;
 }) {
   const t = useTranslations('trace.integrity');
@@ -156,18 +153,6 @@ export function JourneyTrust({
           <Badge tone="celadon">✓ {t('householdVerified')}</Badge>
         </p>
       ) : null}
-      <details className="mt-3 text-small text-ink/85">
-        <summary className="cursor-pointer text-clay underline-offset-4 hover:underline">
-          {t('howTitle')}
-        </summary>
-        <div className="mt-2 space-y-2">
-          {state.status === 'ok' ? <p>{t('okText', { count: state.count })}</p> : null}
-          {state.status === 'unavailable' ? <p>{t('unavailableText')}</p> : null}
-          {state.status === 'empty' ? <p>{t('emptyText')}</p> : null}
-          <p>{t('sentence')}</p>
-          <p>{t('match', { household })}</p>
-        </div>
-      </details>
     </div>
   );
 }

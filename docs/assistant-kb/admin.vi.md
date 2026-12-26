@@ -1,11 +1,21 @@
-# Khu Ban quản lý (Admin)
+# Khu Ban quản lý
 
-Ban quản lý làm việc ở /vi/admin. Bảng điều khiển /vi/admin tổng hợp số liệu: lượt hỏi của trợ lý Cáo, hoạt động gần đây và các chỉ số làng.
+Khu quản trị nằm ở [trang Ban quản lý](/vi/admin), chỉ mở cho tài khoản quản trị.
 
-Duyệt hộ: /vi/admin/duyet-ho liệt kê hồ sơ hộ đang chờ; mở một hồ sơ /vi/admin/duyet-ho/ID để xem thông tin khai báo, giấy tờ, số căn cước (đọc được nhờ quyền riêng), bản đồ xưởng, rồi chấp nhận, từ chối hoặc tạm ngừng trưng bày hộ.
+## Việc hằng ngày
 
-Điều phối báo giá: /vi/admin/dieu-phoi là hàng đợi yêu cầu được nhờ điều phối; vào /vi/admin/dieu-phoi/CODE để mời hộ, xem đề xuất tham gia của từng hộ và ghép thành một chào giá liên kết gửi khách mua. Bảng tiến độ /vi/admin/tien-do theo dõi phân bổ của mọi đơn (trễ, đang chạy, hoàn thành) và cho phép chia lại phần của hộ.
+- [Bảng điều khiển](/vi/admin): lượt hỏi Cáo, hoạt động gần đây và các chỉ số của làng.
+- [Duyệt hộ](/vi/admin/duyet-ho): xem hồ sơ, giấy tờ, số căn cước và vị trí xưởng, rồi chấp nhận, từ chối hoặc tạm ngừng trưng bày.
+- [Điều phối](/vi/admin/dieu-phoi): mời hộ, xem đề xuất tham gia và ghép thành một chào giá liên kết cho khách mua.
+- [Tiến độ](/vi/admin/tien-do): đơn trễ, đang chạy, đã xong; chia lại phần của hộ khi cần.
+- [Đơn mua lẻ](/vi/admin/don-mua-le): mọi đơn mua lẻ, và những đơn đã hủy cần hoàn tiền.
+- [Tin làng](/vi/admin/tin-tuc): đăng, sửa hoặc gỡ tin; tin dành cho hộ chỉ đến người đại diện hộ đã duyệt.
+- [Nhật ký hệ thống](/vi/admin/nhat-ky): ghi lại mọi thao tác quản trị.
 
-Tin làng: /vi/admin/tin-tuc để đăng, sửa hoặc gỡ tin; tin công khai hiện ở /vi/tin-tuc, tin chỉ dành cho hộ chỉ đến người đại diện hộ đã duyệt. Nhật ký hệ thống ở /vi/admin/nhat-ky ghi lại mọi thao tác quản trị.
+## Hoàn tiền đơn mua lẻ
 
-Cáo chỉ giải thích các trang này, không duyệt hay sửa gì giúp bạn; mọi thao tác phải do tài khoản quản trị thực hiện.
+1. Mở [Đơn mua lẻ](/vi/admin/don-mua-le) và lọc **Cần hoàn tiền**.
+2. Chuyển tiền lại cho khách ngoài hệ thống.
+3. Bấm **Đã hoàn tiền** và ghi mã giao dịch để khách thấy khoản tiền đã được trả.
+
+Cáo chỉ giải thích các trang này, không duyệt hay sửa gì giúp bạn.

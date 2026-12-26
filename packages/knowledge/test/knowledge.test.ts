@@ -7,8 +7,11 @@ import {
   InMemoryVectorStore,
   indexDocument,
   ingestKnowledgeBase,
+  KB_PAGES,
+  type KnowledgeChunk,
   OpenAiEmbedder,
   parseKbPage,
+  refreshKnowledgeBase,
 } from '../src';
 
 describe('chunkText', () => {
@@ -124,6 +127,23 @@ describe('ingestKnowledgeBase', () => {
     expect(new Set(privacy.map((chunk) => `${chunk.locale} ${chunk.url}`))).toEqual(
       new Set(['vi /vi/chinh-sach-quyen-rieng-tu', 'en /en/privacy-policy']),
     );
+  });
+});
+
+describe('refreshKnowledgeBase', () => {
+  const kbDir = fileURLToPath(new URL('../../../docs/assistant-kb', import.meta.url));
+
+  it('embeds everything once, nothing when the files are the same, and only what changed after', async () => {
+    const store = new InMemoryVectorStore();
+    const embedder = new HashingEmbedder();
+    const embed = vi.spyOn(embedder, 'embed');
+    expect(await refreshKnowledgeBase(store, embedder, kbDir)).toHaveLength(KB_PAGES.length * 2);
+    embed.mockClear();
+    expect(await refreshKnowledgeBase(store, embedder, kbDir)).toEqual([]);
+    expect(embed).not.toHaveBeenCalled();
+    const [chunk] = await store.storedChunks('FAQ', 'faq.vi');
+    await store.replaceSource('FAQ', 'faq.vi', [{ ...(chunk as KnowledgeChunk), url: '/vi' }]);
+    expect(await refreshKnowledgeBase(store, embedder, kbDir)).toEqual(['faq.vi']);
   });
 });
 

@@ -20,11 +20,21 @@ const TOPICS = [
     /\b(account|sign up|sign in|log in|password|profile|tai khoan|dang nhap|dang ky|mat khau)\b/,
     'accounts',
   ],
+  [/\b(quotes?|quotations?|bids?|bao gia|so luong lon|mua si|wholesale|bulk)\b/, 'buyer'],
+  // Buying single pieces from the product page: cart, checkout, receipt.
   [
-    /\b(quote|quotation|bid|order|payment|delivery|buyer|bao gia|dat hang|don hang|thanh toan|giao hang)\b/,
-    'buyer',
+    /\b(cart|basket|checkout|buy|purchase|orders?|pay|paying|payments?|receipt|deliver(y|ed)?|buyer|gio hang|mua|dat hang|don hang|don mua|thanh toan|chuyen khoan|bien nhan|hoa don|giao hang|nhan hang|huy don|cod|vietqr|momo|vnpay)\b/,
+    'shop',
   ],
-  [/\b(qr|trace|truy xuat)\b/, 'trace'],
+  [/\b(qr|trace|truy xuat|nguon goc|nhat ky|hang that|hang gia|genuine|authentic)\b/, 'trace'],
+  [
+    /\b(faqs?|hoi dap|cau hoi thuong gap|doi tra|tra hang|hoan tien|bi vo|be vo|nut vo|lien he|ho tro|mat phi|mien phi|phi|nuoc ngoai|returns?|refund|broken|damaged|contact|support|fees?|free|abroad|overseas|shipping)\b/,
+    'faq',
+  ],
+  [
+    /\b(huong dan|cach (su )?dung|su dung (he thong|web|trang|vcraft)|bat dau|user guide|get started|how (do|can|to) .{0,12}use)\b/,
+    'overview',
+  ],
 ] as const;
 
 const DESCRIPTIONS = {
@@ -44,6 +54,10 @@ const DESCRIPTIONS = {
     vi: 'Hướng dẫn khách mua, yêu cầu báo giá, báo giá, đơn hàng, thanh toán, giao hàng và trạng thái',
     en: 'Buyer user guide, quotation requests, quotations, orders, payment, delivery and statuses',
   },
+  shop: {
+    vi: 'Hướng dẫn mua hàng, thêm vào giỏ hàng, đặt hàng 4 bước, phương thức thanh toán, biên nhận, theo dõi và hủy đơn mua lẻ',
+    en: 'Buying guide, adding to the cart, four-step checkout, payment methods, receipt, following and cancelling a retail order',
+  },
   household: {
     vi: 'Hướng dẫn người đại diện hộ sản xuất, đăng ký hộ, Studio, sản phẩm, nhật ký sản xuất, ảnh, báo giá, phân bổ đơn hàng',
     en: 'Household representative user guide, registration, Studio, products, production journal, media, quotations, allocations',
@@ -55,6 +69,10 @@ const DESCRIPTIONS = {
   trace: {
     vi: 'Hướng dẫn truy xuất mã QR, nhật ký sản xuất, toàn vẹn nhật ký và thông tin công khai',
     en: 'QR traceability user guide, production journal, journal integrity and public information',
+  },
+  faq: {
+    vi: 'Hỏi đáp thường gặp, phí, vận chuyển, đổi trả hàng vỡ, liên hệ hỗ trợ',
+    en: 'Frequently asked questions, fees, shipping, returns and damaged goods, contacting support',
   },
   catalog: {
     vi: 'Hướng dẫn tìm kiếm sản phẩm, hộ sản xuất, nghệ nhân và bản đồ xưởng trong triển lãm số',
@@ -77,19 +95,50 @@ function pageTopic(pagePath: string): Topic {
     return 'accounts';
   if (/^\/(chinh-sach-quyen-rieng-tu|privacy-policy)(?:\/|$)/.test(path)) return 'privacy';
   if (/^\/(yeu-cau-bao-gia|quotes)(?:\/|$)/.test(path)) return 'buyer';
+  if (/^\/(gio-hang|cart|dat-hang|checkout|don-hang|orders)(?:\/|$)/.test(path)) return 'shop';
   if (/^\/(truy-xuat|trace)(?:\/|$)/.test(path)) return 'trace';
+  if (/^\/(hoi-dap|faq)(?:\/|$)/.test(path)) return 'faq';
   if (/^\/(san-pham|products|nghe-nhan|artisans|ban-do|map)(?:\/|$)/.test(path)) return 'catalog';
   return 'overview';
 }
 
-/** Expand vague questions using known page categories, without sending private route IDs to search. */
-export function siteHelpQuery(message: string, pagePath: string, locale: 'vi' | 'en'): string {
+/** The help topic a question is about, or null when it names none. */
+function helpTopic(message: string, pagePath: string): Topic | null {
   const folded = foldVietnamese(message);
   const pageAware = /\b(this page|on this screen|do here|trang nay|man hinh nay|o day)\b/.test(
     folded,
   );
-  const topic = pageAware
-    ? pageTopic(pagePath)
-    : (TOPICS.find(([pattern]) => pattern.test(folded))?.[1] ?? 'overview');
-  return `${message}\n${DESCRIPTIONS[topic][locale]}`;
+  const page = pageTopic(pagePath);
+  if (pageAware) return page;
+  const named = TOPICS.find(([pattern]) => pattern.test(folded))?.[1];
+  // In the Studio and the board's area "đơn hàng" or "thanh toán" is about that work, not about buying.
+  const working = page === 'household' || page === 'admin';
+  if (working && (!named || named === 'shop' || named === 'buyer')) return page;
+  return named ?? null;
+}
+
+/**
+ * Expand vague questions using known page categories, without sending private route IDs to search. A question
+ * that names no topic is searched as it is: a general description would only pull in unrelated guides.
+ */
+export function siteHelpQuery(
+  message: string,
+  pagePath: string,
+  locale: 'vi' | 'en',
+  fallback: 'trace' | null = null,
+): string {
+  const topic = helpTopic(message, pagePath) ?? fallback;
+  return topic ? `${message}\n${DESCRIPTIONS[topic][locale]}` : message;
+}
+
+/** Guides written for one role. */
+const ROLE_GUIDES: Readonly<Record<string, Topic>> = { admin: 'admin', studio: 'household' };
+
+/**
+ * Whether a guide fits the question: the village board's and the households' guides are left out unless the
+ * visitor asks about them or is on their pages, so a guest is not pointed at an area they cannot open.
+ */
+export function guideFits(sourceId: string, message: string, pagePath: string): boolean {
+  const role = ROLE_GUIDES[sourceId.replace(/\.(vi|en)$/, '')];
+  return !role || helpTopic(message, pagePath) === role || pageTopic(pagePath) === role;
 }

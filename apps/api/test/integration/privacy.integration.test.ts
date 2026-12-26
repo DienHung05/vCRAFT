@@ -19,6 +19,10 @@ import {
   Product,
   ProductFavourite,
   QuotationRequest,
+  RetailOrder,
+  RetailOrderItem,
+  RetailParcel,
+  RetailPayment,
   Workshop,
 } from '@vcraft/database';
 import { verifyChain } from '@vcraft/domain';
@@ -34,7 +38,7 @@ import { startTestDatabase, type TestDatabase } from './support/test-database.js
 
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n');
 const PHOTO_SHA = 'b'.repeat(64);
-const POLICY = '2026-12-24';
+const POLICY = '2026-12-26';
 const DAY = 86_400_000;
 
 /**
@@ -93,6 +97,60 @@ describe('Personal data: consent, export and deletion', () => {
     t.request({ method: 'POST', url: '/me/consents', auth, body: { purpose, policyVersion } });
   const remove = (auth: string | undefined, confirmation: string) =>
     t.request({ method: 'DELETE', url: '/me', ...(auth && { auth }), body: { confirmation } });
+
+  /** A paid retail order of one parcel for `buyer`, whose personal details all carry `label`. */
+  async function seedRetailOrder(
+    buyer: { id: string },
+    target: { householdId: string; productId: string },
+    status: 'SHIPPED' | 'DELIVERED',
+    label: string,
+  ) {
+    const em = db.orm.em.fork();
+    const suffix = label.padEnd(9, '2').slice(0, 9);
+    const order = em.create(RetailOrder, {
+      code: `VCM${suffix}`,
+      accessKeyHash: label.padEnd(64, '0'),
+      buyerId: buyer.id,
+      status: 'PLACED',
+      method: 'SEPAY_TRANSFER',
+      totalVnd: 240_000,
+      contactName: `Buyer ${label}`,
+      contactPhone: '0912345678',
+      contactEmail: `${label.toLowerCase()}@example.test`,
+      addressLine: `Address ${label}`,
+      ward: 'Bát Tràng',
+      province: 'Hà Nội',
+      note: `Note ${label}`,
+      consentPolicyVersion: POLICY,
+      placedAt: new Date(),
+    });
+    const parcel = em.create(RetailParcel, {
+      order,
+      household: em.getReference(Household, target.householdId),
+      status,
+      subtotalVnd: 240_000,
+    });
+    em.create(RetailOrderItem, {
+      parcel,
+      product: em.getReference(Product, target.productId),
+      name: 'Vase',
+      unitPriceVnd: 120_000,
+      quantity: 2,
+    });
+    em.create(RetailPayment, {
+      order,
+      method: 'SEPAY_TRANSFER',
+      provider: 'SEPAY',
+      amountVnd: 240_000,
+      referenceCode: `VCP${suffix}`,
+      status: 'PAID',
+      expiresAt: new Date(),
+      paidAt: new Date(),
+      rawLastEvent: { content: `transfer from ${label}` },
+    });
+    await em.flush();
+    return { orderId: order.id, parcelId: parcel.id };
+  }
 
   /** An approved household with a workshop, an artisan, a product with a journal and an ID document. */
   async function approvedHousehold(label: string) {
@@ -464,6 +522,25 @@ describe('Personal data: consent, export and deletion', () => {
       expect(text).not.toContain('theirs');
     });
 
+    it("exports a buyer's retail orders with what they bought, and only their own", async () => {
+      const target = await approvedHousehold('exp-s');
+      const buyer = await t.createUser('BUYER');
+      const other = await t.createUser('BUYER');
+      await seedRetailOrder(buyer, target, 'DELIVERED', 'MINE');
+      await seedRetailOrder(other, target, 'DELIVERED', 'THEIRS');
+      const res = await t.request({ method: 'GET', url: '/me/data-export', auth: buyer.auth });
+      const doc = DataExportSchema.parse(res.body);
+      expect(doc.retailOrders).toEqual([
+        expect.objectContaining({
+          contactName: 'Buyer MINE',
+          addressLine: 'Address MINE',
+          totalVnd: 240_000,
+          items: [expect.objectContaining({ productId: target.productId, quantity: 2 })],
+        }),
+      ]);
+      expect(JSON.stringify(res.body)).not.toContain('THEIRS');
+    });
+
     it("returns a buyer's requests and notifications", async () => {
       const buyer = await t.createUser('BUYER');
       const other = await t.createUser('BUYER');
@@ -539,6 +616,41 @@ describe('Personal data: consent, export and deletion', () => {
       expect(user).toMatchObject({ status: 'ACTIVE', email: buyer.email });
       expect(await db.orm.em.fork().count(ConsentRecord, { userId: buyer.id })).toBeGreaterThan(0);
       expect(t.authAdmin.deleted).not.toContain(buyer.id);
+    });
+
+    it('is blocked for the buyer and the household while a retail parcel is on its way', async () => {
+      const target = await approvedHousehold('del-s');
+      const buyer = await t.createUser('BUYER');
+      const { parcelId } = await seedRetailOrder(buyer, target, 'SHIPPED', 'WAY');
+      for (const person of [buyer, target]) {
+        const res = await remove(person.auth, person.email);
+        expect(res.status).toBe(409);
+        expect(res.body.code).toBe('ACCOUNT_DELETION_ACTIVE_ORDERS');
+      }
+      await db.orm.em.fork().nativeUpdate(RetailParcel, parcelId, { status: 'DELIVERED' });
+      expect((await remove(buyer.auth, buyer.email)).status).toBe(204);
+    });
+
+    it('keeps the sale of a retail order and removes who bought it and where it went', async () => {
+      const target = await approvedHousehold('del-t');
+      const buyer = await t.createUser('BUYER');
+      const { orderId } = await seedRetailOrder(buyer, target, 'DELIVERED', 'GONE');
+      expect((await remove(buyer.auth, buyer.email)).status).toBe(204);
+      const em = db.orm.em.fork();
+      const order = await em.findOneOrFail(RetailOrder, orderId);
+      expect(order).toMatchObject({
+        buyerId: null,
+        contactName: '',
+        contactPhone: '',
+        contactEmail: null,
+        addressLine: '',
+        note: null,
+        totalVnd: 240_000,
+      });
+      const payment = await em.findOneOrFail(RetailPayment, { order });
+      expect(payment.amountVnd).toBe(240_000);
+      expect(JSON.stringify(payment.rawLastEvent)).not.toContain('GONE');
+      expect(await em.count(RetailOrderItem, { parcel: { order } })).toBe(1);
     });
 
     it('is blocked for a household with an allocation in progress', async () => {

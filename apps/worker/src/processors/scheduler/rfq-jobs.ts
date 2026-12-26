@@ -14,6 +14,7 @@ import {
   purgeIdempotencyKeys,
   purgeLoginEvents,
   purgeTraceScans,
+  scrubOldRetailOrders,
 } from '@vcraft/database';
 import type { ObjectStorage } from '@vcraft/storage';
 
@@ -33,6 +34,8 @@ export const MEDIA_ORPHAN_SWEEP_JOB = 'media.orphan-sweep';
 export const LOGIN_EVENT_PURGE_JOB = 'privacy.purge-login-events';
 /** Deletes QR scan rows (`TraceScan`) older than 24 months (GH#419). */
 export const TRACE_SCAN_PURGE_JOB = 'privacy.purge-trace-scans';
+/** Removes the delivery details of retail orders older than 24 months (ADR-0030). */
+export const RETAIL_CONTACT_SCRUB_JOB = 'privacy.scrub-retail-contacts';
 /** Imports real village news from the configured feeds and, when news is scarce, adds evergreen articles (GH#314). */
 export const NEWS_IMPORT_JOB = 'news.import';
 /** Expires pending payments past their expiry time and tells the buyers (ADR-0021). */
@@ -149,6 +152,8 @@ export async function runSchedulerJob(
       return purgeLoginEvents(orm, now);
     case TRACE_SCAN_PURGE_JOB:
       return purgeTraceScans(orm, now);
+    case RETAIL_CONTACT_SCRUB_JOB:
+      return scrubOldRetailOrders(orm, now);
     case PAYMENT_EXPIRE_SWEEP_JOB:
       return expireDuePayments(orm, now);
     case MEDIA_ORPHAN_SWEEP_JOB:

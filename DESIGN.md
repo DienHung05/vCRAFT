@@ -273,10 +273,13 @@ Reduced motion follows BRAND §6.4. The global token override sets `--duration-b
 - **Error / Disabled:** Error shifts border and text to seal red. Disabled drops interaction and dims to 45 percent opacity.
 
 ### Navigation
-- Public header is sticky with blurred paper, logo left, quiet sans links, and a no-JS details menu on narrow screens. Admin nav is vertical in the sidebar and horizontal scroll on narrow screens, with the active item in clay on a clay wash. Skip links appear on focus in ink on paper. Locale switching sits beside the menu.
+- Public header is sticky with blurred paper, logo left, quiet sans links, and a no-JS details menu on narrow screens. Admin nav is vertical in the sidebar and horizontal scroll on narrow screens, with the active item in clay on a clay wash. Skip links appear on focus in ink on paper. Locale switching sits beside the menu. The cart is the last icon of the account group, right of the register button or the account name; its clay count pops when the number changes. Below 640px the menu shows as an icon, so the row fits 360px.
 
 ### Signature Component
 TraceSealFrame wraps a QR code in a double seal frame with an 8 character mono code below. SealMark renders the hand cut seal with a garlic vase cutout and a blue wave band, with ink and inverse variants for print and dark blocks.
+
+### Receipt (retail order)
+The receipt is a paper slip: a surface card whose lower edge is cut in small scallops with a mask, so its warm shadow is a `drop-shadow` filter on the wrapper. Dashed ink rules separate the households. A placed order carries the seal; until then the slip is titled "Thông tin đơn" and shows a status badge instead. Printing keeps the slip alone, in ink on white.
 
 ### View Transition (cross-document)
 - **Scope:** Only the navigation that follows a sealed sign-in animates. Every page opts in with `@view-transition { navigation: auto }` under `prefers-reduced-motion: no-preference`, but a `pageswap` guard in the root layout (`lib/view-transition.ts`) skips the transition for any other hard navigation. The guard lets the transition run only when the leaving document carries `data-kiln-vt`, which the sealed state sets and clears.

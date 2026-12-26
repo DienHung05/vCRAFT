@@ -14,6 +14,8 @@ const EXPLORE = [
   { href: '/nghe-nhan', key: 'artisans' },
   { href: '/ban-do', key: 'map' },
   { href: '/tin-tuc', key: 'news' },
+  { href: '/huong-dan', key: 'guide' },
+  { href: '/hoi-dap', key: 'faq' },
 ] as const;
 
 /** Public site footer: brand and about, link columns, contact block and the legal strip. Server-rendered. */
@@ -54,6 +56,11 @@ export async function SiteFooter() {
           <div>
             <FooterHeading>{t('business')}</FooterHeading>
             <ul>
+              <li>
+                <Link href="/don-hang" className={LINK_CLASS}>
+                  {nav('orders')}
+                </Link>
+              </li>
               <li>
                 <Link href="/yeu-cau-bao-gia" className={LINK_CLASS}>
                   {nav('quotes')}

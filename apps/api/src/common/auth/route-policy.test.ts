@@ -25,6 +25,11 @@ const PUBLIC_WRITES = new Set([
   // Demo payment mode (ADR-0025): the person who scanned the QR confirms a rehearsal payment. The per-payment secret
   // in the link is the credential, the route answers 404 unless PAYMENTS_DEMO_MODE is on, and no money moves.
   'POST /api/v1/payments/demo/:ref/confirm',
+  // Retail orders of guests (ADR-0030): limited per phone number; paying and cancelling need the receipt's secret,
+  // the order's phone number or the account that ordered. Prices and stock are always the server's.
+  'POST /api/v1/retail-orders',
+  'POST /api/v1/retail-orders/:code/pay',
+  'POST /api/v1/retail-orders/:code/cancel',
 ]);
 
 /**

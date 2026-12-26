@@ -8,6 +8,7 @@ import {
   isCoveredBy,
   PUBLIC_MESSAGE_PATHS,
   pickMessages,
+  SHOP_MESSAGE_PATHS,
   TRACE_MESSAGE_PATHS,
 } from '@/lib/public-messages';
 import en from '../../../packages/i18n/messages/en.json';
@@ -108,10 +109,22 @@ describe('public message subset', () => {
     expect(missing).toEqual([]);
   });
 
+  it('covers what the client components of the cart, checkout and receipt pages read', () => {
+    const roots = [...sources.keys()].filter((file) =>
+      file.startsWith(path.join(LOCALE_DIR, '(shop)')),
+    );
+    expect(roots.length).toBeGreaterThan(0);
+    const granted = [...PUBLIC_MESSAGE_PATHS, ...SHOP_MESSAGE_PATHS];
+    const missing = [...clientNamespaces(roots)].filter(
+      ([ns]) => ns === '' || !isCoveredBy(ns, granted),
+    );
+    expect(missing).toEqual([]);
+  });
+
   it('only lists paths that exist in both dictionaries', () => {
     for (const messages of [vi, en]) {
       const picked = pickMessages(messages, PUBLIC_MESSAGE_PATHS);
-      for (const entry of [...TRACE_MESSAGE_PATHS, ...AUTH_MESSAGE_PATHS])
+      for (const entry of [...TRACE_MESSAGE_PATHS, ...AUTH_MESSAGE_PATHS, ...SHOP_MESSAGE_PATHS])
         expect(pickMessages(messages, [entry]), entry).not.toEqual({});
       for (const entry of PUBLIC_MESSAGE_PATHS) {
         expect(pickMessages(picked, [entry]), entry).not.toEqual({});

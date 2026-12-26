@@ -197,24 +197,37 @@ export function SelectField({
 
 export function CheckboxField({
   label,
+  hint,
   className,
   ...input
-}: { label: ReactNode; ref?: Ref<HTMLInputElement> } & Omit<
+}: { label: ReactNode; hint?: ReactNode; ref?: Ref<HTMLInputElement> } & Omit<
   ComponentProps<'input'>,
   'ref' | 'type'
 >) {
   const id = useId();
   return (
-    <div className={cn('flex items-center gap-3', className)}>
+    <div className={cn('flex gap-3', hint ? 'items-start' : 'items-center', className)}>
       <input
         id={id}
         type="checkbox"
-        className="size-5 shrink-0 rounded-input border-ink/30 accent-clay focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glaze"
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className={cn(
+          'size-5 shrink-0 rounded-input border-ink/30 accent-clay focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glaze',
+          // Centred on the first line of the label when a hint follows it.
+          hint && 'mt-1',
+        )}
         {...input}
       />
-      <label htmlFor={id} className="text-small text-ink">
-        {label}
-      </label>
+      <div>
+        <label htmlFor={id} className="text-small text-ink">
+          {label}
+        </label>
+        {hint ? (
+          <p id={`${id}-hint`} className="text-small text-ash">
+            {hint}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

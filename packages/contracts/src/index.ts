@@ -14,4 +14,5 @@ export * from './notification';
 export * from './orders';
 export * from './payments';
 export * from './privacy';
+export * from './retail';
 export * from './rfq';

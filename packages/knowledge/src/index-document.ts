@@ -1,16 +1,21 @@
 import { chunkText } from './chunk';
 import type { Embedder, KnowledgeChunk, KnowledgeDocument, VectorStore } from './types';
 
+/** The texts one document is stored as. The title leads every chunk so each one stands on its own in a search. */
+export function documentChunks(doc: KnowledgeDocument): string[] {
+  return chunkText(doc.text).map((part) => `${doc.title}\n\n${part}`);
+}
+
 /**
  * Chunks, embeds and stores one public document, replacing whatever the source had before, so running it
- * twice gives the same index. The title leads every chunk so each one stands on its own in a search.
+ * twice gives the same index.
  */
 export async function indexDocument(
   store: VectorStore,
   embedder: Embedder,
   doc: KnowledgeDocument,
 ): Promise<number> {
-  const parts = chunkText(doc.text).map((part) => `${doc.title}\n\n${part}`);
+  const parts = documentChunks(doc);
   const embeddings = parts.length > 0 ? await embedder.embed(parts) : [];
   const chunks: KnowledgeChunk[] = parts.map((content, chunkIndex) => ({
     sourceType: doc.sourceType,

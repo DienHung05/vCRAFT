@@ -16,6 +16,14 @@ export const formats = {
       hour: '2-digit',
       minute: '2-digit',
     },
+    /** Without words between date and time ("00:45 26/12/2026"), to follow a label or "lúc". */
+    fullStamp: {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    },
     stamp: { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' },
   },
 } satisfies Formats;
