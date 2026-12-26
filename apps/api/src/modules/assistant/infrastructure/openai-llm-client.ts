@@ -53,11 +53,12 @@ export class OpenAiLlmClient implements LlmClient {
             schema: {
               type: 'object',
               additionalProperties: false,
-              required: ['intent', 'query', 'standalone'],
+              required: ['intent', 'query', 'standalone', 'about'],
               properties: {
                 intent: { type: 'string', enum: [...ASSISTANT_INTENTS] },
                 query: { type: 'string' },
                 standalone: { type: 'string' },
+                about: { type: 'string' },
               },
             },
           },
@@ -86,6 +87,7 @@ export class OpenAiLlmClient implements LlmClient {
       intent,
       query: String(parsed.query ?? ''),
       ...(parsed.standalone && { standalone: String(parsed.standalone) }),
+      ...(parsed.about && { about: String(parsed.about) }),
       tokens: body.usage?.total_tokens ?? 0,
     };
   }

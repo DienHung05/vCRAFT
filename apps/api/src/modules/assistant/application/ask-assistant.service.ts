@@ -339,6 +339,14 @@ export class AskAssistantService {
     const question = standalone || message;
 
     const toolResults: ToolResult[] = [];
+    // Many households sell pieces with the same name, so an item the Fox linked to is looked up by that link.
+    // The path must stand in one of the server's own answers; anything else the classifier returns is ignored.
+    const about = (classified.about ?? '').trim();
+    const linked = history.some((t) => t.role === 'assistant' && t.content.includes(`](${about})`));
+    if (about && linked && intent !== 'chitchat' && intent !== 'off_topic') {
+      const item = await this.tools.referencedItem(about, input.locale).catch(() => null);
+      if (item) toolResults.push(item);
+    }
     if (intent === 'catalog') {
       const found = await this.tools.searchCatalog(
         classified.query || question,
