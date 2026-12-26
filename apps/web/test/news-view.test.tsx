@@ -48,7 +48,6 @@ const page: NewsListDto = {
       sourceName: null,
       sourceUrl: null,
       sourcePublishedAt: null,
-      aiWritten: false,
       cover: {
         mediaId: '00000000-0000-4000-8000-000000000001',
         url: 'https://cdn.test/cho-gom.webp',
@@ -79,7 +78,6 @@ const page: NewsListDto = {
       sourceName: null,
       sourceUrl: null,
       sourcePublishedAt: null,
-      aiWritten: false,
       cover: null,
     },
   ],
@@ -189,15 +187,6 @@ describe('NewsView', () => {
       ?.parentElement;
     expect(wrapper?.className).toContain('mt-12');
     expect(wrapper?.className).not.toContain('max-w-prose-vn');
-  });
-
-  it('says under a story that AI wrote it, and only there', () => {
-    const [first, second] = page.data;
-    if (!first || !second) throw new Error('two stories expected');
-    const data = [first, { ...second, aiWritten: true }];
-    renderVi(<NewsView result={{ status: 'ok', page: { data, nextCursor: null } }} />);
-    const note = screen.getByText('Bài do AI biên soạn, chỉ để tham khảo.');
-    expect(note.closest('li')?.textContent).toContain(second.title);
   });
 
   it('shows an empty state when there is no news', () => {

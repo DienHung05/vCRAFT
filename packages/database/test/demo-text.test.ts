@@ -20,8 +20,8 @@ describe('householdStory', () => {
   const seed = HOUSEHOLDS[0] as (typeof HOUSEHOLDS)[number];
 
   it('fills the address and drops the trailing ", Hà Nội"', () => {
-    const story = householdStory(seed, 'Xóm 3, Bát Tràng, Gia Lâm, Hà Nội');
-    expect(story).toContain('Xóm 3, Bát Tràng, Gia Lâm');
+    const story = householdStory(seed, 'Xóm 3, xã Bát Tràng, Hà Nội');
+    expect(story).toContain('Xóm 3, xã Bát Tràng');
     expect(story).not.toContain('Hà Nội');
     expect(story).not.toContain('{address}');
   });
