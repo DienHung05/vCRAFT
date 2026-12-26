@@ -57,6 +57,15 @@ export function buildFillerPrompt(topic: { title: string }): LlmMessage[] {
   ];
 }
 
+/**
+ * Bát Tràng is a commune of Hanoi since districts were abolished on 1 July 2025. The model may still write the
+ * old address from memory, so the phrase is corrected in every generated text.
+ */
+export const withCurrentAddress = (text: string): string =>
+  text
+    .replaceAll('xã Bát Tràng, huyện Gia Lâm', 'xã Bát Tràng')
+    .replace(/, thuộc huyện Gia Lâm, (?:thành phố )?Hà Nội/g, ', nay thuộc xã Bát Tràng, Hà Nội');
+
 export interface FillerArticle {
   title: string;
   summary: string;
@@ -87,8 +96,8 @@ export function parseFillerArticle(raw: string): FillerArticle | null {
       return null;
     return {
       title: value.title.trim().slice(0, 200),
-      summary: value.summary.trim().slice(0, 500),
-      paragraphs,
+      summary: withCurrentAddress(value.summary.trim()).slice(0, 500),
+      paragraphs: paragraphs.map(withCurrentAddress),
       references,
     };
   } catch {

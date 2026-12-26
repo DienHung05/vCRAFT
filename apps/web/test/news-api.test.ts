@@ -16,7 +16,6 @@ const ok = {
       sourceName: null,
       sourceUrl: null,
       sourcePublishedAt: null,
-      aiWritten: false,
       cover: null,
     },
   ],

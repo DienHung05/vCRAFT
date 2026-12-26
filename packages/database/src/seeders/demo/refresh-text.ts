@@ -61,7 +61,7 @@ function seedByName(): ReadonlyMap<string, HouseholdSeed> {
 }
 
 /** Address used when a seeded household has no workshop row (the seed gives every household one). */
-const FALLBACK_ADDRESS = 'Bát Tràng, Gia Lâm';
+const FALLBACK_ADDRESS = 'xã Bát Tràng';
 
 /** Title (with the household name filled in) mapped to the seed body of every pooled news item. */
 function seedNewsBodies(): ReadonlyMap<string, string> {

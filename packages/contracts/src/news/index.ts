@@ -54,8 +54,6 @@ export const NewsSummaryResponseSchema = z.object({
   sourceName: z.string().nullable(),
   sourceUrl: z.string().nullable(),
   sourcePublishedAt: IsoDateTimeSchema.nullable(),
-  /** Written by the automatic filler (GH#314); readers are told so. Missing in answers cached before the field. */
-  aiWritten: z.boolean().default(false),
 });
 export type NewsSummaryDto = z.infer<typeof NewsSummaryResponseSchema>;
 
