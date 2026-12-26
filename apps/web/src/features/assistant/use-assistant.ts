@@ -31,7 +31,8 @@ type Patch = Partial<ChatMessage> | ((m: ChatMessage) => Partial<ChatMessage>);
 
 /**
  * The widget's conversation: sends a question to `POST /api/v1/assistant/messages`, reads the SSE answer,
- * paints tokens once per animation frame, and keeps everything in `sessionStorage` (FR-AST-04, 05).
+ * paints tokens once per animation frame, and keeps everything in `sessionStorage` (FR-AST-04, 05), with
+ * finished conversations also in the history of this browser.
  */
 export function useAssistant({ locale, pagePath }: { locale: 'vi' | 'en'; pagePath: string }) {
   const [conversation, setConversation] = useState<Conversation>(() =>
@@ -47,6 +48,13 @@ export function useAssistant({ locale, pagePath }: { locale: 'vi' | 'en'; pagePa
 
   useEffect(() => saveConversation(session(), conversation), [conversation]);
   useEffect(() => () => abort.current?.abort(), []);
+  // Save to the history as each answer ends, so closing the tab does not lose the conversation. Only then:
+  // a conversation the visitor deleted from the history must not come back on a reload or a rating.
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy) setArchive(archiveConversation(archiveStorage(), conversation));
+    wasBusy.current = busy;
+  }, [busy, conversation]);
 
   const patch = useCallback((id: string, change: Patch) => {
     setConversation((c) => ({

@@ -3075,6 +3075,7 @@
           "quote": "Quotation requests: order details, budget, delivery address and contact details linked to your account.",
           "retail": "Retail orders: name, phone number, delivery address, email and note if you give them, the pieces you bought and how you pay. You can buy without an account. vCraft never receives card numbers or bank passwords; online payment happens at the provider.",
           "usage": "Notifications, email preferences, the consents you gave (what, which policy version, when) and the audit trail of administrative actions.",
+          "assistant": "Chats with the Fox assistant: your questions and its answers. For statistics we keep the start of each question, with phone numbers, emails and ID numbers masked, together with a hashed IP address and no link to your account. Please do not type personal details into the chat.",
           "technical": "Technical data: IP addresses are stored only as salted hashes; system logs contain no passwords, tokens or ID numbers."
         }
       },
@@ -3092,13 +3093,13 @@
           "documents": "Identity document photos sit in a private store; only administrators can open them, through a signed link valid for 5 minutes. The ID number is encrypted at field level: you only ever see it masked, an administrator sees the full number only by asking for it while reviewing the application, and every such view is written to the audit log.",
           "quote": "Every approved household sees an anonymous summary of a quotation request: category, quantity and deadlines. The full request is visible only to invited households, households that have sent an offer and, if you ask for coordination, the Management Board. One household's quote is never shown to another.",
           "retail": "The delivery details of a retail order are shown only to the households with goods in it and to the Management Board. Anyone with the order's private link, or with both the order code and the phone number, can open the receipt.",
-          "hosting": "Infrastructure providers (Supabase for authentication, the database and file storage; an email delivery service) process data on our behalf.",
+          "hosting": "Infrastructure providers (Supabase for authentication, the database and file storage; an email delivery service) process data on our behalf. When you ask the Fox, your question and the latest turns of the chat are sent to OpenAI to write the answer.",
           "public": "The public information of an approved household (household name, story, products, showroom location) is visible to everyone."
         }
       },
       "retention": {
         "title": "How long we keep it",
-        "text": "While your account is active. When you delete your account yourself on the Account page, your email, name, consents, notifications, email choices and every file you uploaded (identity papers included) are deleted, and the household profile, workshops, makers and news are taken down. Orders, quotations and the production journal of products are kept without your name, because other people rely on those records; delivery addresses on past requests are erased. An account with an order in progress cannot be deleted until the order is finished or the Management Board cancels it. The name, phone number, email, address and note of a retail order are erased 24 months after the order ends, or as soon as you delete the account that placed it. Sign-in history is kept for 12 months and QR scan records for 24 months, then deleted automatically."
+        "text": "While your account is active. When you delete your account yourself on the Account page, your email, name, consents, notifications, email choices and every file you uploaded (identity papers included) are deleted, and the household profile, workshops, makers and news are taken down. Orders, quotations and the production journal of products are kept without your name, because other people rely on those records; delivery addresses on past requests are erased. An account with an order in progress cannot be deleted until the order is finished or the Management Board cancels it. The name, phone number, email, address and note of a retail order are erased 24 months after the order ends, or as soon as you delete the account that placed it. Sign-in history is kept for 12 months and QR scan records for 24 months, then deleted automatically. The server remembers the Fox's answers for up to 24 hours after the latest one, so it can understand follow-up questions."
       },
       "security": {
         "title": "How we protect it",
@@ -3106,7 +3107,7 @@
       },
       "cookies": {
         "title": "Cookies",
-        "text": "We use only the cookies needed for your session and the interface language, and no advertising cookies. Your cart and the links to orders you placed live in this browser's storage. The sign-in and registration forms may load Cloudflare Turnstile to block automation."
+        "text": "We use only the cookies needed for your session and the interface language, and no advertising cookies. Your cart and the links to orders you placed live in this browser's storage. Your 20 most recent chats with the Fox are saved there automatically too; on a shared computer, delete them under Conversation history. The sign-in and registration forms may load Cloudflare Turnstile to block automation."
       },
       "rights": {
         "title": "Your rights",
