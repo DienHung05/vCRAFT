@@ -23,7 +23,7 @@ vCraft không bán dữ liệu và không dùng dữ liệu để quảng cáo.
 
 - Trong thời gian tài khoản hoạt động; lịch sử đăng nhập 12 tháng, lượt quét QR 24 tháng.
 - Thông tin nhận hàng của đơn mua lẻ bị xóa 24 tháng sau khi đơn kết thúc.
-- Câu trả lời của Cáo được máy chủ nhớ tối đa 24 giờ để hiểu câu hỏi nối tiếp.
+- Câu trả lời của Cáo được máy chủ nhớ tối đa 24 giờ để hiểu câu hỏi nối tiếp. Đoạn câu hỏi lưu để thống kê tự động bị xóa sau 30 ngày.
 - Khi xóa tài khoản, thông tin cá nhân bị xóa; đơn hàng và nhật ký sản xuất được giữ nhưng không còn gắn với tên bạn. Còn đơn đang thực hiện thì chưa xóa được.
 
 ## Quyền của bạn

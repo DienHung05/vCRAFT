@@ -62,5 +62,6 @@ The worker deletes old rows daily, whether or not the person deleted their accou
 |---|---|---|
 | Sign-in history (`login_event`) | 12 months | `privacy.purge-login-events` |
 | QR scan rows (`trace_scan`) | 24 months | `privacy.purge-trace-scans` |
+| Masked question excerpts of the assistant (`assistant_message_log`) | 30 days | `assistant.purge-logs` |
 
 The privacy policy page states these periods. The periods are constants in `packages/database/src/repositories/data-retention.ts`; no earlier document fixed them, so they are a product decision that needs legal confirmation.
