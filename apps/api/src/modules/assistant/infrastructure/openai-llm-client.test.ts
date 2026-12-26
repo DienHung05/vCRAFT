@@ -32,6 +32,18 @@ describe('OpenAiLlmClient', () => {
     expect(sent.response_format.json_schema.strict).toBe(true);
   });
 
+  it('returns the self-contained rewrite of a follow-up question', async () => {
+    const content = '{"intent":"catalog","query":"am","standalone":"Ấm men rạn giá bao nhiêu?"}';
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content } }] })));
+    const result = await new OpenAiLlmClient('key', 'model', fetchImpl).classify([]);
+    expect(result.standalone).toBe('Ấm men rạn giá bao nhiêu?');
+    const { schema } = JSON.parse(fetchImpl.mock.calls[0]?.[1].body).response_format.json_schema;
+    // Strict mode rejects a schema whose properties are not all required.
+    expect(schema.required).toEqual(Object.keys(schema.properties));
+  });
+
   it('falls back to the in-scope default when the classification comes back empty or invalid (GH#233)', async () => {
     const reply = (content: string | undefined) =>
       new Response(

@@ -1,8 +1,9 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { messages } from '@vcraft/i18n';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AssistantPanel } from '@/features/assistant/assistant-panel';
 import { CONVERSATION_KEY } from '@/features/assistant/conversation';
+import { archiveStorage, loadArchive } from '@/features/assistant/conversation-archive';
 import { useAssistant } from '@/features/assistant/use-assistant';
 import { renderEn, renderVi } from './render';
 
@@ -44,6 +45,7 @@ beforeEach(() => {
 afterEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+  vi.unstubAllGlobals();
 });
 
 describe('assistant history', () => {
@@ -56,6 +58,34 @@ describe('assistant history', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Conversation history' }));
     fireEvent.click(screen.getByRole('button', { name: 'Where can I visit a workshop?' }));
     expect(screen.getByText('Open the village map.')).toBeTruthy();
+  });
+
+  it('saves the conversation as each answer ends, and leaves a deleted one deleted on reload', async () => {
+    const id = '00000000-0000-7000-8000-000000000001';
+    const sse = [
+      { type: 'delta', text: 'Yes, on Saturdays.' },
+      { type: 'done', messageId: id },
+    ]
+      .map((event) => `data: ${JSON.stringify(event)}\n\n`)
+      .join('');
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response(sse));
+    vi.stubGlobal('fetch', fetchMock);
+    const first = renderEn(<Chat />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Is it open at weekends?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(loadArchive(archiveStorage())).toHaveLength(1));
+    expect(loadArchive(archiveStorage())[0]).toMatchObject({ id: 'saved-chat' });
+    expect(loadArchive(archiveStorage())[0]?.messages.at(-1)?.text).toBe('Yes, on Saturdays.');
+    // A resumed conversation keeps its id, which is how the server finds its own earlier answers.
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1].body))).toMatchObject({
+      conversationId: 'saved-chat',
+      history: [{ content: 'Where can I visit a workshop?' }, { content: 'Open the village map.' }],
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Conversation history' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete conversation' }));
+    first.unmount();
+    renderEn(<Chat />);
+    expect(loadArchive(archiveStorage())).toHaveLength(0);
   });
 
   it.each(['vi', 'en'] as const)(

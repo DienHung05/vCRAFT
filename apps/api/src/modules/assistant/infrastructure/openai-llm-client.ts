@@ -53,10 +53,11 @@ export class OpenAiLlmClient implements LlmClient {
             schema: {
               type: 'object',
               additionalProperties: false,
-              required: ['intent', 'query'],
+              required: ['intent', 'query', 'standalone'],
               properties: {
                 intent: { type: 'string', enum: [...ASSISTANT_INTENTS] },
                 query: { type: 'string' },
+                standalone: { type: 'string' },
               },
             },
           },
@@ -81,7 +82,12 @@ export class OpenAiLlmClient implements LlmClient {
     const intent = ASSISTANT_INTENTS.includes(parsed.intent as never)
       ? (parsed.intent as Classification['intent'])
       : 'site_help';
-    return { intent, query: String(parsed.query ?? ''), tokens: body.usage?.total_tokens ?? 0 };
+    return {
+      intent,
+      query: String(parsed.query ?? ''),
+      ...(parsed.standalone && { standalone: String(parsed.standalone) }),
+      tokens: body.usage?.total_tokens ?? 0,
+    };
   }
 
   async *stream(

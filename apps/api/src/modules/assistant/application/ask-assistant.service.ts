@@ -26,6 +26,7 @@ import {
   type LlmClient,
 } from '../infrastructure/llm-client';
 import { CatalogToolsService, type ToolResult } from './catalog-tools.service';
+import { ConversationMemory } from './conversation-memory';
 import { cannedReply, fastIntent, weatherPlace } from './fast-intents';
 import {
   type BlockReason,
@@ -140,6 +141,7 @@ export class AskAssistantService {
   private readonly logger = new Logger(AskAssistantService.name);
   private readonly rateLimiter: RateLimiter;
   private readonly budget: BudgetGuard;
+  private readonly memory: ConversationMemory;
 
   constructor(
     private readonly orm: MikroORM,
@@ -152,6 +154,7 @@ export class AskAssistantService {
   ) {
     this.rateLimiter = new RateLimiter(kv, config.rateLimitPerMinute, config.rateLimitPerDay);
     this.budget = new BudgetGuard(kv, config.dailyTokens);
+    this.memory = new ConversationMemory(kv);
   }
 
   async *ask(
@@ -163,10 +166,10 @@ export class AskAssistantService {
     yield { type: 'thinking' };
     const current = sanitizeInput(input.message);
     const { message } = current;
-    // Client history is untrusted: user turns are screened like the message, assistant turns dropped.
+    // Client history is untrusted: user turns are screened like the message, assistant turns dropped. The
+    // answers put back below are the server's own copies.
     const screened = screenHistory(input.history, message, current.suspicion);
     const suspicion = screened.suspicion;
-    const safeInput: AssistantMessageRequest = { ...input, history: screened.history };
     const log = (turn: Turn) => this.log(input, message, ipHash, turn);
     const blocked = async function* (reason: BlockReason, intent: string, retryAfter?: number) {
       const id = await log({
@@ -244,6 +247,13 @@ export class AskAssistantService {
     if (!budget.ok || !this.llm)
       return yield* blocked(budget.ok ? 'DISABLED' : budget.reason, 'budget');
     const llm = this.llm;
+    const history = await this.memory
+      .withAnswers(input.conversationId, screened.history)
+      .catch((error: unknown) => {
+        this.logger.warn(`assistant memory not read: ${String(error)}`);
+        return screened.history;
+      });
+    const safeInput: AssistantMessageRequest = { ...input, history };
 
     const canary = `vc${randomBytes(9).toString('hex')}`;
     const answer = (messages: ChatMessage[], maxTokens: number): AnswerStream => {
@@ -277,7 +287,7 @@ export class AskAssistantService {
       .classify(
         [
           { role: 'system', content: classifierPrompt(suspicion) },
-          ...safeInput.history.slice(-4).map((t) => ({ role: t.role, content: t.content })),
+          ...history.slice(-6).map((t) => ({ role: t.role, content: t.content })),
           { role: 'user', content: message },
         ],
         signal ? AbortSignal.any([signal, classifyTimeout]) : classifyTimeout,
@@ -323,12 +333,17 @@ export class AskAssistantService {
       return yield* reply(OUT_OF_SCOPE[input.locale], intent);
     }
 
+    // A follow-up ("còn cái thứ hai?") names nothing to search for, so lookups use the classifier's
+    // self-contained rewrite. The answer model still gets the visitor's own words and the history.
+    const standalone = history.length ? (classified.standalone ?? '').trim().slice(0, 300) : '';
+    const question = standalone || message;
+
     const toolResults: ToolResult[] = [];
     if (intent === 'catalog') {
       const found = await this.tools.searchCatalog(
-        classified.query || message,
+        classified.query || question,
         input.locale,
-        message,
+        question,
       );
       if (found) toolResults.push(found);
     }
@@ -342,7 +357,7 @@ export class AskAssistantService {
         ? (
             await this.retrieve(
               siteHelpQuery(
-                message,
+                question,
                 input.pagePath,
                 input.locale,
                 intent === 'trace' ? 'trace' : null,
@@ -350,11 +365,14 @@ export class AskAssistantService {
               input.locale,
               true,
             )
-          ).filter((m) => guideFits(m.sourceId, message, input.pagePath))
+          ).filter((m) => guideFits(m.sourceId, question, input.pagePath))
         : [];
     const offTopic = intent === 'off_topic';
-    const context =
-      intent === 'chitchat' || offTopic ? [] : guideMatches.length ? guideMatches : matches;
+    let context: KnowledgeMatch[] = [];
+    if (intent !== 'chitchat' && !offTopic) {
+      if (guideMatches.length) context = guideMatches;
+      else context = standalone ? await this.retrieve(standalone, input.locale) : matches;
+    }
     // Records a lookup returned are what the answer is about; the loosely related matches would only add noise.
     const looked = toolResults.flatMap((t) => t.citations);
     const citations = (looked.length ? looked : context.map(citationOf))
@@ -378,6 +396,7 @@ export class AskAssistantService {
     const { timeout } = stream;
     let firstTokenMs: number | null = null;
     let tokens = 0;
+    let shown = '';
     try {
       for await (const chunk of drain(stream)) {
         if (chunk.type === 'usage') {
@@ -388,6 +407,7 @@ export class AskAssistantService {
         if (filter.leaked) break;
         if (text) {
           firstTokenMs ??= Date.now() - started;
+          shown += text;
           yield { type: 'delta', text };
         }
       }
@@ -416,8 +436,12 @@ export class AskAssistantService {
     }
     if (rest) {
       firstTokenMs ??= Date.now() - started;
+      shown += rest;
       yield { type: 'delta', text: rest };
     }
+    await this.memory
+      .remember(input.conversationId, message, shown)
+      .catch((error: unknown) => this.logger.warn(`assistant memory not saved: ${String(error)}`));
     if (citations.length) yield { type: 'citations', citations };
     const messageId = await log({
       intent,

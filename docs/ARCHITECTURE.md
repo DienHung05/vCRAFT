@@ -561,6 +561,7 @@ sequenceDiagram
 Nguyên tắc:
 - Trợ lý **chỉ đọc**: tool trong allowlist (BR-AST-02) gọi API với quyền Guest, không mượn token người dùng.
 - Mọi văn bản đi vào prompt từ nguồn ngoài (tài liệu truy hồi, mô tả do hộ tự viết, kết quả tool) được bọc là **dữ liệu không tin cậy**.
+- Câu hỏi nối tiếp: câu trả lời đã qua bộ lọc đầu ra được server nhớ trong Redis theo `conversationId` (24 giờ, tối đa 10 câu, câu hỏi chỉ lưu dạng băm). Câu trả lời do trình duyệt gửi lên không bao giờ được dùng. Bộ phân loại viết lại câu nối tiếp thành câu tự đủ nghĩa để tra cứu; mô hình trả lời vẫn nhận nguyên văn câu hỏi. Redis lỗi thì trợ lý vẫn trả lời, chỉ mất ngữ cảnh.
 - Chỉ mục tri thức là dữ liệu dẫn xuất: worker cập nhật từ outbox; xóa/dựng lại được bất cứ lúc nào (ADR-13).
 - `VectorStore` và `LlmClient` là port; test và CI dùng `InMemoryVectorStore` + `FakeLlmClient` nên không cần mạng.
 
