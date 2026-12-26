@@ -1,11 +1,14 @@
 import type { NewsSummaryDto } from '@vcraft/contracts';
 import { useFormatter, useTranslations } from 'next-intl';
 
-type SourceFields = Pick<NewsSummaryDto, 'sourceName' | 'sourceUrl' | 'sourcePublishedAt'>;
+type SourceFields = Pick<
+  NewsSummaryDto,
+  'sourceName' | 'sourceUrl' | 'sourcePublishedAt' | 'aiWritten'
+>;
 
 /**
- * "Nguồn: <publisher>, <date>" linking to the original story (GH#314). Renders nothing without a
- * publisher, and shows plain text when the item has a name but no link. Origin is never shown here.
+ * Where a story comes from: "Nguồn: <publisher>, <date>" linking to the original (GH#314), plain text when it
+ * has a name but no link, or a note that AI wrote it. Renders nothing for the village's own news.
  */
 export function NewsSourceLine({
   item,
@@ -16,6 +19,12 @@ export function NewsSourceLine({
 }) {
   const t = useTranslations('indexPages.news');
   const format = useFormatter();
+  if (item.aiWritten)
+    return (
+      <p className={className} data-testid="news-ai">
+        {t('aiWritten')}
+      </p>
+    );
   if (!item.sourceName) return null;
   const label = item.sourcePublishedAt
     ? t('sourceLine', {
