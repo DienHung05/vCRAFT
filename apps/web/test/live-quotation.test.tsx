@@ -65,6 +65,20 @@ const orderClient = (status: RfqResponse['status'], overrides: Partial<Quotation
     ...overrides,
   }) as unknown as QuotationClient;
 
+const orderShare = (householdName: string, quantity: number, completedQty: number) =>
+  ({
+    id: householdName,
+    householdName,
+    quantity,
+    completedQty,
+    expectedQty: 0,
+    status: completedQty === quantity ? 'DONE' : 'IN_PROGRESS',
+    lateness: completedQty === quantity ? 'DONE' : 'ON_TRACK',
+    startedAt: '2099-12-01T00:00:00.000Z',
+    dueAt: '2100-01-01T00:00:00.000Z',
+  }) as unknown as AllocationDto;
+const finishedShares = () => vi.fn().mockResolvedValue([orderShare('Gốm Minh Hải', 5, 5)]);
+
 describe('live quotation workspaces', () => {
   it('claims a SENT request before its first full quotation', async () => {
     const client = {
@@ -412,7 +426,10 @@ describe('live quotation workspaces', () => {
   it('sends the key of the receipt confirmation with the current request version', async () => {
     const confirmReceipt = vi.fn().mockResolvedValue({});
     renderVi(
-      <LiveCoordination rfqId={id} client={orderClient('IN_PRODUCTION', { confirmReceipt })} />,
+      <LiveCoordination
+        rfqId={id}
+        client={orderClient('IN_PRODUCTION', { confirmReceipt, listAllocations: finishedShares() })}
+      />,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận đã nhận hàng' }));
     confirmDialog('Xác nhận đã nhận hàng');
@@ -420,6 +437,26 @@ describe('live quotation workspaces', () => {
       expect(confirmReceipt).toHaveBeenCalledWith(id, 4, {
         idempotencyKey: expect.any(String),
       }),
+    );
+  });
+
+  it('blocks the receipt and names the households still working until every share is done', async () => {
+    const listAllocations = vi
+      .fn()
+      .mockResolvedValue([
+        orderShare('Lò Đức Phát', 257, 257),
+        orderShare('Gốm Minh Hải', 343, 100),
+        { ...orderShare('Hộ đã hủy', 10, 0), status: 'CANCELLED' },
+      ]);
+    renderVi(
+      <LiveCoordination rfqId={id} client={orderClient('IN_PRODUCTION', { listAllocations })} />,
+    );
+    const receive = await screen.findByRole('button', { name: 'Xác nhận đã nhận hàng' });
+    expect((receive as HTMLButtonElement).disabled).toBe(true);
+    const hint = document.getElementById(receive.getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent).toContain('Còn chờ: Gốm Minh Hải (100/343).');
+    expect((screen.getByRole('button', { name: 'Hủy đơn' }) as HTMLButtonElement).disabled).toBe(
+      false,
     );
   });
 
@@ -432,7 +469,11 @@ describe('live quotation workspaces', () => {
     renderVi(
       <LiveCoordination
         rfqId={id}
-        client={orderClient('IN_PRODUCTION', { confirmReceipt, cancelOrder })}
+        client={orderClient('IN_PRODUCTION', {
+          confirmReceipt,
+          cancelOrder,
+          listAllocations: finishedShares(),
+        })}
       />,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận đã nhận hàng' }));
