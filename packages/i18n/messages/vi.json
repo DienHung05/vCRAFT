@@ -891,6 +891,7 @@
       "requestedQuantity": "Cần {quantity} {unit}",
       "notice": "{count, plural, other {Có # thông báo cho yêu cầu này — một chào giá liên kết đã bị rút. Hãy soát lại trước khi gửi.}}",
       "closed": "Yêu cầu này đã hết hạn chào giá, không còn gửi chào giá liên kết được.",
+      "orderHouseholds": "Các hộ làm đơn này",
       "startProduction": "Bắt đầu sản xuất",
       "receive": "Xác nhận đã nhận hàng",
       "cancelOrder": "Hủy đơn",

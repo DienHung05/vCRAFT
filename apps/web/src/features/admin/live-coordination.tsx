@@ -14,6 +14,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EmptyState } from '@/components/states/empty-state';
 import { ErrorState } from '@/components/states/error-state';
 import { DashboardSkeleton } from '@/components/states/skeletons';
+import { AllocationTimeline } from '@/features/orders/allocation-timeline';
 import { HouseholdRatings } from '@/features/rfq/household-ratings';
 import { Link } from '@/i18n/navigation';
 import { isTransientFailure } from '@/lib/api/is-transient-failure';
@@ -33,14 +34,18 @@ type LiveState =
       kind: 'ready';
       coordination: CoordinationDto;
       noticeCount: number;
+      /** The households working on the order; empty until a quotation is accepted. */
+      allocations: AllocationDto[];
       /** Only for a request made for an off-platform customer: what the buyer would otherwise see. */
-      customer: { quotations: InternalQuotationDto[]; allocations: AllocationDto[] } | null;
+      customer: { quotations: InternalQuotationDto[] } | null;
     }
   | { kind: 'error' };
 
 const biddingOpen = (request: RfqResponse) => ['SENT', 'BIDDING'].includes(request.status);
 const deadlinePassed = (request: RfqResponse) =>
   new Date(request.biddingClosesAt).getTime() <= Date.now();
+const hasOrder = (request: RfqResponse) =>
+  ['ACCEPTED', 'IN_PRODUCTION', 'DELIVERED'].includes(request.status);
 const requestClosed = (request: RfqResponse) => !biddingOpen(request) || deadlinePassed(request);
 
 /** The coordinator's unsaved split plan, kept across the reload that follows a stale save (BR-L1). */
@@ -113,17 +118,18 @@ function CoordinationWorkspace({ rfqId, client }: { rfqId: string; client: Quota
           if (active && current === sequence) setState({ kind: 'claimable', request });
           return;
         }
-        const notices = await client.listNotices();
-        const customer = coordination.request.onBehalfOf
-          ? await Promise.all([
-              client.listInternalQuotations(rfqId),
-              client.listAllocations(rfqId),
-            ]).then(([quotations, allocations]) => ({ quotations, allocations }))
-          : null;
+        const [notices, allocations, customer] = await Promise.all([
+          client.listNotices(),
+          hasOrder(coordination.request) ? client.listAllocations(rfqId) : [],
+          coordination.request.onBehalfOf
+            ? client.listInternalQuotations(rfqId).then((quotations) => ({ quotations }))
+            : null,
+        ]);
         if (active && current === sequence)
           setState({
             kind: 'ready',
             coordination,
+            allocations,
             customer,
             noticeCount: notices.filter(
               (notice) => notice.requestId === rfqId && notice.kind === 'QUOTATION_WITHDRAWN',
@@ -449,11 +455,19 @@ function CoordinationWorkspace({ rfqId, client }: { rfqId: string; client: Quota
           )}
         </section>
       ) : null}
+      {hasOrder(request) ? (
+        <section aria-labelledby="order-households-title" className="flex flex-col gap-4">
+          <h2 id="order-households-title" className="text-h3">
+            {t('orderHouseholds')}
+          </h2>
+          <AllocationTimeline shares={state.allocations} unit={request.unit} />
+        </section>
+      ) : null}
       {state.customer && request.status === 'DELIVERED' ? (
         <HouseholdRatings
           client={client}
           requestId={request.id}
-          shares={state.customer.allocations}
+          shares={state.allocations}
           ratings={request.ratings ?? []}
           onSaved={() => setRefresh((value) => value + 1)}
         />

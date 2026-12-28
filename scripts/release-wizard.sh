@@ -770,6 +770,35 @@ stage_supabase_auth() {
 # ===========================================================================
 # Stage 5: SMTP (Supabase Auth + worker mail)
 # ===========================================================================
+# smtp_scheme PORT: 465 and 2465 speak TLS from the first byte (smtps); 587, 2587 and 2525 start plain and upgrade.
+smtp_scheme() {
+  case $1 in
+    465|2465) printf 'smtps' ;;
+    *) printf 'smtp' ;;
+  esac
+}
+# render_blocks_smtp_port PORT: succeeds when Render drops outbound traffic to PORT on the current plan. Free web
+# services cannot reach 465 and 587, and no plan can reach 25; the mail job then ends in "Connection timeout".
+render_blocks_smtp_port() {
+  local plan
+  case $1 in
+    25) return 0 ;;
+    465|587) ;;
+    *) return 1 ;;
+  esac
+  http render GET "$RENDER_API/services/$RENDER_SERVICE_ID" || return 1
+  plan=$(jq -r '.serviceDetails.plan // empty' <<<"$HTTP_BODY")
+  [[ $plan == free ]]
+}
+# ask_smtp_port: asks until the port is one the worker can reach from Render.
+ask_smtp_port() {
+  while :; do
+    ask WIZ_SMTP_PORT "SMTP port for the worker (Resend 2465, Brevo 2525):"
+    render_blocks_smtp_port "$WIZ_SMTP_PORT" || return 0
+    bad "Render blocks outbound port $WIZ_SMTP_PORT on this plan: mail would end in 'Connection timeout'. Use 2465 (Resend) or 2525 (Brevo)."
+  done
+}
+
 stage_smtp() {
   begin s5 "SMTP for Auth and notification mail" "Cấu hình SMTP: email xác thực (Supabase) và thông báo (worker Render)." || return 0
   say "Why: Supabase's built-in mailer is rate-limited and only mails team members. The worker needs"
@@ -781,28 +810,28 @@ stage_smtp() {
   note "(works without a domain but is more likely to land in spam)."
   open_url "https://resend.com/domains"
   step "Resend: Domains → Add Domain → create the DNS records it shows (SPF, DKIM) at your DNS → Verify."
-  step "Resend: API Keys → Create (sending access). SMTP host smtp.resend.com, user 'resend', password = the API key."
-  step "Brevo alternative: SMTP & API → SMTP → host smtp-relay.brevo.com, port 587, login + SMTP key shown there."
+  step "Resend: API Keys → Create (sending access). SMTP host smtp.resend.com, port 2465, user 'resend', password = the API key."
+  step "Brevo alternative: SMTP & API → SMTP → host smtp-relay.brevo.com, port 2525, login + SMTP key shown there."
   pause "Press Enter when the sender is verified and you have host / port / user / password"
   local host port user pass from scheme st=1 out tries=0
   ask WIZ_SMTP_HOST "SMTP host (e.g. smtp.resend.com):"
-  ask WIZ_SMTP_PORT "SMTP port (465 implicit TLS, 587 STARTTLS):"
+  ask_smtp_port
   ask WIZ_SMTP_USER "SMTP user:"
   ask_secret WIZ_SMTP_PASS "SMTP password / API key (hidden):"
   ask WIZ_MAIL_FROM "MAIL_FROM (e.g. vCraft <no-reply@yourdomain.vn>):"
   host=$WIZ_SMTP_HOST; port=$WIZ_SMTP_PORT; user=$WIZ_SMTP_USER; pass=$WIZ_SMTP_PASS; from=$WIZ_MAIL_FROM
-  scheme=smtp; [[ $port == 465 ]] && scheme=smtps
+  scheme=$(smtp_scheme "$port")
   WIZ_SMTP_URL="$scheme://$(urlenc "$user"):$(urlenc "$pass")@$host:$port"
   unset WIZ_SMTP_PASS pass
-  printf '\n'; say "Checking the SMTP login with nodemailer (no mail is sent)..."
+  printf '\n'; say "Checking the SMTP login with nodemailer from this computer (no mail is sent)..."
   while :; do
     out=$( export WIZ_SMTP_URL; node --input-type=module -e "$SMTP_PROBE_JS" 2>&1 ) && { printf '    %s\n' "$out"; ok "SMTP credentials work"; break; }
     printf '    %s\n' "$out"
     tries=$((tries + 1))
     confirm "SMTP login failed. Re-enter the credentials?" || break
-    ask WIZ_SMTP_HOST "SMTP host:"; ask WIZ_SMTP_PORT "SMTP port:"; ask WIZ_SMTP_USER "SMTP user:"
+    ask WIZ_SMTP_HOST "SMTP host:"; ask_smtp_port; ask WIZ_SMTP_USER "SMTP user:"
     ask_secret WIZ_SMTP_PASS "SMTP password (hidden):"
-    scheme=smtp; [[ $WIZ_SMTP_PORT == 465 ]] && scheme=smtps
+    scheme=$(smtp_scheme "$WIZ_SMTP_PORT")
     WIZ_SMTP_URL="$scheme://$(urlenc "$WIZ_SMTP_USER"):$(urlenc "$WIZ_SMTP_PASS")@$WIZ_SMTP_HOST:$WIZ_SMTP_PORT"
     unset WIZ_SMTP_PASS
   done
@@ -812,7 +841,7 @@ stage_smtp() {
   else open_url "https://supabase.com/dashboard"; fi
   step "Authentication → Emails → SMTP Settings → Enable custom SMTP."
   step "Sender email = the verified address in MAIL_FROM; sender name = vCraft."
-  step "Host = $WIZ_SMTP_HOST, port = $WIZ_SMTP_PORT, username = $WIZ_SMTP_USER, password = (paste it again). Save."
+  step "Host = $WIZ_SMTP_HOST, port = 465 (Supabase is not on Render, so the standard port works), username = $WIZ_SMTP_USER, password = (paste it again). Save."
   pause "Press Enter once Supabase SMTP is saved"
   printf '\n'; say "Setting SMTP_URL and MAIL_FROM on Render vcraft-api and redeploying..."
   if render_env_set SMTP_URL "$WIZ_SMTP_URL" && render_env_set MAIL_FROM "$from" && render_redeploy; then

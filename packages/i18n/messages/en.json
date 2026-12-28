@@ -891,6 +891,7 @@
       "requestedQuantity": "Needs {quantity} {unit}",
       "notice": "{count, plural, other {# notices for this request — a cooperative quotation was withdrawn. Review before submitting.}}",
       "closed": "This request is past its bidding deadline; the cooperative quotation can no longer be submitted.",
+      "orderHouseholds": "Households on this order",
       "startProduction": "Start production",
       "receive": "Confirm receipt",
       "cancelOrder": "Cancel order",

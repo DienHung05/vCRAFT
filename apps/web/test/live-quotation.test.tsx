@@ -61,6 +61,7 @@ const orderClient = (status: RfqResponse['status'], overrides: Partial<Quotation
       .fn()
       .mockResolvedValue({ ...coordination, request: { ...request, status } }),
     listNotices: vi.fn().mockResolvedValue([]),
+    listAllocations: vi.fn().mockResolvedValue([]),
     ...overrides,
   }) as unknown as QuotationClient;
 
@@ -287,6 +288,44 @@ describe('live quotation workspaces', () => {
       expect(screen.queryByText(/đã hết hạn chào giá/)).toBeNull();
     },
   );
+
+  it.each(['ACCEPTED', 'IN_PRODUCTION', 'DELIVERED'] as const)(
+    'lists the households of a %s order with their share and progress',
+    async (status) => {
+      const share = {
+        id,
+        version: 1,
+        householdId: id,
+        householdName: 'Gốm Minh Hải',
+        quantity: 300,
+        completedQty: status === 'ACCEPTED' ? 0 : 150,
+        expectedQty: 100,
+        status: status === 'ACCEPTED' ? 'PROPOSED' : 'IN_PROGRESS',
+        lateness: 'ON_TRACK',
+        startedAt: '2099-01-01T00:00:00.000Z',
+        dueAt: '2099-02-01T00:00:00.000Z',
+        progressLog: [],
+      } as unknown as AllocationDto;
+      const other = { ...share, id: `${id}-2`, householdName: 'Lò Đức Phát' };
+      const listAllocations = vi.fn().mockResolvedValue([share, other]);
+      renderVi(<LiveCoordination rfqId={id} client={orderClient(status, { listAllocations })} />);
+      const section = await screen.findByRole('region', { name: 'Các hộ làm đơn này' });
+      const rows = within(section).getAllByRole('listitem');
+      expect(rows).toHaveLength(2);
+      expect(rows[0]?.textContent).toContain('Gốm Minh Hải');
+      expect(rows[1]?.textContent).toContain('Lò Đức Phát');
+      expect(rows[0]?.textContent).toContain(`${share.completedQty}/300`);
+      expect(listAllocations).toHaveBeenCalledWith(id);
+    },
+  );
+
+  it('does not ask for the households while the request still takes offers', async () => {
+    const listAllocations = vi.fn().mockResolvedValue([]);
+    renderVi(<LiveCoordination rfqId={id} client={orderClient('BIDDING', { listAllocations })} />);
+    expect(await screen.findByLabelText('Nhập số lượng cho Gốm Minh Hải')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Các hộ làm đơn này' })).toBeNull();
+    expect(listAllocations).not.toHaveBeenCalled();
+  });
 
   it('cancels an ACCEPTED order with a reason (T7)', async () => {
     const cancelOrder = vi.fn().mockResolvedValue({});
