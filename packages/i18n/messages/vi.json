@@ -894,6 +894,8 @@
       "orderHouseholds": "Các hộ làm đơn này",
       "startProduction": "Bắt đầu sản xuất",
       "receive": "Xác nhận đã nhận hàng",
+      "receiveHint": "Chỉ xác nhận được khi mọi hộ đã báo làm đủ số lượng.",
+      "receiveWaiting": "Còn chờ: {households}.",
       "cancelOrder": "Hủy đơn",
       "cancelReason": "Ghi lý do hủy đơn:",
       "backToQueue": "Về hàng đợi điều phối",
