@@ -7,6 +7,7 @@ import type {
   InternalQuotationDto,
   RfqResponse,
 } from '@vcraft/contracts';
+import { liveShares } from '@vcraft/domain';
 import { Badge, Button, buttonVariants, Card } from '@vcraft/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -232,6 +233,10 @@ function CoordinationWorkspace({ rfqId, client }: { rfqId: string; client: Quota
   const closed = bidding ? deadlinePassed(request) : request.status === 'EXPIRED';
   const pending = draftRef.current;
   const draft = pending && pending.baseVersion !== request.version ? pending : null;
+  // T5: the API refuses the receipt until every live share is DONE, so the button waits for the same rule.
+  const orderShares = liveShares(state.allocations);
+  const unfinished = orderShares.filter((share) => share.status !== 'DONE');
+  const canReceive = orderShares.length > 0 && unfinished.length === 0;
   const activeOffers = contributions.filter((offer) => offer.status === 'ACTIVE');
   const submit = async (payload: BoardSubmitPayload) => {
     const body = {
@@ -481,11 +486,34 @@ function CoordinationWorkspace({ rfqId, client }: { rfqId: string; client: Quota
         </div>
       ) : null}
       {request.status === 'IN_PRODUCTION' ? (
-        <div className="flex gap-2">
-          <Button onClick={() => setDialog('receive')}>{t('receive')}</Button>
-          <Button variant="secondary" onClick={() => setDialog('cancel')}>
-            {t('cancelOrder')}
-          </Button>
+        <div className="flex flex-col gap-2">
+          <div className="flex gap-2">
+            <Button
+              disabled={!canReceive}
+              aria-describedby={canReceive ? undefined : 'receive-hint'}
+              onClick={() => setDialog('receive')}
+            >
+              {t('receive')}
+            </Button>
+            <Button variant="secondary" onClick={() => setDialog('cancel')}>
+              {t('cancelOrder')}
+            </Button>
+          </div>
+          {canReceive ? null : (
+            <p id="receive-hint" className="text-small text-ash">
+              {t('receiveHint')}
+              {unfinished.length > 0
+                ? ` ${t('receiveWaiting', {
+                    households: unfinished
+                      .map(
+                        (share) =>
+                          `${share.householdName} (${format.number(share.completedQty)}/${format.number(share.quantity)})`,
+                      )
+                      .join(', '),
+                  })}`
+                : null}
+            </p>
+          )}
         </div>
       ) : null}
 

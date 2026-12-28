@@ -894,6 +894,8 @@
       "orderHouseholds": "Households on this order",
       "startProduction": "Start production",
       "receive": "Confirm receipt",
+      "receiveHint": "You can confirm once every household has reported its full quantity.",
+      "receiveWaiting": "Still waiting for: {households}.",
       "cancelOrder": "Cancel order",
       "cancelReason": "Give a reason for cancelling the order:",
       "backToQueue": "Back to the coordination queue",
