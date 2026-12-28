@@ -28,6 +28,29 @@ describe('RfqStepper on phones (GH#478)', () => {
   });
 });
 
+describe('RfqStepper marks', () => {
+  const marks = () =>
+    [...screen.getByRole('navigation').querySelectorAll('ol > li')].map(
+      (item) => item.querySelector('.rounded-full')?.textContent,
+    );
+
+  it('ticks the last step once the order is delivered', () => {
+    renderVi(<RfqStepper status="DELIVERED" hasBids />);
+    expect(marks()).toEqual(['✓', '✓', '✓', '✓', '✓', '✓']);
+    expect(
+      screen.getByRole('navigation').querySelector('li[aria-current="step"]')?.textContent,
+    ).toContain('Đã giao');
+  });
+
+  it('keeps the number on the step still under way and on a halted one', () => {
+    const { unmount } = renderVi(<RfqStepper status="IN_PRODUCTION" hasBids />);
+    expect(marks()).toEqual(['✓', '✓', '✓', '✓', '5', '6']);
+    unmount();
+    renderVi(<RfqStepper status="CANCELLED" hasBids />);
+    expect(marks()).toEqual(['✓', '✓', '3']);
+  });
+});
+
 describe('Stepper without a compact label', () => {
   it('always renders the full strip and marks the current step', () => {
     renderVi(
