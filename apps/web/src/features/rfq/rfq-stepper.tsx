@@ -13,7 +13,7 @@ export function RfqStepper({ status, hasBids = false }: { status: RfqStatus; has
     <Stepper
       label={t('stepperLabel')}
       current={model.current}
-      state={model.halted ? 'halted' : 'active'}
+      state={model.halted ? 'halted' : status === 'DELIVERED' ? 'complete' : 'active'}
       steps={steps}
       compactLabel={t('stepperCompact', {
         current: model.current + 1,

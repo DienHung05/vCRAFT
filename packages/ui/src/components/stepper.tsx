@@ -14,8 +14,11 @@ export interface StepperProps {
   steps: readonly StepperStep[];
   /** Chỉ số bước hiện tại. Các bước trước đã xong. */
   current: number;
-  /** `halted`: luồng dừng ở bước hiện tại (hủy, hết hạn); bước hiện tại tô màu son. */
-  state?: 'active' | 'halted';
+  /**
+   * `halted`: luồng dừng ở bước hiện tại (hủy, hết hạn); bước hiện tại tô màu son.
+   * `complete`: luồng đã xong ở bước hiện tại; bước đó cũng được đánh dấu ✓.
+   */
+  state?: 'active' | 'halted' | 'complete';
   /** Nhãn truy cập được của cả thanh tiến trình. */
   label: string;
   /**
@@ -86,8 +89,8 @@ export function Stepper({
       >
         <ol className="flex min-w-max items-start">
           {steps.map((step, i) => {
-            const done = i < current;
             const isCurrent = i === current;
+            const done = i < current || (isCurrent && state === 'complete');
             return (
               <li
                 key={step.id}
@@ -111,6 +114,7 @@ export function Stepper({
                       'relative z-10 grid size-8 place-items-center rounded-full font-mono text-small',
                       done && 'bg-clay text-paper',
                       isCurrent &&
+                        !done &&
                         (state === 'halted'
                           ? 'bg-seal text-paper'
                           : 'bg-paper text-clay ring-2 ring-clay ring-offset-2 ring-offset-paper'),
